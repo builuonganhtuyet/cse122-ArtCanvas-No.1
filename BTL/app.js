@@ -2768,6 +2768,8 @@ toggleGridButton.addEventListener("click", () => {
   toggleGridButton.setAttribute("aria-pressed", String(enabled));
   toggleGridButton.classList.toggle("active", enabled);
   canvasGrid.hidden = !enabled;
+  const lessonGridButton = document.querySelector('[data-lesson-action="grid"]');
+  if (lessonGridButton) lessonGridButton.textContent = enabled ? "Tắt lưới 3×3" : "Bật lưới 3×3";
 });
 
 const studioShell = document.querySelector(".studio-shell");
@@ -2788,6 +2790,112 @@ toggleFullscreenButton.addEventListener("click", async () => {
 document.addEventListener("fullscreenchange", () => {
   toggleFullscreenButton.setAttribute("aria-pressed", String(Boolean(document.fullscreenElement)));
 });
+
+const lessonKey = "artcanvas.lesson.v1";
+const lessonStepIds = ["nen", "mang-mau", "chi-tiet"];
+const lessonStepNames = {
+  nen: "Nền & bố cục",
+  "mang-mau": "Mảng màu lớn",
+  "chi-tiet": "Chi tiết & điểm nhấn"
+};
+
+function readLessonState() {
+  try {
+    const value = JSON.parse(localStorage.getItem(lessonKey) || "[]");
+    return Array.isArray(value) ? value.filter((id) => lessonStepIds.includes(id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLessonState(done) {
+  try {
+    localStorage.setItem(lessonKey, JSON.stringify(done));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function renderLesson() {
+  const list = document.getElementById("lessonSteps");
+  if (!list) return;
+  const done = readLessonState();
+  const active = lessonStepIds.find((id) => !done.includes(id));
+  list.querySelectorAll("[data-lesson-step]").forEach((step) => {
+    const id = step.dataset.lessonStep;
+    step.classList.toggle("is-done", done.includes(id));
+    step.classList.toggle("is-active", id === active);
+    step.querySelector(".lesson-check").textContent = done.includes(id) ? "✓" : "";
+  });
+  document.getElementById("lessonCount").textContent = `${done.length}/${lessonStepIds.length}`;
+  document.getElementById("lessonComplete").hidden = done.length < lessonStepIds.length;
+  const gridButton = list.querySelector('[data-lesson-action="grid"]');
+  if (gridButton) {
+    gridButton.textContent = toggleGridButton.getAttribute("aria-pressed") === "true" ? "Tắt lưới 3×3" : "Bật lưới 3×3";
+  }
+}
+
+function markLessonStep(id) {
+  const done = readLessonState();
+  if (done.includes(id)) return;
+  done.push(id);
+  if (!writeLessonState(done)) {
+    showToast("Trình duyệt không lưu được tiến độ bài học.");
+    return;
+  }
+  renderLesson();
+  const next = lessonStepIds.find((step) => !done.includes(step));
+  if (next) {
+    showToast(`Xong bước ${done.length}. Tiếp theo: ${lessonStepNames[next]}.`);
+  } else {
+    showToast("Đủ 3 bước rồi! Lưu tác phẩm để giáo viên chấm và nhận xét.");
+    markLearningStep("studio");
+  }
+}
+
+document.getElementById("lessonSteps").addEventListener("click", (event) => {
+  const doneButton = event.target.closest("[data-lesson-done]");
+  if (doneButton) {
+    markLessonStep(doneButton.dataset.lessonDone);
+    return;
+  }
+  const swatch = event.target.closest("[data-lesson-color]");
+  if (swatch) {
+    brushColor.value = swatch.dataset.lessonColor.toLowerCase();
+    document.querySelectorAll(".lesson-swatch").forEach((item) => item.classList.toggle("is-picked", item === swatch));
+    showToast("Đã chọn màu cho mảng lớn. Tô kín một vùng trước khi sang bước 3.");
+    return;
+  }
+  const action = event.target.closest("[data-lesson-action]");
+  if (!action) return;
+  if (action.dataset.lessonAction === "grid") {
+    toggleGridButton.click();
+    return;
+  }
+  if (action.dataset.lessonAction === "detail") {
+    brushSize.value = "6";
+    brushSize.dispatchEvent(new Event("input", { bubbles: true }));
+    brushColor.value = "#22303c";
+    showToast("Đã đặt cọ nhỏ (6 px) và màu đậm cho phần chi tiết.");
+  }
+});
+
+document.getElementById("lessonReset").addEventListener("click", () => {
+  try {
+    localStorage.removeItem(lessonKey);
+  } catch {
+    return;
+  }
+  if (toggleGridButton.getAttribute("aria-pressed") === "true") {
+    toggleGridButton.click();
+  }
+  document.querySelectorAll(".lesson-swatch").forEach((item) => item.classList.remove("is-picked"));
+  renderLesson();
+  showToast("Đã làm mới bài học 3 bước.");
+});
+
+renderLesson();
 
 renderLearningProgress();
 renderStudioPalette();

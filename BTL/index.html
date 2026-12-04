@@ -524,11 +524,62 @@
               <span class="canvas-watermark" aria-hidden="true">artcanvas.</span>
               <div class="canvas-status" id="canvasStatus" aria-live="polite"><span id="statusTool">Bút vẽ</span><i></i><span id="statusSize">12 px</span><i></i><span id="statusPos">—</span></div>
             </div>
-            <div class="canvas-side-note">
-              <span class="mini-label">GỢI Ý BÀI TẬP</span>
-              <h3>Vẽ một khoảnh khắc<br>bạn nhớ nhất.</h3>
-              <p>Chỉ dùng ba màu và tập trung vào ánh sáng. Đôi khi, giới hạn giúp ý tưởng rõ ràng hơn.</p>
-              <div class="prompt-colors"><i></i><i></i><i></i><span>3 màu</span></div>
+            <div class="canvas-side-note lesson-note" id="lessonNote">
+              <div class="lesson-head">
+                <span class="mini-label">GỢI Ý BÀI TẬP</span>
+                <span class="lesson-count" id="lessonCount">0/3</span>
+              </div>
+              <h3>Một khoảnh khắc,<br>ba bước vẽ.</h3>
+              <ol class="lesson-steps" id="lessonSteps">
+                <li class="lesson-step" data-lesson-step="nen">
+                  <div class="lesson-step-head">
+                    <span class="lesson-index">1</span>
+                    <span class="lesson-title">Nền &amp; bố cục</span>
+                    <span class="lesson-check" aria-hidden="true"></span>
+                  </div>
+                  <div class="lesson-body">
+                    <p class="lesson-tip">Phác mảng lớn trước: trời, đất, dòng sông. Đừng vẽ chi tiết vội.</p>
+                    <div class="lesson-actions">
+                      <button class="lesson-pill" type="button" data-lesson-action="grid">Bật lưới 3×3</button>
+                      <button class="lesson-done" type="button" data-lesson-done="nen">Xong bước 1</button>
+                    </div>
+                  </div>
+                </li>
+                <li class="lesson-step" data-lesson-step="mang-mau">
+                  <div class="lesson-step-head">
+                    <span class="lesson-index">2</span>
+                    <span class="lesson-title">Mảng màu lớn</span>
+                    <span class="lesson-check" aria-hidden="true"></span>
+                  </div>
+                  <div class="lesson-body">
+                    <p class="lesson-tip">Chọn một màu đậm, một màu sáng, một màu nhấn. Tô kín từng mảng.</p>
+                    <div class="lesson-swatches" aria-label="Ba màu gợi ý">
+                      <button class="lesson-swatch" type="button" data-lesson-color="#2f4050" style="background:#2f4050" aria-label="Chọn màu xanh đêm"></button>
+                      <button class="lesson-swatch" type="button" data-lesson-color="#6b8fb5" style="background:#6b8fb5" aria-label="Chọn màu xanh sáng"></button>
+                      <button class="lesson-swatch" type="button" data-lesson-color="#e8a06a" style="background:#e8a06a" aria-label="Chọn màu cam đất"></button>
+                    </div>
+                    <div class="lesson-actions">
+                      <button class="lesson-done" type="button" data-lesson-done="mang-mau">Xong bước 2</button>
+                    </div>
+                  </div>
+                </li>
+                <li class="lesson-step" data-lesson-step="chi-tiet">
+                  <div class="lesson-step-head">
+                    <span class="lesson-index">3</span>
+                    <span class="lesson-title">Chi tiết &amp; điểm nhấn</span>
+                    <span class="lesson-check" aria-hidden="true"></span>
+                  </div>
+                  <div class="lesson-body">
+                    <p class="lesson-tip">Thu nhỏ cọ, thêm nét ở chỗ bạn muốn người xem nhìn trước.</p>
+                    <div class="lesson-actions">
+                      <button class="lesson-pill" type="button" data-lesson-action="detail">Cọ nhỏ + màu đậm</button>
+                      <button class="lesson-done" type="button" data-lesson-done="chi-tiet">Xong bước 3</button>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+              <p class="lesson-complete" id="lessonComplete" hidden>Đủ 3 bước! Lưu tác phẩm để giáo viên chấm và nhận xét.</p>
+              <button class="lesson-reset" id="lessonReset" type="button">Làm lại từ đầu</button>
             </div>
           </div>
 

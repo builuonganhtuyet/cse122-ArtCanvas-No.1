@@ -2272,29 +2272,6 @@ h3 {
   opacity: 0.72;
 }
 
-.prompt-colors {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.prompt-colors i {
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.6);
-  border-radius: 50%;
-  background: #345b68;
-}
-
-.prompt-colors i:nth-child(2) { background: #ef9b5d; }
-.prompt-colors i:nth-child(3) { background: #f3dfad; }
-
-.prompt-colors span {
-  margin-left: 3px;
-  font-size: 9px;
-  opacity: 0.65;
-}
-
 .studio-footer {
   display: flex;
   align-items: flex-end;
@@ -3710,11 +3687,6 @@ h3 {
 
   .canvas-side-note p {
     margin-bottom: 0;
-  }
-
-  .prompt-colors {
-    grid-column: 1 / -1;
-    margin-top: 18px;
   }
 
   .studio-footer {
@@ -6652,5 +6624,230 @@ h3 {
 
   .canvas-grid {
     background-size: 33.3333% 33.3333%;
+  }
+}
+
+/* Studio · bài vẽ 3 bước */
+.lesson-note {
+  justify-content: flex-start;
+}
+
+.lesson-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.lesson-head .mini-label {
+  margin-bottom: 0;
+}
+
+.lesson-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(40, 57, 148, 0.1);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.lesson-note h3 {
+  margin-bottom: 18px;
+  font-size: 19px;
+}
+
+.lesson-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-step {
+  padding: 10px 0;
+  border-top: 1px solid rgba(40, 57, 148, 0.16);
+}
+
+.lesson-step:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.lesson-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lesson-index {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid rgba(40, 57, 148, 0.55);
+  border-radius: 50%;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.lesson-step.is-active .lesson-index {
+  background: #283994;
+  border-color: #283994;
+  color: #e8ebff;
+}
+
+.lesson-step.is-done .lesson-index {
+  background: #2f9e6f;
+  border-color: #2f9e6f;
+  color: #fff;
+}
+
+.lesson-title {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lesson-step.is-done .lesson-title {
+  opacity: 0.6;
+  text-decoration: line-through;
+  text-decoration-color: rgba(40, 57, 148, 0.35);
+}
+
+.lesson-check {
+  color: #2f9e6f;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.lesson-body {
+  display: none;
+  margin-top: 8px;
+  padding-left: 26px;
+}
+
+.lesson-step.is-active .lesson-body {
+  display: block;
+}
+
+.lesson-note .lesson-tip {
+  margin: 0 0 10px;
+  font-size: 10px;
+  line-height: 1.6;
+  opacity: 0.78;
+}
+
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lesson-pill,
+.lesson-done,
+.lesson-reset {
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lesson-pill {
+  padding: 5px 10px;
+  border: 1px solid rgba(40, 57, 148, 0.35);
+  background: rgba(255, 255, 255, 0.55);
+  color: #283994;
+}
+
+.lesson-pill:hover {
+  background: #fff;
+}
+
+.lesson-done {
+  padding: 5px 12px;
+  border: 0;
+  background: #283994;
+  color: #fff;
+}
+
+.lesson-done:hover {
+  background: #1d2b78;
+}
+
+.lesson-swatches {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.lesson-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(23, 26, 41, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease, outline-color 0.15s ease;
+}
+
+.lesson-swatch:hover {
+  transform: scale(1.08);
+}
+
+.lesson-swatch.is-picked {
+  outline: 2px solid #283994;
+  outline-offset: 2px;
+}
+
+.lesson-complete {
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: rgba(47, 158, 111, 0.14);
+  color: #1f6f4e;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.lesson-reset {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 9px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.65;
+}
+
+.lesson-reset:hover {
+  opacity: 1;
+}
+
+@media (max-width: 980px) {
+  .canvas-side-note.lesson-note {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  .canvas-side-note.lesson-note {
+    padding: 22px;
+  }
+
+  .lesson-note h3 {
+    margin-bottom: 12px;
   }
 }
