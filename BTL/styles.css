@@ -6459,3 +6459,198 @@ h3 {
     font-size: 10px;
   }
 }
+
+/* --- Learning path progress --- */
+.learning-progress {
+  display: grid;
+  grid-template-columns: auto minmax(140px, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  padding: 16px 22px;
+  border: 1px solid rgba(27, 30, 44, 0.07);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.learning-progress-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.learning-progress-info .mini-label {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.learning-progress-info strong {
+  font-family: "Manrope", sans-serif;
+  font-size: 15px;
+}
+
+.learning-progress-track {
+  height: 8px;
+  border-radius: 99px;
+  background: #e6e9f7;
+  overflow: hidden;
+}
+
+.learning-progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), #8b97ff);
+  transition: width 0.4s ease;
+}
+
+.learning-progress-next {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.learning-progress-next:hover {
+  text-decoration: underline;
+}
+
+.card-done {
+  display: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: rgba(27, 30, 44, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.learning-card.is-done .card-done {
+  display: grid;
+}
+
+.learning-card.is-done .card-link {
+  opacity: 0.75;
+}
+
+/* --- Palette to studio --- */
+.palette-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.text-button-accent {
+  color: #b9c2ff;
+}
+
+.text-button-accent:hover {
+  color: #ffffff;
+}
+
+.studio-palette-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+  background: #fbfaf6;
+}
+
+.studio-palette-bar[hidden] {
+  display: none;
+}
+
+.studio-palette-label {
+  font-family: "Manrope", sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.studio-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.studio-swatch {
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(27, 30, 44, 0.12);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.studio-swatch:hover {
+  transform: translateY(-2px);
+}
+
+/* --- Canvas grid and fullscreen --- */
+.canvas-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(70, 89, 232, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(70, 89, 232, 0.22) 1px, transparent 1px);
+  background-size: 33.3333% 33.3333%;
+}
+
+.canvas-grid[hidden] {
+  display: none;
+}
+
+.view-tools {
+  margin-left: 4px;
+}
+
+.icon-button.active {
+  border-color: #dfe2f7;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.studio-shell:fullscreen {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper-deep);
+}
+
+.studio-shell:fullscreen .canvas-stage {
+  flex: 1;
+}
+
+.studio-shell:fullscreen .canvas-paper {
+  margin: 20px auto;
+  max-height: calc(100vh - 220px);
+}
+
+@media (max-width: 700px) {
+  .learning-progress {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .learning-progress-next {
+    justify-self: start;
+  }
+
+  .canvas-grid {
+    background-size: 33.3333% 33.3333%;
+  }
+}

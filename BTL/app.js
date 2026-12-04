@@ -249,6 +249,7 @@ function openArtwork(artwork) {
     <button class="dialog-color" type="button" data-copy-color="${color}" style="background:${color};--dialog-color-text:${contrastText(color)}" aria-label="Sao chép màu ${color}">${color.toUpperCase()}</button>
   `).join("");
   artDialog.showModal();
+  markLearningStep("bao-tang");
 }
 
 document.getElementById("closeArtDialog").addEventListener("click", () => artDialog.close());
@@ -1241,7 +1242,10 @@ swatchGrid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-copy-color]");
   if (button) copyText(button.dataset.copyColor);
 });
-document.getElementById("copyPalette").addEventListener("click", () => copyText(currentColors.join(", ")));
+document.getElementById("copyPalette").addEventListener("click", () => {
+  copyText(currentColors.join(", "));
+  markLearningStep("mau-sac");
+});
 
 const paletteStorageKey = "artcanvas.palettes.v1";
 
@@ -1298,6 +1302,7 @@ document.getElementById("savePalette").addEventListener("click", () => {
   try {
     localStorage.setItem(paletteStorageKey, JSON.stringify(palettes.slice(0, 12)));
     renderSavedPalettes();
+    markLearningStep("mau-sac");
     showToast("Đã lưu bảng màu vào bộ sưu tập.");
   } catch {
     showToast("Trình duyệt không thể lưu thêm bảng màu.");
@@ -1321,6 +1326,7 @@ document.getElementById("saveCustomPalette").addEventListener("click", () => {
   try {
     localStorage.setItem(paletteStorageKey, JSON.stringify(palettes.slice(0, 12)));
     renderSavedPalettes();
+    markLearningStep("mau-sac");
     showToast("Đã lưu bảng màu tự phối vào bộ sưu tập.");
   } catch {
     showToast("Trình duyệt không thể lưu thêm bảng màu.");
@@ -1653,6 +1659,7 @@ function endStroke() {
   lastPoint = null;
   startPoint = null;
   strokePoints = [];
+  markLearningStep("studio");
 }
 
 overlayCanvas.addEventListener("pointerdown", beginStroke);
@@ -1866,6 +1873,7 @@ document.getElementById("saveArtwork").addEventListener("click", () => {
     localStorage.setItem(galleryStorageKey, JSON.stringify(gallery.slice(0, 12)));
     renderGallery();
     renderTeacher();
+    markLearningStep("studio");
     showToast("Đã lưu tác phẩm vào triển lãm của bạn.");
   } catch {
     showToast("Bộ nhớ trình duyệt đã đầy. Hãy xóa bớt tác phẩm cũ.");
@@ -2661,6 +2669,128 @@ document.getElementById("registerPassword").addEventListener("input", (event) =>
         ? "Mật khẩu khá ổn."
         : "Mật khẩu mạnh.";
 });
+
+const learningProgressKey = "artcanvas.progress.v1";
+const learningSteps = [
+  { id: "mau-sac", title: "Cảm nhận màu sắc", href: "#mau-sac" },
+  { id: "bao-tang", title: "Nhìn tác phẩm", href: "#bao-tang" },
+  { id: "studio", title: "Thực hành sáng tạo", href: "#studio" }
+];
+
+function readLearningProgress() {
+  try {
+    const value = JSON.parse(localStorage.getItem(learningProgressKey) || "[]");
+    return Array.isArray(value) ? value.filter((id) => learningSteps.some((step) => step.id === id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function renderLearningProgress() {
+  const label = document.getElementById("learningProgressLabel");
+  const bar = document.getElementById("learningProgressBar");
+  const cta = document.getElementById("learningNextStep");
+  if (!label || !bar || !cta) return;
+  const done = readLearningProgress();
+  label.textContent = `${done.length} / ${learningSteps.length} bước`;
+  bar.style.width = `${(done.length / learningSteps.length) * 100}%`;
+  document.querySelectorAll("[data-step]").forEach((card) => {
+    card.classList.toggle("is-done", done.includes(card.dataset.step));
+  });
+  const next = learningSteps.find((step) => !done.includes(step.id));
+  cta.href = next ? next.href : "#studio";
+  cta.textContent = next ? `Tiếp tục: ${next.title}` : "Hoàn thành — mở Studio vẽ";
+}
+
+function markLearningStep(id) {
+  const done = readLearningProgress();
+  if (done.includes(id)) return;
+  done.push(id);
+  try {
+    localStorage.setItem(learningProgressKey, JSON.stringify(done));
+  } catch {
+    return;
+  }
+  renderLearningProgress();
+  if (done.length === learningSteps.length) {
+    showToast("Bạn đã hoàn thành cả 3 bước của lộ trình. Tuyệt vời!");
+  }
+}
+
+const studioPaletteKey = "artcanvas.studioPalette.v1";
+
+function readStudioPalette() {
+  try {
+    const value = JSON.parse(localStorage.getItem(studioPaletteKey) || "[]");
+    return Array.isArray(value) ? value.map((color) => normalizeHex(String(color))).filter(Boolean).slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
+
+function renderStudioPalette() {
+  const bar = document.getElementById("studioPaletteBar");
+  const wrap = document.getElementById("studioPalette");
+  if (!bar || !wrap) return;
+  const colors = readStudioPalette();
+  bar.hidden = colors.length === 0;
+  wrap.innerHTML = colors.map((color) => `
+    <button class="studio-swatch" type="button" data-studio-color="${color}" style="background:${color}" title="${color}" aria-label="Dùng màu ${color} để vẽ"></button>
+  `).join("");
+}
+
+document.getElementById("studioPalette").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-studio-color]");
+  if (!button) return;
+  brushColor.value = button.dataset.studioColor.toLowerCase();
+  showToast(`Đã chọn màu ${button.dataset.studioColor} cho cọ.`);
+});
+
+document.getElementById("applyPaletteToStudio").addEventListener("click", () => {
+  const colors = currentColors.slice(0, 6).map((color) => normalizeHex(String(color))).filter(Boolean);
+  if (!colors.length) return;
+  try {
+    localStorage.setItem(studioPaletteKey, JSON.stringify(colors));
+  } catch {
+    showToast("Trình duyệt không thể lưu bảng màu.");
+    return;
+  }
+  renderStudioPalette();
+  brushColor.value = colors[0].toLowerCase();
+  scrollToSection("studio");
+  showToast("Đã đưa bảng màu vào Studio. Chọn ô màu trên thanh bảng màu để đổi cọ.");
+});
+
+const toggleGridButton = document.getElementById("toggleGrid");
+const canvasGrid = document.getElementById("canvasGrid");
+toggleGridButton.addEventListener("click", () => {
+  const enabled = toggleGridButton.getAttribute("aria-pressed") !== "true";
+  toggleGridButton.setAttribute("aria-pressed", String(enabled));
+  toggleGridButton.classList.toggle("active", enabled);
+  canvasGrid.hidden = !enabled;
+});
+
+const studioShell = document.querySelector(".studio-shell");
+const toggleFullscreenButton = document.getElementById("toggleFullscreen");
+toggleFullscreenButton.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (studioShell.requestFullscreen) {
+      await studioShell.requestFullscreen();
+    } else {
+      showToast("Trình duyệt này không hỗ trợ toàn màn hình.");
+    }
+  } catch {
+    showToast("Không thể bật toàn màn hình trên thiết bị này.");
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  toggleFullscreenButton.setAttribute("aria-pressed", String(Boolean(document.fullscreenElement)));
+});
+
+renderLearningProgress();
+renderStudioPalette();
 
 renderMuseum();
 renderFlashcard();
