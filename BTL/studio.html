@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Vẽ trực tuyến bằng chuột hoặc cảm ứng, dùng bảng màu, lưới bố cục và lưu tác phẩm vào triển lãm.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>Studio vẽ — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="studio">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <!-- Header, thanh khách và footer được site.js tạo tự động -->
+
+  <main id="main">
+    <section class="section studio-section" id="studio">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div>
+            <div class="eyebrow eyebrow-orange"><span></span> STUDIO VẼ TRỰC TUYẾN</div>
+            <h2>Ý tưởng của bạn.<br>Nét vẽ của bạn.</h2>
+          </div>
+          <p>Một không gian nhỏ để thử nghiệm. Vẽ bằng chuột, bút cảm ứng hoặc ngón tay, sau đó lưu vào triển lãm của bạn.</p>
+        </div>
+
+        <div class="studio-shell">
+          <div class="studio-toolbar">
+            <div class="studio-tool-group">
+              <button class="studio-tool active" type="button" data-tool="brush" aria-pressed="true" title="Bút vẽ (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg><span>Bút vẽ</span></button>
+              <button class="studio-tool" type="button" data-tool="marker" aria-pressed="false" title="Dạ quang (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15-5 5v-4l5-5"/><path d="m9 11 6-6 4 4-6 6-4-4Z"/><path d="m15 5 2-2 4 4-2 2"/></svg><span>Dạ quang</span></button>
+              <button class="studio-tool" type="button" data-tool="spray" aria-pressed="false" title="Bình phun (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="9" width="8" height="12" rx="2"/><path d="M9 9V6h4v3M17 4h.01M20 6h.01M18 9h.01M20 12h.01"/></svg><span>Phun sơn</span></button>
+              <button class="studio-tool" type="button" data-tool="line" aria-pressed="false" title="Đường thẳng (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/></svg><span>Đường</span></button>
+              <button class="studio-tool" type="button" data-tool="rect" aria-pressed="false" title="Hình chữ nhật (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg><span>Chữ nhật</span></button>
+              <button class="studio-tool" type="button" data-tool="ellipse" aria-pressed="false" title="Hình elip (O)"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg><span>Elip</span></button>
+              <button class="studio-tool" type="button" data-tool="fill" aria-pressed="false" title="Đổ màu (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-8 8 8-7 8a2.8 2.8 0 0 1-4 0l-4-4a2.8 2.8 0 0 1 0-4Z"/><path d="m9 7 3-3M3 21h18"/><path d="M19 15c1 1.4 2 2.6 2 3.7a2 2 0 1 1-4 0c0-1.1 1-2.3 2-3.7Z"/></svg><span>Đổ màu</span></button>
+              <button class="studio-tool" type="button" data-tool="eraser" aria-pressed="false" title="Tẩy (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 9-9 4 4-9 9H4v-4Z"/><path d="m13 7 4 4"/></svg><span>Tẩy</span></button>
+            </div>
+            <div class="studio-divider" aria-hidden="true"></div>
+            <label class="studio-color" for="brushColor"><span>Màu</span><input type="color" id="brushColor" value="#345b68"></label>
+            <label class="range-control" for="brushSize"><span>Độ dày <output id="brushSizeValue">12</output></span><input type="range" id="brushSize" min="1" max="50" value="12"></label>
+            <label class="range-control opacity-control" for="brushOpacity"><span>Độ mờ <output id="brushOpacityValue">100%</output></span><input type="range" id="brushOpacity" min="5" max="100" value="100"></label>
+            <div class="studio-tool-group history-tools">
+              <button class="icon-button" id="undoStroke" type="button" aria-label="Hoàn tác (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+              <button class="icon-button" id="redoStroke" type="button" aria-label="Làm lại (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button>
+              <button class="icon-button" id="clearCanvas" type="button" aria-label="Xóa tranh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></svg></button>
+            </div>
+            <div class="studio-tool-group view-tools">
+              <button class="icon-button" id="toggleGrid" type="button" aria-label="Bật/tắt lưới bố cục" aria-pressed="false" title="Lưới 3x3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg></button>
+              <button class="icon-button" id="toggleFullscreen" type="button" aria-label="Bật/tắt toàn màn hình" aria-pressed="false" title="Toàn màn hình"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            </div>
+          </div>
+
+          <div class="studio-palette-bar" id="studioPaletteBar" hidden>
+            <span class="studio-palette-label">BẢNG MÀU TỪ XƯỞNG</span>
+            <div class="studio-palette" id="studioPalette"></div>
+          </div>
+
+          <div class="canvas-stage">
+            <div class="canvas-paper">
+              <canvas id="drawingCanvas" width="1200" height="800" aria-label="Khu vực vẽ trực tuyến"></canvas>
+              <canvas id="overlayCanvas" width="1200" height="800" aria-hidden="true"></canvas>
+              <div class="canvas-grid" id="canvasGrid" aria-hidden="true" hidden></div>
+              <span class="canvas-watermark" aria-hidden="true">artcanvas.</span>
+              <div class="canvas-status" id="canvasStatus" aria-live="polite"><span id="statusTool">Bút vẽ</span><i></i><span id="statusSize">12 px</span><i></i><span id="statusPos">—</span></div>
+            </div>
+            <div class="canvas-side-note lesson-note" id="lessonNote">
+              <div class="lesson-head">
+                <span class="mini-label">GỢI Ý BÀI TẬP</span>
+                <span class="lesson-count" id="lessonCount">0/3</span>
+              </div>
+              <h3>Một khoảnh khắc,<br>ba bước vẽ.</h3>
+              <ol class="lesson-steps" id="lessonSteps">
+                <li class="lesson-step" data-lesson-step="nen">
+                  <div class="lesson-step-head">
+                    <span class="lesson-index">1</span>
+                    <span class="lesson-title">Nền &amp; bố cục</span>
+                    <span class="lesson-check" aria-hidden="true"></span>
+                  </div>
+                  <div class="lesson-body">
+                    <p class="lesson-tip">Phác mảng lớn trước: trời, đất, dòng sông. Đừng vẽ chi tiết vội.</p>
+                    <div class="lesson-actions">
+                      <button class="lesson-pill" type="button" data-lesson-action="grid">Bật lưới 3×3</button>
+                      <button class="lesson-done" type="button" data-lesson-done="nen">Xong bước 1</button>
+                    </div>
+                  </div>
+                </li>
+                <li class="lesson-step" data-lesson-step="mang-mau">
+                  <div class="lesson-step-head">
+                    <span class="lesson-index">2</span>
+                    <span class="lesson-title">Mảng màu lớn</span>
+                    <span class="lesson-check" aria-hidden="true"></span>
+                  </div>
+                  <div class="lesson-body">
+                    <p class="lesson-tip">Chọn một màu đậm, một màu sáng, một màu nhấn. Tô kín từng mảng.</p>
+                    <div class="lesson-swatches" aria-label="Ba màu gợi ý">
+                      <button class="lesson-swatch" type="button" data-lesson-color="#2f4050" style="background:#2f4050" aria-label="Chọn màu xanh đêm"></button>
+                      <button class="lesson-swatch" type="button" data-lesson-color="#6b8fb5" style="background:#6b8fb5" aria-label="Chọn màu xanh sáng"></button>
+                      <button class="lesson-swatch" type="button" data-lesson-color="#e8a06a" style="background:#e8a06a" aria-label="Chọn màu cam đất"></button>
+                    </div>
+                    <div class="lesson-actions">
+                      <button class="lesson-done" type="button" data-lesson-done="mang-mau">Xong bước 2</button>
+                    </div>
+                  </div>
+                </li>
+                <li class="lesson-step" data-lesson-step="chi-tiet">
+                  <div class="lesson-step-head">
+                    <span class="lesson-index">3</span>
+                    <span class="lesson-title">Chi tiết &amp; điểm nhấn</span>
+                    <span class="lesson-check" aria-hidden="true"></span>
+                  </div>
+                  <div class="lesson-body">
+                    <p class="lesson-tip">Thu nhỏ cọ, thêm nét ở chỗ bạn muốn người xem nhìn trước.</p>
+                    <div class="lesson-actions">
+                      <button class="lesson-pill" type="button" data-lesson-action="detail">Cọ nhỏ + màu đậm</button>
+                      <button class="lesson-done" type="button" data-lesson-done="chi-tiet">Xong bước 3</button>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+              <p class="lesson-complete" id="lessonComplete" hidden>Đủ 3 bước! Lưu tác phẩm để giáo viên chấm và nhận xét.</p>
+              <button class="lesson-reset" id="lessonReset" type="button">Làm lại từ đầu</button>
+            </div>
+          </div>
+
+          <div class="studio-footer">
+            <label class="artwork-title-field"><span>Tên tác phẩm</span><input id="artworkTitle" type="text" maxlength="60" placeholder="Ví dụ: Chiều trên con sông"></label>
+            <div class="studio-footer-actions">
+              <button class="button button-outline" id="downloadArtwork" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg> Tải PNG</button>
+              <button class="button button-primary" id="saveArtwork" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg> Lưu vào gallery</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <script src="site.js"></script>
+  <script src="colors.js"></script>
+  <script src="studio.js"></script>
+</body>
+</html>

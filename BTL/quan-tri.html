@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bảng quản trị tài khoản, thống kê và kiểm duyệt tác phẩm trong triển lãm.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>Quản trị — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="quan-tri">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <!-- Header, thanh khách và footer được site.js tạo tự động -->
+
+  <main id="main">
+    <section class="section admin-section" id="quan-tri">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div>
+            <div class="eyebrow eyebrow-blue"><span></span> KHU QUẢN TRỊ</div>
+            <h2>Quản lý lớp học<br>gọn và rõ.</h2>
+          </div>
+          <p>Chỉ tài khoản quản trị mới mở được bảng điều khiển: xem thống kê, quản lý tài khoản và dọn tác phẩm trong triển lãm. Dữ liệu vẫn nằm trên trình duyệt này.</p>
+        </div>
+
+        <div class="admin-gate" id="adminGate"></div>
+
+        <div class="admin-workspace" id="adminWorkspace" hidden>
+          <div class="admin-stats" id="adminStats" aria-label="Thống kê hệ thống"></div>
+          <div class="admin-grid">
+            <section class="admin-panel">
+              <div class="admin-panel-head">
+                <h3>Tài khoản</h3>
+                <span class="admin-count" id="adminUserCount"></span>
+              </div>
+              <div class="admin-list" id="adminUsers"></div>
+            </section>
+            <section class="admin-panel">
+              <div class="admin-panel-head">
+                <h3>Tác phẩm trong triển lãm</h3>
+                <span class="admin-count" id="adminArtCount"></span>
+              </div>
+              <div class="admin-list" id="adminArtworks"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <script src="site.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

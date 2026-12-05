@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lộ trình học mĩ thuật, flashcard thuật ngữ, trắc nghiệm nhanh và xưởng phối màu trực quan.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>Học tập & Phối màu — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="hoc-tap">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <!-- Header, thanh khách và footer được site.js tạo tự động -->
+
+  <main id="main">
+    <section class="section learning-section" id="hoc-tap">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div>
+            <div class="eyebrow eyebrow-blue"><span></span> LỘ TRÌNH HỌC TẬP</div>
+            <h2>Từ lý thuyết đến<br>tác phẩm đầu tiên.</h2>
+          </div>
+          <p>Hiểu nguyên tắc, luyện mắt nhìn rồi thử sức. ArtCanvas biến những khái niệm trừu tượng thành trải nghiệm dễ hiểu và dễ nhớ.</p>
+        </div>
+
+        <div class="learning-progress" id="learningProgress">
+          <div class="learning-progress-info">
+            <span class="mini-label">TIẾN ĐỘ LỘ TRÌNH</span>
+            <strong id="learningProgressLabel">0 / 3 bước</strong>
+          </div>
+          <div class="learning-progress-track" aria-hidden="true"><span id="learningProgressBar"></span></div>
+          <a class="learning-progress-next" id="learningNextStep" href="#mau-sac">Bắt đầu bước 1</a>
+        </div>
+
+        <div class="learning-grid">
+          <a class="learning-card card-blue" href="#mau-sac" data-step="mau-sac">
+            <div class="learning-card-top"><span class="card-number">01</span><span class="card-done" aria-hidden="true">✓</span><span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" opacity=".18"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+            <h3>Cảm nhận màu sắc</h3>
+            <p>Khám phá màu bổ sung, tương đồng và cách dùng màu để tạo cảm xúc.</p>
+            <span class="card-link">Vào xưởng phối màu <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="learning-card card-cream" href="bao-tang.html" data-step="bao-tang">
+            <div class="learning-card-top"><span class="card-number">02</span><span class="card-done" aria-hidden="true">✓</span><span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span></div>
+            <h3>Nhìn tác phẩm</h3>
+            <p>Quan sát bố cục, ánh sáng và màu sắc qua những tác phẩm kinh điển.</p>
+            <span class="card-link">Ghé bảo tàng mini <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="learning-card card-orange" href="studio.html" data-step="studio">
+            <div class="learning-card-top"><span class="card-number">03</span><span class="card-done" aria-hidden="true">✓</span><span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg></span></div>
+            <h3>Thực hành sáng tạo</h3>
+            <p>Chọn màu, điều chỉnh nét vẽ và lưu lại tác phẩm của riêng bạn.</p>
+            <span class="card-link">Mở studio vẽ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+        </div>
+
+        <div class="practice-grid">
+          <div class="flashcard-panel">
+            <div class="panel-intro">
+              <span class="mini-label">FLASHCARD THUẬT NGỮ</span>
+              <span class="card-counter" id="flashCounter">01 / 05</span>
+            </div>
+            <button class="flashcard" id="flashcard" type="button" aria-label="Lật thẻ thuật ngữ">
+              <span class="flashcard-face flashcard-front">
+                <span class="flash-art" id="flashArt" aria-hidden="true"></span>
+                <span class="flash-content"><small>Thuật ngữ mĩ thuật</small><strong id="flashTerm">Phối màu</strong><span>Nhấn để xem định nghĩa</span></span>
+                <span class="flip-icon" aria-hidden="true">↻</span>
+              </span>
+              <span class="flashcard-face flashcard-back">
+                <span class="flash-content"><small>Định nghĩa</small><strong id="flashDefinition">Cách kết hợp các màu sao cho hài hòa, tạo cảm xúc và làm nổi bật chủ thể.</strong><span>Nhấn để quay lại</span></span>
+                <span class="flip-icon" aria-hidden="true">↻</span>
+              </span>
+            </button>
+            <div class="flash-controls">
+              <button class="icon-button" id="flashPrev" type="button" aria-label="Thẻ trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+              <div class="flash-dots" id="flashDots" aria-hidden="true"></div>
+              <button class="icon-button" id="flashNext" type="button" aria-label="Thẻ tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+
+          <div class="quiz-panel" id="quizPanel">
+            <div class="panel-intro">
+              <span class="mini-label">TRẮC NGHIỆM NHANH</span>
+              <span class="quiz-score" id="quizScore">0 / 3</span>
+            </div>
+            <div id="quizContent" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section color-section" id="mau-sac">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div>
+            <div class="eyebrow eyebrow-blue"><span></span> XƯỞNG PHỐI MÀU</div>
+            <h2>Không có màu nào<br>đứng một mình.</h2>
+          </div>
+          <p>Hai cách sáng tạo: để ArtCanvas gợi ý bảng màu theo quy tắc hài hòa, hoặc tự tay phối từng màu theo cảm xúc của bạn.</p>
+        </div>
+
+        <div class="color-mode-switch" id="colorModeSwitch" aria-label="Chế độ phối màu">
+          <button class="mode-button active" type="button" data-mode="suggest" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M18.4 5.6 17 7M21 12h-2M9 18h6M10 21h4M8 14a5 5 0 1 1 8 0c-.8 1-1.3 1.7-1.5 3h-5C9.3 15.7 8.8 15 8 14Z"/></svg>
+            Gợi ý phối màu
+          </button>
+          <button class="mode-button" type="button" data-mode="custom" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A3.7 3.7 0 0 0 21 10.6 8.4 8.4 0 0 0 12 3Z"/><circle cx="7.8" cy="10.5" r="1.1"/><circle cx="12" cy="7.6" r="1.1"/><circle cx="16.2" cy="10.5" r="1.1"/></svg>
+            Tự phối màu
+          </button>
+        </div>
+
+        <div class="color-workbench">
+          <div class="color-controls" id="suggestControls">
+            <div class="control-heading">
+              <span>01</span>
+              <div><h3>Chọn màu chủ đạo</h3><p>Nhấn vào vòng màu để thay đổi.</p></div>
+            </div>
+            <div class="base-color-row">
+              <label class="color-picker-wrap" for="baseColor">
+                <span class="color-preview" id="colorPreview"></span>
+                <input type="color" id="baseColor" value="#345b68" aria-label="Chọn màu chủ đạo">
+              </label>
+              <div class="hex-field">
+                <label for="hexInput">Mã màu HEX</label>
+                <div><span>#</span><input id="hexInput" type="text" value="345B68" maxlength="6" spellcheck="false" aria-label="Mã màu HEX"></div>
+              </div>
+              <button class="icon-button random-button" id="randomColor" type="button" aria-label="Chọn màu ngẫu nhiên"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3c4 0 6 10 10 10h3M17 4l3 3-3 3M17 14l3 3-3 3M4 17h3c1.5 0 2.7-1.5 3.8-3.4M14 8.5C14.9 7.5 15.5 7 16 7h4"/></svg></button>
+            </div>
+
+            <div class="control-heading harmony-heading">
+              <span>02</span>
+              <div><h3>Chọn cách phối màu</h3><p>Mỗi quy tắc tạo một cảm giác khác nhau.</p></div>
+            </div>
+            <div class="harmony-list" id="harmonyList">
+              <button class="harmony-button active" type="button" data-harmony="complementary" aria-pressed="true"><span class="harmony-dots dots-complement"><i></i><i></i></span><span><strong>Tương phản</strong><small>Mạnh mẽ, nổi bật</small></span></button>
+              <button class="harmony-button" type="button" data-harmony="analogous" aria-pressed="false"><span class="harmony-dots dots-analogous"><i></i><i></i><i></i></span><span><strong>Tương đồng</strong><small>Êm dịu, gần gũi</small></span></button>
+              <button class="harmony-button" type="button" data-harmony="triadic" aria-pressed="false"><span class="harmony-dots dots-triadic"><i></i><i></i><i></i></span><span><strong>Tam giác</strong><small>Vui tươi, cân bằng</small></span></button>
+              <button class="harmony-button" type="button" data-harmony="monochrome" aria-pressed="false"><span class="harmony-dots dots-mono"><i></i><i></i><i></i></span><span><strong>Đơn sắc</strong><small>Tinh tế, thanh lịch</small></span></button>
+            </div>
+
+            <div class="preset-block">
+              <span class="preset-label">Gợi ý nhanh</span>
+              <div class="preset-list" id="presetList"></div>
+            </div>
+
+            <button class="button button-primary save-palette" id="savePalette" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>
+              Lưu bảng màu
+            </button>
+          </div>
+
+          <div class="color-controls" id="customControls" hidden>
+            <div class="control-heading">
+              <span>01</span>
+              <div><h3>Thêm màu vào bảng</h3><p>Chọn màu rồi nhấn “Thêm màu”. Tối đa 6 màu.</p></div>
+            </div>
+            <div class="base-color-row">
+              <label class="color-picker-wrap" for="customPicker">
+                <span class="color-preview" id="customPreview"></span>
+                <input type="color" id="customPicker" value="#f18a4e" aria-label="Chọn màu để thêm">
+              </label>
+              <div class="hex-field">
+                <label for="customHex">Mã màu HEX</label>
+                <div><span>#</span><input id="customHex" type="text" value="F18A4E" maxlength="6" spellcheck="false" aria-label="Mã màu HEX để thêm"></div>
+              </div>
+              <button class="icon-button random-button" id="addCustomColor" type="button" aria-label="Thêm màu vào bảng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+
+            <div class="control-heading harmony-heading">
+              <span>02</span>
+              <div><h3>Chỉnh sửa từng màu</h3><p>Nhấn ô màu để đổi, nhấn × để xóa. Tối thiểu 2 màu.</p></div>
+            </div>
+            <div class="custom-list" id="customList" aria-label="Các màu trong bảng tự phối"></div>
+
+            <div class="custom-actions">
+              <button class="button button-outline custom-secondary" id="randomCustom" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3c4 0 6 10 10 10h3M17 4l3 3-3 3M17 14l3 3-3 3M4 17h3c1.5 0 2.7-1.5 3.8-3.4M14 8.5C14.9 7.5 15.5 7 16 7h4"/></svg>
+                Ngẫu nhiên
+              </button>
+              <button class="button button-outline custom-secondary" id="resetCustom" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6M4 10V4m0 6h6"/></svg>
+                Mặc định
+              </button>
+            </div>
+
+            <button class="button button-primary save-palette" id="saveCustomPalette" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>
+              Lưu bảng màu
+            </button>
+          </div>
+
+          <div class="color-output">
+            <div class="poster-preview" id="posterPreview">
+              <div class="poster-topline"><span>ARTCANVAS / COLOR STUDY</span><span>№ 01</span></div>
+              <div class="poster-art" aria-hidden="true">
+                <span class="poster-circle"></span>
+                <span class="poster-arch"></span>
+                <span class="poster-wave"></span>
+                <span class="poster-line"></span>
+              </div>
+              <div class="poster-copy">
+                <span id="posterKicker">TƯƠNG PHẢN</span>
+                <strong id="posterTitle">Sắc màu<br>của cảm xúc.</strong>
+                <span class="poster-caption">Một nghiên cứu màu sắc được tạo bởi bạn.</span>
+              </div>
+            </div>
+
+            <div class="palette-output">
+              <div class="palette-output-heading">
+                <div><h3>Bảng màu của bạn</h3><p id="harmonyDescription">Hai màu đối diện trên vòng màu tạo độ tương phản cao, phù hợp cho điểm nhấn.</p></div>
+                <div class="palette-actions">
+                  <button class="text-button" id="copyPalette" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg> Sao chép tất cả</button>
+                  <button class="text-button text-button-accent" id="applyPaletteToStudio" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg> Dùng trong Studio</button>
+                </div>
+              </div>
+              <div class="swatch-grid" id="swatchGrid"></div>
+              <div class="ratio-bar" aria-label="Tỷ lệ màu gợi ý 60 30 10">
+                <span class="ratio-label">Tỷ lệ gợi ý</span>
+                <div class="ratio-track"><span id="ratio60"></span><span id="ratio30"></span><span id="ratio10"></span></div>
+                <span class="ratio-values">60 / 30 / 10</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="saved-palettes" id="savedPalettesWrap" hidden>
+          <div class="saved-heading"><h3>Bảng màu đã lưu</h3><button class="text-button" id="clearPalettes" type="button">Xóa tất cả</button></div>
+          <div class="saved-list" id="savedPalettes"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <script src="site.js"></script>
+  <script src="colors.js"></script>
+  <script src="learn.js"></script>
+</body>
+</html>
