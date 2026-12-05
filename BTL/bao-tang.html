@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Khám phá tác phẩm kinh điển, thể loại hội họa và các thời kì mĩ thuật trong bảo tàng mini của ArtCanvas.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>Bảo tàng mĩ thuật mini — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="bao-tang">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <!-- Header, thanh khách và footer được site.js tạo tự động -->
+
+  <main id="main">
+    <section class="section museum-section" id="bao-tang">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div>
+            <div class="eyebrow eyebrow-orange"><span></span> BẢO TÀNG MĨ THUẬT MINI</div>
+            <h2>Nhìn gần hơn.<br>Hiểu sâu hơn.</h2>
+          </div>
+          <p>Mỗi tác phẩm là một câu chuyện. Chọn một tác phẩm để khám phá bối cảnh, bảng màu và gợi ý quan sát.</p>
+        </div>
+
+        <div class="museum-toolbar">
+          <div class="filter-list" id="museumFilters" aria-label="Lọc tác phẩm">
+            <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+            <button class="filter-button" type="button" data-filter="impressionism" aria-pressed="false">Ấn tượng</button>
+            <button class="filter-button" type="button" data-filter="classic" aria-pressed="false">Cổ điển</button>
+            <button class="filter-button" type="button" data-filter="ukiyo" aria-pressed="false">Ukiyo-e</button>
+          </div>
+          <span class="museum-count" id="museumCount">5 tác phẩm</span>
+        </div>
+
+        <div class="museum-grid" id="museumGrid"></div>
+
+        <div class="museum-note">
+          <span class="note-icon">✦</span>
+          <p><strong>Thử thách nhìn tranh:</strong> trước khi mở thông tin, hãy quan sát 30 giây và tự hỏi “Điều gì thu hút mình đầu tiên?”</p>
+          <a href="hoc-tap.html#mau-sac">Thử phối màu từ tác phẩm <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </section>
+    <section class="section genre-section" id="the-loai">
+      <div class="aurora aurora-genre" aria-hidden="true"><i></i><i></i></div>
+      <div class="container">
+        <div class="section-heading split-heading reveal">
+          <div>
+            <div class="eyebrow eyebrow-blue"><span></span> THỂ LOẠI HỘI HỌA</div>
+            <h2>Mỗi thể loại,<br>một cách nhìn thế giới.</h2>
+          </div>
+          <p>Tìm kiếm hoặc lọc theo nhóm để mở lý thuyết và ví dụ minh họa của từng thể loại — từ chân dung, phong cảnh đến 3D và tranh dân gian.</p>
+        </div>
+
+        <div class="genre-toolbar reveal">
+          <label class="genre-search" for="genreSearch">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="genreSearch" type="search" placeholder="Tìm thể loại: chân dung, phong cảnh, 3D…" autocomplete="off" aria-label="Tìm kiếm thể loại">
+          </label>
+          <div class="filter-list genre-chips" id="genreChips" aria-label="Lọc theo nhóm"></div>
+          <span class="museum-count" id="genreCount"></span>
+        </div>
+
+        <div class="genre-grid" id="genreGrid"></div>
+        <div class="genre-empty" id="genreEmpty" hidden>
+          <span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg></span>
+          <h3>Không tìm thấy thể loại phù hợp</h3>
+          <p>Thử từ khóa khác như “chân dung”, “phong cảnh”, “trừu tượng”, hoặc chọn nhóm “Tất cả”.</p>
+          <button class="button button-outline" id="genreReset" type="button">Xóa bộ lọc</button>
+        </div>
+      </div>
+    </section>
+    <section class="section period-section" id="thoi-ki">
+      <div class="aurora aurora-period" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="container">
+        <div class="section-heading split-heading reveal">
+          <div>
+            <div class="eyebrow"><span></span> DÒNG CHẢY THỜI GIAN</div>
+            <h2>Các thời kì<br>trong hội họa.</h2>
+          </div>
+          <p>Kéo ngang hoặc dùng nút để đi dọc dòng chảy hội họa. Mỗi thời kì mang một bảng màu, một cách nhìn và những người mở đường riêng.</p>
+        </div>
+        <div class="period-controls reveal">
+          <button class="icon-button period-nav" id="periodPrev" type="button" aria-label="Thời kì trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+          <div class="period-progress" aria-hidden="true"><span id="periodProgress"></span></div>
+          <button class="icon-button period-nav" id="periodNext" type="button" aria-label="Thời kì tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="period-rail" id="periodRail" tabindex="0" aria-label="Dòng thời gian các thời kì hội họa"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog class="art-dialog" id="artDialog" aria-labelledby="artDialogTitle">
+    <button class="dialog-close" id="closeArtDialog" type="button" aria-label="Đóng cửa sổ tác phẩm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="dialog-layout">
+      <div class="dialog-image-wrap"><img id="dialogImage" src="" alt=""></div>
+      <div class="dialog-copy">
+        <span class="mini-label" id="dialogMovement"></span>
+        <h2 id="artDialogTitle"></h2>
+        <p class="dialog-artist" id="dialogArtist"></p>
+        <p class="dialog-description" id="dialogDescription"></p>
+        <div class="observation-box"><span>Gợi ý quan sát</span><p id="dialogObservation"></p></div>
+        <div class="dialog-palette-heading"><span>Bảng màu nổi bật</span><small>Nhấn để sao chép</small></div>
+        <div class="dialog-palette" id="dialogPalette"></div>
+        <div class="dialog-actions">
+          <button class="button button-primary" id="useArtworkPalette" type="button">Dùng bảng màu này</button>
+          <a class="text-link" id="artSource" href="#" target="_blank" rel="noopener noreferrer">Nguồn hình ảnh ↗</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="genre-dialog" id="genreDialog" aria-labelledby="genreDialogTitle">
+    <button class="dialog-close" id="closeGenreDialog" type="button" aria-label="Đóng cửa sổ thể loại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="genre-dialog-head">
+      <div class="genre-dialog-icon" id="genreDialogIcon" aria-hidden="true"></div>
+      <div>
+        <span class="mini-label" id="genreDialogGroup"></span>
+        <h2 id="genreDialogTitle"></h2>
+        <p id="genreDialogTagline"></p>
+      </div>
+    </div>
+    <div class="genre-dialog-body">
+      <div class="genre-theory">
+        <h3>Lý thuyết cốt lõi</h3>
+        <ul id="genreTheory"></ul>
+        <div class="genre-tools-hint"><span>Dụng cụ gợi ý</span><p id="genreTools"></p></div>
+      </div>
+      <div class="genre-examples">
+        <h3>Ví dụ minh họa</h3>
+        <div class="genre-example-grid" id="genreExamples"></div>
+      </div>
+    </div>
+    <div class="genre-dialog-foot">
+      <div class="dialog-palette-heading"><span>Bảng màu đặc trưng</span><small>Nhấn để sao chép</small></div>
+      <div class="dialog-palette" id="genrePalette"></div>
+      <button class="button button-primary" id="genreTryStudio" type="button">Thử vẽ trong studio <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </dialog>
+  <script src="site.js"></script>
+  <script src="colors.js"></script>
+  <script src="museum.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Giáo viên chấm tác phẩm học sinh theo bốn tiêu chí và gửi nhận xét trực tiếp trên triển lãm.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>Phòng chấm bài — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="giao-vien">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <!-- Header, thanh khách và footer được site.js tạo tự động -->
+
+  <main id="main">
+    <section class="section teacher-section" id="giao-vien">
+      <div class="aurora aurora-teacher" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="container">
+        <div class="section-heading split-heading reveal">
+          <div>
+            <div class="eyebrow eyebrow-light"><span></span> PHÒNG CHẤM BÀI CỦA GIÁO VIÊN</div>
+            <h2>Mỗi nhận xét,<br>một bước tiến.</h2>
+          </div>
+          <p>Tác phẩm học sinh đăng tải lên triển lãm sẽ xếp hàng tại đây. Chấm theo bốn tiêu chí, gửi nhận xét, và điểm sẽ hiện ngay trên thẻ tranh trong triển lãm.</p>
+        </div>
+
+        <div class="teacher-gate reveal" id="teacherGate"></div>
+
+        <div class="teacher-stats reveal" id="teacherStats" aria-label="Thống kê chấm bài"></div>
+
+        <div class="teacher-toolbar reveal">
+          <div class="filter-list teacher-chips" id="teacherFilters" aria-label="Lọc hàng chờ chấm bài">
+            <button class="filter-button active" type="button" data-teacher-filter="all" aria-pressed="true">Tất cả</button>
+            <button class="filter-button" type="button" data-teacher-filter="pending" aria-pressed="false">Chờ chấm</button>
+            <button class="filter-button" type="button" data-teacher-filter="graded" aria-pressed="false">Đã chấm</button>
+          </div>
+          <label class="teacher-sort"><span>Xếp theo</span>
+            <select id="teacherSort" aria-label="Sắp xếp hàng chờ">
+              <option value="new">Mới nhất</option>
+              <option value="high">Điểm cao nhất</option>
+              <option value="low">Điểm thấp nhất</option>
+            </select>
+          </label>
+          <span class="museum-count teacher-count" id="teacherCount"></span>
+        </div>
+
+        <div class="teacher-queue" id="teacherQueue" aria-live="polite"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog class="grade-dialog" id="gradeDialog" aria-labelledby="gradeDialogTitle">
+    <button class="dialog-close" id="closeGradeDialog" type="button" aria-label="Đóng cửa sổ chấm bài"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="grade-head">
+      <span class="mini-label">PHÒNG CHẤM BÀI</span>
+      <h2 id="gradeDialogTitle"></h2>
+      <p id="gradeDialogMeta"></p>
+    </div>
+    <div class="grade-layout">
+      <div class="grade-art"><img id="gradeImage" src="" alt=""></div>
+      <div class="grade-panel">
+        <div class="grade-average" id="gradeAverageWrap" data-tone="ok">
+          <strong id="gradeAverage">7.5</strong>
+          <div><span>Điểm trung bình</span><em id="gradeLabel">Khá</em></div>
+        </div>
+        <div class="rubric-list">
+          <label class="rubric-row"><span>Bố cục <output id="rubricValue-layout">7.5</output></span><input type="range" min="0" max="10" step="0.5" value="7.5" data-rubric="layout" aria-label="Điểm bố cục"></label>
+          <label class="rubric-row"><span>Màu sắc <output id="rubricValue-color">7.5</output></span><input type="range" min="0" max="10" step="0.5" value="7.5" data-rubric="color" aria-label="Điểm màu sắc"></label>
+          <label class="rubric-row"><span>Sáng tạo <output id="rubricValue-idea">7.5</output></span><input type="range" min="0" max="10" step="0.5" value="7.5" data-rubric="idea" aria-label="Điểm sáng tạo"></label>
+          <label class="rubric-row"><span>Hoàn thiện <output id="rubricValue-finish">7.5</output></span><input type="range" min="0" max="10" step="0.5" value="7.5" data-rubric="finish" aria-label="Điểm hoàn thiện"></label>
+        </div>
+        <div class="grade-phrases" id="gradePhrases" aria-label="Nhận xét nhanh">
+          <button type="button" data-phrase="Bố cục chắc chắn, chủ thể rõ ràng.">Bố cục chắc chắn</button>
+          <button type="button" data-phrase="Màu sắc hài hòa, có điểm nhấn tốt.">Màu hài hòa</button>
+          <button type="button" data-phrase="Ý tưởng sáng tạo, dám thử nghiệm điều mới.">Ý tưởng sáng tạo</button>
+          <button type="button" data-phrase="Nét vẽ còn run, hãy luyện thêm mỗi ngày.">Luyện nét vẽ</button>
+          <button type="button" data-phrase="Cần tăng tương phản sáng – tối để khối rõ hơn.">Tăng tương phản</button>
+        </div>
+        <label class="grade-comment-field"><span>Nhận xét gửi học sinh <em id="gradeCommentCount">0/400</em></span>
+          <textarea id="gradeComment" maxlength="400" rows="4" placeholder="Ví dụ: Em giữ được ánh hoàng hôn rất ấm, lần sau thử đẩy đậm mảng tối phía trước để chiều sâu rõ hơn nhé."></textarea>
+        </label>
+        <p class="grade-error" id="gradeError" hidden></p>
+      </div>
+    </div>
+    <div class="grade-foot">
+      <button class="button button-small button-danger-soft" id="deleteGrade" type="button" hidden>Xóa chấm</button>
+      <span>Điểm và nhận xét sẽ hiện trên thẻ tác phẩm trong triển lãm.</span>
+      <button class="button button-primary" id="submitGrade" type="button">Lưu điểm &amp; nhận xét</button>
+    </div>
+  </dialog>
+  <script src="site.js"></script>
+  <script src="teacher.js"></script>
+</body>
+</html>

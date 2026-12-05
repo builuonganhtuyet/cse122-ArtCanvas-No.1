@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bộ sưu tập tác phẩm vẽ từ studio và ảnh đăng tải, kèm điểm và nhận xét của giáo viên.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>Triển lãm của bạn — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="gallery">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <!-- Header, thanh khách và footer được site.js tạo tự động -->
+
+  <main id="main">
+    <section class="section gallery-section" id="gallery">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div>
+            <div class="eyebrow eyebrow-blue"><span></span> TRIỂN LÃM CỦA BẠN</div>
+            <h2>Mỗi tác phẩm<br>đều xứng đáng được nhìn.</h2>
+          </div>
+          <p>Bản vẽ từ studio và ảnh bạn đăng tải được giữ trên trình duyệt này. Tác phẩm đăng tải sẽ xếp vào phòng chấm bài để giáo viên chấm điểm và nhận xét.</p>
+        </div>
+        <div class="gallery-toolbar">
+          <span class="museum-count" id="galleryCount"></span>
+          <button class="button button-primary" id="openUpload" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg> Đăng tải tác phẩm</button>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog class="upload-dialog" id="uploadDialog" aria-labelledby="uploadDialogTitle">
+    <button class="dialog-close" id="closeUploadDialog" type="button" aria-label="Đóng cửa sổ đăng tải"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="upload-head">
+      <span class="mini-label">TRIỂN LÃM CỦA BẠN</span>
+      <h2 id="uploadDialogTitle">Đăng tải tác phẩm</h2>
+      <p>Chọn một bức ảnh vẽ của bạn — triển lãm sẽ giữ nó ngay trên trình duyệt này.</p>
+    </div>
+    <div class="upload-body">
+      <label class="upload-drop" id="uploadDrop" for="uploadFile">
+        <input id="uploadFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        <span class="upload-drop-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span>
+        <strong>Kéo thả ảnh vào đây, hoặc bấm để chọn</strong>
+        <span>PNG · JPG · WEBP · GIF — tối đa 8MB</span>
+      </label>
+      <div class="upload-preview" id="uploadPreview" hidden>
+        <img id="uploadPreviewImg" alt="Xem trước tác phẩm sẽ đăng">
+        <button class="icon-button" id="uploadClear" type="button" aria-label="Bỏ ảnh đã chọn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="upload-fields">
+        <label class="auth-field"><span>Tên tác phẩm</span><input id="uploadTitle" maxlength="60" placeholder="Ví dụ: Hoàng hôn trên giấy" autocomplete="off"></label>
+        <label class="auth-field"><span>Tác giả</span><input id="uploadAuthor" maxlength="40" placeholder="Để trống nếu muốn ẩn danh" autocomplete="off"></label>
+      </div>
+      <p class="upload-error" id="uploadError" hidden></p>
+    </div>
+    <div class="upload-foot">
+      <span>Ảnh được nén nhẹ và chỉ lưu cục bộ.</span>
+      <button class="button button-primary" id="submitUpload" type="button" disabled>Đăng lên triển lãm</button>
+    </div>
+  </dialog>
+
+  <dialog class="feedback-dialog" id="feedbackDialog" aria-labelledby="feedbackDialogTitle">
+    <button class="dialog-close" id="closeFeedbackDialog" type="button" aria-label="Đóng cửa sổ nhận xét"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="feedback-layout">
+      <div class="feedback-art"><img id="feedbackImage" src="" alt=""></div>
+      <div class="feedback-copy">
+        <span class="mini-label">NHẬN XÉT CỦA GIÁO VIÊN</span>
+        <h2 id="feedbackDialogTitle"></h2>
+        <p class="feedback-meta" id="feedbackMeta"></p>
+        <div class="grade-average feedback-average" id="feedbackAverageWrap" data-tone="ok">
+          <strong id="feedbackScore">0.0</strong>
+          <div><span>Điểm trung bình</span><em id="feedbackScoreLabel">Khá</em></div>
+        </div>
+        <div class="feedback-rubric" id="feedbackRubric"></div>
+        <blockquote class="feedback-comment" id="feedbackComment"></blockquote>
+        <p class="feedback-teacher" id="feedbackTeacher"></p>
+      </div>
+    </div>
+  </dialog>
+  <script src="site.js"></script>
+  <script src="gallery.js"></script>
+</body>
+</html>
