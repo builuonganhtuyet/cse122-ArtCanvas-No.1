@@ -1,0 +1,317 @@
+{
+  "users": [
+    {
+      "id": "u-sv-1",
+      "name": "Nguyễn Minh Anh",
+      "email": "sinhvien@artcanvas.edu.vn",
+      "role": "student",
+      "className": "65CNTT1",
+      "status": "active",
+      "salt": "seed-sv-1",
+      "passwordPlainDemo": "123456",
+      "createdAt": "2026-11-01T08:00:00.000Z"
+    },
+    {
+      "id": "u-sv-2",
+      "name": "Trần Quốc Bảo",
+      "email": "quocbao@artcanvas.edu.vn",
+      "role": "student",
+      "className": "65CNTT1",
+      "status": "active",
+      "salt": "seed-sv-2",
+      "passwordPlainDemo": "123456",
+      "createdAt": "2026-11-03T09:15:00.000Z"
+    },
+    {
+      "id": "u-sv-3",
+      "name": "Lê Thu Hà",
+      "email": "thuha@artcanvas.edu.vn",
+      "role": "student",
+      "className": "65CNTT2",
+      "status": "active",
+      "salt": "seed-sv-3",
+      "passwordPlainDemo": "123456",
+      "createdAt": "2026-11-05T10:30:00.000Z"
+    },
+    {
+      "id": "u-gv-1",
+      "name": "ThS. Trần Lan Hương",
+      "email": "giangvien@artcanvas.edu.vn",
+      "role": "teacher",
+      "className": "Khoa Mỹ thuật",
+      "status": "active",
+      "salt": "seed-gv-1",
+      "passwordPlainDemo": "123456",
+      "createdAt": "2026-10-20T07:30:00.000Z"
+    },
+    {
+      "id": "u-gv-2",
+      "name": "GV. Phạm Đức Minh",
+      "email": "ducminh@artcanvas.edu.vn",
+      "role": "teacher",
+      "className": "Khoa Mỹ thuật",
+      "status": "active",
+      "salt": "seed-gv-2",
+      "passwordPlainDemo": "123456",
+      "createdAt": "2026-10-25T08:00:00.000Z"
+    },
+    {
+      "id": "u-ad-1",
+      "name": "Quản trị Hệ thống",
+      "email": "admin@artcanvas.edu.vn",
+      "role": "admin",
+      "className": "Quản trị Server",
+      "status": "active",
+      "salt": "seed-ad-1",
+      "passwordPlainDemo": "admin2026",
+      "createdAt": "2026-10-01T07:00:00.000Z"
+    }
+  ],
+  "genres": [
+    {
+      "id": "g-phong-canh",
+      "name": "Phong cảnh",
+      "en": "Landscape",
+      "description": "Ba lớp không gian tiền cảnh – trung cảnh – hậu cảnh cùng phối cảnh không khí.",
+      "palette": ["#243B55", "#5C6F91", "#E98B5A", "#F6D399"],
+      "enabled": true
+    },
+    {
+      "id": "g-tinh-vat",
+      "name": "Tĩnh vật",
+      "en": "Still Life",
+      "description": "Nghiên cứu hình khối cơ bản (cầu, trụ, hộp), hướng sáng và bóng đổ mỏ neo.",
+      "palette": ["#F7F4ED", "#4659E8", "#E2453F", "#345B68"],
+      "enabled": true
+    },
+    {
+      "id": "g-chan-dung",
+      "name": "Chân dung",
+      "en": "Portrait",
+      "description": "Tỷ lệ khuôn mặt, ánh sáng Rembrandt và biểu cảm ánh mắt.",
+      "palette": ["#241D18", "#C98D5A", "#E8B87E", "#FFE2CF"],
+      "enabled": true
+    },
+    {
+      "id": "g-phoi-canh",
+      "name": "Phối cảnh kiến trúc",
+      "en": "Perspective",
+      "description": "Đường chân trời, điểm tụ 1–2 điểm và tỷ lệ thu nhỏ theo chiều sâu.",
+      "palette": ["#283845", "#5B8E7D", "#F4A259", "#F7EDE2"],
+      "enabled": true
+    },
+    {
+      "id": "g-truu-tuong",
+      "name": "Trừu tượng & Cảm xúc",
+      "en": "Abstract",
+      "description": "Nhịp điệu đường nét, mảng khối và hòa sắc theo tâm trạng.",
+      "palette": ["#1F2041", "#4659E8", "#FFC857", "#E65F5C"],
+      "enabled": true
+    },
+    {
+      "id": "g-dan-gian",
+      "name": "Tranh dân gian Việt Nam",
+      "en": "Folk Art",
+      "description": "Nét viền chắc, mảng màu phẳng ấm áp phong cách Đông Hồ & Hàng Trống.",
+      "palette": ["#8A2F22", "#E8C457", "#2F5D46", "#F4EAD5"],
+      "enabled": true
+    }
+  ],
+  "lessons": [
+    {
+      "id": "les-1",
+      "title": "Quy tắc Một phần ba (Rule of Thirds) & Điểm nhấn",
+      "category": "Bố cục",
+      "level": "Cơ bản",
+      "duration": "15 phút",
+      "summary": "Chia khung hình thành lưới 3×3 và đặt chủ thể vào 4 giao điểm vàng để bố cục giàu sức sống, tránh cảm giác cứng nhắc khi đặt mọi thứ ở tâm.",
+      "objectives": [
+        "Nhận biết 4 điểm mạnh trên lưới 3×3",
+        "Đặt đường chân trời ở vạch 1/3 trên hoặc 1/3 dưới",
+        "Ứng dụng trực tiếp lưới 1/3 trong Studio Canvas"
+      ],
+      "author": "ThS. Trần Lan Hương",
+      "status": "published",
+      "updatedAt": "2026-11-28T09:00:00.000Z"
+    },
+    {
+      "id": "les-2",
+      "title": "Vòng tròn màu, Quy tắc 60–30–10 & Độ tương phản Sáng–Tối",
+      "category": "Màu sắc",
+      "level": "Cơ bản",
+      "duration": "20 phút",
+      "summary": "Phân biệt phối màu Tương phản, Tương đồng, Tam giác và kiểm tra sắc độ đen trắng (Value Check) để chủ thể tách rõ khỏi nền.",
+      "objectives": [
+        "Vận dụng 6 quy tắc phối màu trên vòng tròn màu",
+        "Phân bổ tỷ lệ 60% nền – 30% bổ trợ – 10% điểm nhấn",
+        "Kiểm tra tương phản bằng chế độ Soi Sáng–Tối"
+      ],
+      "author": "ThS. Trần Lan Hương",
+      "status": "published",
+      "updatedAt": "2026-11-30T10:30:00.000Z"
+    },
+    {
+      "id": "les-3",
+      "title": "Phối cảnh 1 điểm tụ: Từ đường chân trời đến khối nhà có chiều sâu",
+      "category": "Phối cảnh",
+      "level": "Trung cấp",
+      "duration": "25 phút",
+      "summary": "Nắm vững 4 bước dựng hình phối cảnh 1 điểm tụ: đường tầm mắt, tia dẫn hội tụ, dựng cạnh đứng song song và chồng lớp sáng–tối theo khoảng cách.",
+      "objectives": [
+        "Xác định đúng đường chân trời và điểm tụ (VP)",
+        "Vẽ các cạnh chiều sâu hội tụ chuẩn về điểm tụ",
+        "Tạo không gian xa gần nhờ phối cảnh không khí"
+      ],
+      "author": "GV. Phạm Đức Minh",
+      "status": "published",
+      "updatedAt": "2026-12-02T14:00:00.000Z"
+    },
+    {
+      "id": "les-4",
+      "title": "5 vùng Sáng – Tối trên hình khối & Ánh sáng Rembrandt",
+      "category": "Ánh sáng",
+      "level": "Trung cấp",
+      "duration": "20 phút",
+      "summary": "Phân tích Điểm sáng mạnh (Highlight), Trung gian (Halftone), Tối lõi (Core Shadow), Phản quang (Reflected Light) và Bóng đổ (Cast Shadow).",
+      "objectives": [
+        "Chỉ đúng 5 vùng sáng–tối trên khối cầu 3D",
+        "Vẽ bóng đổ làm mỏ neo giữ đồ vật bám mặt bàn",
+        "Điều chỉnh độ tương phản để tạo cảm xúc kịch tính"
+      ],
+      "author": "ThS. Trần Lan Hương",
+      "status": "published",
+      "updatedAt": "2026-12-04T08:45:00.000Z"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "asg-1",
+      "title": "Phong cảnh hoàng hôn theo quy tắc 1/3",
+      "genre": "Phong cảnh",
+      "dueDate": "2026-12-18",
+      "criteria": "Đặt đường chân trời ở vạch 1/3, tách rõ 3 lớp không gian và dùng bảng màu ấm – lạnh hài hòa.",
+      "maxScore": 10,
+      "author": "ThS. Trần Lan Hương",
+      "status": "open",
+      "createdAt": "2026-12-01T08:00:00.000Z"
+    },
+    {
+      "id": "asg-2",
+      "title": "Tĩnh vật bình hoa & quả với ánh sáng nghiêng 45°",
+      "genre": "Tĩnh vật",
+      "dueDate": "2026-12-22",
+      "criteria": "Sắp xếp số lẻ, thể hiện đủ 5 vùng sáng–tối trên khối và có bóng đổ rõ trên mặt bàn.",
+      "maxScore": 10,
+      "author": "ThS. Trần Lan Hương",
+      "status": "open",
+      "createdAt": "2026-12-03T09:00:00.000Z"
+    },
+    {
+      "id": "asg-3",
+      "title": "Phác thảo góc phố phối cảnh 1 điểm tụ",
+      "genre": "Phối cảnh kiến trúc",
+      "dueDate": "2026-12-28",
+      "criteria": "Bật lưới 1 điểm tụ trong Studio, các đường mái và vỉa hè hội tụ chuẩn về điểm tụ trung tâm.",
+      "maxScore": 10,
+      "author": "GV. Phạm Đức Minh",
+      "status": "open",
+      "createdAt": "2026-12-05T10:00:00.000Z"
+    }
+  ],
+  "artworks": [
+    {
+      "id": "seed-hoang-hon",
+      "kind": "upload",
+      "source": "studio",
+      "title": "Hoàng hôn quê em",
+      "author": "Nguyễn Minh Anh",
+      "authorEmail": "sinhvien@artcanvas.edu.vn",
+      "genre": "Phong cảnh",
+      "assignmentId": "asg-1",
+      "visibility": "public",
+      "note": "Áp dụng lưới 1/3 và cặp màu nóng lạnh hoàng hôn.",
+      "image": "assets/artworks/student-sunset.jpg",
+      "createdAt": "2026-12-04T09:30:00.000Z"
+    },
+    {
+      "id": "seed-binh-hoa",
+      "kind": "upload",
+      "source": "upload",
+      "title": "Bình hoa ngày nắng",
+      "author": "Trần Quốc Bảo",
+      "authorEmail": "quocbao@artcanvas.edu.vn",
+      "genre": "Tĩnh vật",
+      "assignmentId": "asg-2",
+      "visibility": "public",
+      "note": "Nghiên cứu ánh sáng tự nhiên chiếu từ cửa sổ bên trái.",
+      "image": "assets/artworks/student-flowers.jpg",
+      "createdAt": "2026-12-05T14:20:00.000Z"
+    },
+    {
+      "id": "seed-ban-cung-ban",
+      "kind": "upload",
+      "source": "upload",
+      "title": "Bạn cùng bàn",
+      "author": "Lê Thu Hà",
+      "authorEmail": "thuha@artcanvas.edu.vn",
+      "genre": "Chân dung",
+      "assignmentId": "asg-1",
+      "visibility": "public",
+      "note": "Ký họa chân dung bán thân với tông màu ấm.",
+      "image": "assets/artworks/student-portrait.jpg",
+      "createdAt": "2026-12-06T16:10:00.000Z"
+    }
+  ],
+  "reviews": {
+    "seed-hoang-hon": {
+      "scores": { "layout": 8.5, "color": 9.0, "idea": 8.5, "finish": 8.0 },
+      "avg": 8.5,
+      "comment": "Bố cục 1/3 rất chắc, ánh nắng hoàng hôn chuyển sắc ấm áp. Lần sau thử đẩy đậm thêm lớp tiền cảnh để chiều sâu rõ hơn.",
+      "teacher": "ThS. Trần Lan Hương",
+      "gradedAt": "2026-12-05T10:15:00.000Z"
+    },
+    "seed-binh-hoa": {
+      "scores": { "layout": 8.0, "color": 8.5, "idea": 8.0, "finish": 7.5 },
+      "avg": 8.0,
+      "comment": "Màu sắc tươi tắn, vị trí bình hoa cân đối. Em chú ý nhấn đậm bóng đổ sát chân bình để vật bám chắc vào mặt bàn hơn nhé.",
+      "teacher": "ThS. Trần Lan Hương",
+      "gradedAt": "2026-12-06T09:00:00.000Z"
+    }
+  },
+  "brushPresets": [
+    { "id": "bp-brush", "tool": "brush", "name": "Bút vẽ mượt", "defaultSize": 12, "defaultOpacity": 100, "enabled": true },
+    { "id": "bp-pencil", "tool": "pencil", "name": "Bút chì phác thảo", "defaultSize": 6, "defaultOpacity": 75, "enabled": true },
+    { "id": "bp-soft", "tool": "soft", "name": "Cọ mềm / Màu nước", "defaultSize": 22, "defaultOpacity": 65, "enabled": true },
+    { "id": "bp-marker", "tool": "marker", "name": "Bút dạ quang", "defaultSize": 16, "defaultOpacity": 80, "enabled": true },
+    { "id": "bp-spray", "tool": "spray", "name": "Bình phun sơn", "defaultSize": 18, "defaultOpacity": 70, "enabled": true },
+    { "id": "bp-symmetry", "tool": "symmetry", "name": "Chế độ vẽ đối xứng & Mandala", "defaultSize": 10, "defaultOpacity": 100, "enabled": true }
+  ],
+  "feedbacks": [
+    {
+      "id": "fb-1",
+      "name": "Ngọc Linh (Khách)",
+      "topic": "Phối cảnh & Không gian",
+      "content": "Rất thích bảo tàng mini và công cụ soi tỉ lệ vàng! Mong hệ thống bổ sung thêm chuyên đề phối cảnh 2 điểm tụ cho kiến trúc phố cổ.",
+      "createdAt": "2026-12-05T11:20:00.000Z"
+    },
+    {
+      "id": "fb-2",
+      "name": "Minh Tuấn (Khách)",
+      "topic": "Tranh dân gian Việt Nam",
+      "content": "Nên thêm bài phân tích bảng màu và chất liệu giấy dó trong tranh Đông Hồ để sinh viên tìm hiểu nghệ thuật truyền thống.",
+      "createdAt": "2026-12-06T15:40:00.000Z"
+    }
+  ],
+  "serverConfig": {
+    "allowGuestGallery": true,
+    "allowGuestFeedback": true,
+    "maintenanceMode": false,
+    "announcement": "Học kỳ 1 năm học 2026–2027 · Hạn nộp bài tập Phối cảnh 1 điểm tụ: 28/12/2026."
+  },
+  "logs": [
+    { "time": "2026-12-06T16:10:00.000Z", "actor": "Lê Thu Hà (Sinh viên)", "action": "Nộp tác phẩm “Bạn cùng bàn” vào Triển lãm" },
+    { "time": "2026-12-06T09:00:00.000Z", "actor": "ThS. Trần Lan Hương (Giảng viên)", "action": "Chấm điểm “Bình hoa ngày nắng” — 8.0 điểm" },
+    { "time": "2026-12-05T10:15:00.000Z", "actor": "ThS. Trần Lan Hương (Giảng viên)", "action": "Chấm điểm “Hoàng hôn quê em” — 8.5 điểm" },
+    { "time": "2026-12-01T08:00:00.000Z", "actor": "Quản trị Hệ thống (Quản trị)", "action": "Khởi tạo dữ liệu học kỳ & cấu hình Server Online" }
+  ]
+}

@@ -10,7 +10,7 @@ let teacherFilter = "all";
 
 function isTeacher() {
   const session = readSession();
-  return !!session && session.role === "teacher";
+  return !!session && (session.role === "teacher" || session.role === "admin");
 }
 
 function renderTeacher() {
@@ -23,8 +23,8 @@ function renderTeacher() {
   const avg = graded.length ? graded.reduce((sum, item) => sum + grades[item.id].avg, 0) / graded.length : null;
 
   teacherGate.innerHTML = teacher
-    ? `<div class="teacher-banner on"><span class="banner-dot"></span><p>Đang chấm bài với tư cách <strong>${escapeHtml(session.name)}</strong>. Điểm và nhận xét sẽ hiện ngay trên thẻ tác phẩm trong triển lãm.</p></div>`
-    : `<div class="teacher-banner"><span class="banner-dot warn"></span><p>${session ? `Tài khoản <strong>${escapeHtml(session.name)}</strong> đang ở vai trò ${session.role === "admin" ? "quản trị" : "học sinh"} nên chỉ xem được hàng chờ.` : "Khách tham quan chỉ xem được hàng chờ chấm bài."} Đăng ký tài khoản giáo viên để chấm điểm và gửi nhận xét.</p><button class="button button-small button-primary" type="button" data-teacher-auth>Đăng ký vai trò giáo viên</button></div>`;
+    ? `<div class="teacher-banner on"><span class="banner-dot"></span><p>Đang chấm bài với tư cách <strong>${escapeHtml(session.name)} (${roleLabels[session.role] || "Giảng viên"})</strong>. Điểm và nhận xét sẽ hiện ngay trên Gallery của sinh viên.</p></div>`
+    : `<div class="teacher-banner"><span class="banner-dot warn"></span><p>${session ? `Tài khoản <strong>${escapeHtml(session.name)}</strong> đang ở vai trò ${roleLabels[session.role] || "Sinh viên"} nên chỉ xem được hàng chờ.` : "Khách tham quan chỉ xem được hàng chờ chấm bài."} Đăng nhập tài khoản Giảng viên để chấm điểm và gửi nhận xét.</p><a class="button button-small button-primary" href="login.html">Đăng nhập Giảng viên</a></div>`;
 
   teacherStats.innerHTML = `
     <div class="teacher-stat"><strong>${uploads.length}</strong><span>tác phẩm đăng tải</span></div>
@@ -95,7 +95,7 @@ teacherGate.addEventListener("click", (event) => {
 
 teacherQueue.addEventListener("click", (event) => {
   if (event.target.closest("[data-open-upload]")) {
-    openUploadDialog();
+    location.href = "gallery.html";
     return;
   }
   const button = event.target.closest("[data-grade]");
@@ -157,8 +157,40 @@ function openGradeDialog(id) {
   gradeComment.value = grade ? grade.comment : "";
   deleteGradeButton.hidden = !grade;
   gradeError.hidden = true;
+  const gGridBtn = document.getElementById("gradeGridToggle");
+  const gGrayBtn = document.getElementById("gradeGrayToggle");
+  const gGridEl = document.getElementById("gradeArtGrid");
+  if (gGridBtn && gGridEl) {
+    gGridBtn.classList.remove("active");
+    gGridBtn.setAttribute("aria-pressed", "false");
+    gGridEl.hidden = true;
+  }
+  if (gGrayBtn) {
+    gGrayBtn.classList.remove("active");
+    gGrayBtn.setAttribute("aria-pressed", "false");
+    gradeImage.classList.remove("is-grayscale");
+  }
   syncGradePreview();
   gradeDialog.showModal();
+}
+
+const gradeGridToggle = document.getElementById("gradeGridToggle");
+const gradeGrayToggle = document.getElementById("gradeGrayToggle");
+if (gradeGridToggle) {
+  gradeGridToggle.addEventListener("click", () => {
+    const on = gradeGridToggle.getAttribute("aria-pressed") !== "true";
+    gradeGridToggle.setAttribute("aria-pressed", String(on));
+    gradeGridToggle.classList.toggle("active", on);
+    document.getElementById("gradeArtGrid").hidden = !on;
+  });
+}
+if (gradeGrayToggle) {
+  gradeGrayToggle.addEventListener("click", () => {
+    const on = gradeGrayToggle.getAttribute("aria-pressed") !== "true";
+    gradeGrayToggle.setAttribute("aria-pressed", String(on));
+    gradeGrayToggle.classList.toggle("active", on);
+    gradeImage.classList.toggle("is-grayscale", on);
+  });
 }
 
 gradeSliders.forEach((slider) => slider.addEventListener("input", syncGradePreview));

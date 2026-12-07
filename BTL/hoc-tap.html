@@ -78,6 +78,7 @@
             <div class="flash-controls">
               <button class="icon-button" id="flashPrev" type="button" aria-label="Thẻ trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
               <div class="flash-dots" id="flashDots" aria-hidden="true"></div>
+              <button class="flash-master-btn" id="flashMasterBtn" type="button" aria-pressed="false">✓ Đánh dấu đã nhớ</button>
               <button class="icon-button" id="flashNext" type="button" aria-label="Thẻ tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             </div>
           </div>
@@ -85,9 +86,45 @@
           <div class="quiz-panel" id="quizPanel">
             <div class="panel-intro">
               <span class="mini-label">TRẮC NGHIỆM NHANH</span>
-              <span class="quiz-score" id="quizScore">0 / 3</span>
+              <span class="quiz-score" id="quizScore">0 / 6</span>
             </div>
             <div id="quizContent" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="lighting-lab" id="anh-sang">
+          <div class="lighting-lab-copy">
+            <div class="eyebrow eyebrow-orange"><span></span> PHÒNG THÍ NGHIỆM ÁNH SÁNG &amp; HÌNH KHỐI</div>
+            <h3>Kéo nguồn sáng để thấy khối cầu “sống dậy”.</h3>
+            <p>Hiểu 5 vùng sáng–tối cốt lõi là chìa khóa vẽ nổi khối cho mọi đồ vật, khuôn mặt và phong cảnh. Hãy xoay hướng đèn và quan sát cách bóng đổ thay đổi.</p>
+            <div class="lighting-controls">
+              <label class="lighting-slider">
+                <span>Hướng ánh sáng <output id="lightAngleValue">315°</output></span>
+                <input type="range" id="lightAngle" min="0" max="360" value="315">
+              </label>
+              <label class="lighting-slider">
+                <span>Độ tương phản <output id="lightContrastValue">75%</output></span>
+                <input type="range" id="lightContrast" min="35" max="100" value="75">
+              </label>
+              <div class="lighting-toggles">
+                <label class="studio-toggle-pill is-relevant"><input type="checkbox" id="lightLabelsToggle" checked><span>Hiện chú thích 5 vùng sáng–tối</span></label>
+                <div class="lighting-presets">
+                  <button type="button" data-light-preset="315,75">Rembrandt (45°)</button>
+                  <button type="button" data-light-preset="270,85">Đèn đỉnh</button>
+                  <button type="button" data-light-preset="195,90">Ngược sáng kịch tính</button>
+                </div>
+              </div>
+            </div>
+            <ul class="lighting-legend">
+              <li><strong>1. Điểm sáng mạnh (Highlight):</strong> Nơi ánh sáng đập trực diện và phản xạ mạnh nhất.</li>
+              <li><strong>2. Trung gian (Halftone):</strong> Màu thật của vật thể, chuyển êm từ sáng sang tối.</li>
+              <li><strong>3. Tối lõi (Core Shadow):</strong> Dải tối nhất trên vật thể, nơi ánh sáng không chạm tới.</li>
+              <li><strong>4. Phản quang (Reflected Light):</strong> Ánh sáng bật nhẹ từ mặt bàn hắt lên viền tối.</li>
+              <li><strong>5. Bóng đổ (Cast Shadow):</strong> “Mỏ neo” gắn vật thể xuống mặt bàn, đậm nhất ở sát đáy.</li>
+            </ul>
+          </div>
+          <div class="lighting-lab-stage">
+            <canvas id="lightingCanvas" width="560" height="440" aria-label="Mô phỏng ánh sáng trên khối cầu 3D"></canvas>
           </div>
         </div>
       </div>
@@ -105,7 +142,11 @@
         <div class="color-mode-switch" id="colorModeSwitch" aria-label="Chế độ phối màu">
           <button class="mode-button active" type="button" data-mode="suggest" aria-pressed="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M18.4 5.6 17 7M21 12h-2M9 18h6M10 21h4M8 14a5 5 0 1 1 8 0c-.8 1-1.3 1.7-1.5 3h-5C9.3 15.7 8.8 15 8 14Z"/></svg>
-            Gợi ý phối màu
+            Vòng màu &amp; Quy tắc
+          </button>
+          <button class="mode-button" type="button" data-mode="extract" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+            Trích màu từ ảnh
           </button>
           <button class="mode-button" type="button" data-mode="custom" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A3.7 3.7 0 0 0 21 10.6 8.4 8.4 0 0 0 12 3Z"/><circle cx="7.8" cy="10.5" r="1.1"/><circle cx="12" cy="7.6" r="1.1"/><circle cx="16.2" cy="10.5" r="1.1"/></svg>
@@ -117,7 +158,10 @@
           <div class="color-controls" id="suggestControls">
             <div class="control-heading">
               <span>01</span>
-              <div><h3>Chọn màu chủ đạo</h3><p>Nhấn vào vòng màu để thay đổi.</p></div>
+              <div><h3>Xoay vòng màu chủ đạo</h3><p>Kéo trực tiếp trên vòng màu hoặc nhập mã HEX.</p></div>
+            </div>
+            <div class="color-wheel-wrap">
+              <canvas id="colorWheelCanvas" width="230" height="230" aria-label="Vòng tròn màu tương tác"></canvas>
             </div>
             <div class="base-color-row">
               <label class="color-picker-wrap" for="baseColor">
@@ -136,10 +180,12 @@
               <div><h3>Chọn cách phối màu</h3><p>Mỗi quy tắc tạo một cảm giác khác nhau.</p></div>
             </div>
             <div class="harmony-list" id="harmonyList">
-              <button class="harmony-button active" type="button" data-harmony="complementary" aria-pressed="true"><span class="harmony-dots dots-complement"><i></i><i></i></span><span><strong>Tương phản</strong><small>Mạnh mẽ, nổi bật</small></span></button>
-              <button class="harmony-button" type="button" data-harmony="analogous" aria-pressed="false"><span class="harmony-dots dots-analogous"><i></i><i></i><i></i></span><span><strong>Tương đồng</strong><small>Êm dịu, gần gũi</small></span></button>
-              <button class="harmony-button" type="button" data-harmony="triadic" aria-pressed="false"><span class="harmony-dots dots-triadic"><i></i><i></i><i></i></span><span><strong>Tam giác</strong><small>Vui tươi, cân bằng</small></span></button>
-              <button class="harmony-button" type="button" data-harmony="monochrome" aria-pressed="false"><span class="harmony-dots dots-mono"><i></i><i></i><i></i></span><span><strong>Đơn sắc</strong><small>Tinh tế, thanh lịch</small></span></button>
+              <button class="harmony-button active" type="button" data-harmony="complementary" aria-pressed="true"><span class="harmony-dots dots-complement"><i></i><i></i></span><span><strong>Tương phản</strong><small>Đối diện 180°</small></span></button>
+              <button class="harmony-button" type="button" data-harmony="analogous" aria-pressed="false"><span class="harmony-dots dots-analogous"><i></i><i></i><i></i></span><span><strong>Tương đồng</strong><small>Êm dịu, gần kề</small></span></button>
+              <button class="harmony-button" type="button" data-harmony="triadic" aria-pressed="false"><span class="harmony-dots dots-triadic"><i></i><i></i><i></i></span><span><strong>Tam giác</strong><small>Cách đều 120°</small></span></button>
+              <button class="harmony-button" type="button" data-harmony="split" aria-pressed="false"><span class="harmony-dots dots-complement"><i></i><i></i></span><span><strong>Bổ sung tách</strong><small>Tương phản dịu</small></span></button>
+              <button class="harmony-button" type="button" data-harmony="tetradic" aria-pressed="false"><span class="harmony-dots dots-triadic"><i></i><i></i><i></i></span><span><strong>Bộ tứ 90°</strong><small>Đa sắc giàu nhịp</small></span></button>
+              <button class="harmony-button" type="button" data-harmony="monochrome" aria-pressed="false"><span class="harmony-dots dots-mono"><i></i><i></i><i></i></span><span><strong>Đơn sắc</strong><small>Đậm nhạt tinh tế</small></span></button>
             </div>
 
             <div class="preset-block">
@@ -150,6 +196,34 @@
             <button class="button button-primary save-palette" id="savePalette" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>
               Lưu bảng màu
+            </button>
+          </div>
+
+          <div class="color-controls" id="extractControls" hidden>
+            <div class="control-heading">
+              <span>01</span>
+              <div><h3>Trích xuất bảng màu từ ảnh</h3><p>Tải ảnh bất kỳ hoặc chọn kiệt tác để tự động tách 5 màu chủ đạo.</p></div>
+            </div>
+            <label class="extract-drop" for="extractFileInput">
+              <input id="extractFileInput" type="file" accept="image/*" hidden>
+              <span>＋ Chọn ảnh từ máy tính của bạn</span>
+              <small>PNG · JPG · WEBP — xử lý ngay trên trình duyệt</small>
+            </label>
+            <div class="extract-preview" id="extractPreviewWrap" hidden>
+              <img id="extractPreviewImg" alt="Ảnh dùng để trích màu">
+            </div>
+            <div class="preset-block">
+              <span class="preset-label">Hoặc thử nhanh với kiệt tác</span>
+              <div class="extract-samples" id="extractSamples">
+                <button type="button" data-extract-src="assets/artworks/starry-night.jpg" data-extract-name="Đêm sao">Đêm sao</button>
+                <button type="button" data-extract-src="assets/artworks/great-wave.jpg" data-extract-name="Sóng Kanagawa">Sóng Kanagawa</button>
+                <button type="button" data-extract-src="assets/artworks/water-lilies.jpg" data-extract-name="Hoa súng">Hoa súng</button>
+                <button type="button" data-extract-src="assets/artworks/sunflowers.jpg" data-extract-name="Hoa hướng dương">Hướng dương</button>
+              </div>
+            </div>
+            <button class="button button-primary save-palette" id="saveExtractedPalette" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>
+              Lưu bảng màu vừa trích
             </button>
           </div>
 
@@ -218,6 +292,13 @@
                 </div>
               </div>
               <div class="swatch-grid" id="swatchGrid"></div>
+              <div class="value-check-box" id="valueCheckBox">
+                <div class="value-check-head">
+                  <span>SOI ĐỘ SÁNG – TỐI (VALUE) &amp; NHIỆT ĐỘ MÀU</span>
+                  <strong id="valueContrastHint">Độ tương phản tốt</strong>
+                </div>
+                <div class="value-strip" id="valueStrip"></div>
+              </div>
               <div class="ratio-bar" aria-label="Tỷ lệ màu gợi ý 60 30 10">
                 <span class="ratio-label">Tỷ lệ gợi ý</span>
                 <div class="ratio-track"><span id="ratio60"></span><span id="ratio30"></span><span id="ratio10"></span></div>
@@ -237,6 +318,7 @@
   </main>
 
 
+  <script src="mock-api.js"></script>
   <script src="site.js"></script>
   <script src="colors.js"></script>
   <script src="learn.js"></script>

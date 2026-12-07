@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Giao đề vẽ, hạn nộp và tiêu chí chấm điểm (C/R/U/D) dành cho Giảng viên ArtCanvas.">
+  <title>Giao đề vẽ &amp; Tiêu chí — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="teacher-assignment">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-orange"><span></span> GIẢNG VIÊN · GIAO ĐỀ VẼ &amp; TIÊU CHÍ (C/R/U/D)</div>
+          <h1>Tạo đề bài thực hành<br>&amp; đặt hạn nộp rõ ràng.</h1>
+          <p>Đề vẽ mới tạo sẽ tự động xuất hiện trên Dashboard và trang Nộp bài của Sinh viên. Giảng viên có thể chỉnh sửa hoặc đóng đề bất kỳ lúc nào.</p>
+        </div>
+        <a class="button button-outline" href="teacher-grading.html">Sang Phòng chấm bài →</a>
+      </div>
+
+      <div id="taGate"></div>
+
+      <div class="split-wide-grid">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Danh sách đề vẽ đã giao</h2>
+            <span class="status-pill is-blue" id="taCount">0 đề</span>
+          </div>
+          <div class="item-list" id="taList"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2 id="taFormHeading">Tạo đề vẽ mới</h2>
+            <button class="btn-mini" id="taCancelEdit" type="button" hidden>Hủy sửa</button>
+          </div>
+          <form id="taForm" class="form-stack" novalidate>
+            <input type="hidden" id="taId">
+            <label class="field-group"><span>Tên đề vẽ</span><input id="taTitle" type="text" maxlength="80" placeholder="VD: Ký họa phong cảnh sân trường buổi sáng" required></label>
+            <div class="form-row-2">
+              <label class="field-group"><span>Thể loại</span><select id="taGenre"></select></label>
+              <label class="field-group"><span>Hạn nộp</span><input id="taDue" type="date" value="2026-12-30" required></label>
+            </div>
+            <label class="field-group"><span>Tiêu chí chấm &amp; yêu cầu chuyên môn</span><textarea id="taCriteria" rows="4" maxlength="320" placeholder="VD: Áp dụng quy tắc 1/3, tách rõ 3 lớp không gian và sử dụng bảng màu tương đồng…" required></textarea></label>
+            <p class="auth-error" id="taError" hidden></p>
+            <button class="button button-primary" id="taSubmit" type="submit">+ Giao đề vẽ cho lớp</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function canTeach() {
+      const s = readSession();
+      return Boolean(s && (s.role === "teacher" || s.role === "admin"));
+    }
+
+    function fillGenreOptions() {
+      const genres = ArtDB.getGenres().filter((g) => g.enabled);
+      document.getElementById("taGenre").innerHTML = genres.map((g) => `<option value="${escapeHtml(g.name)}">${escapeHtml(g.name)}</option>`).join("") + `<option value="Tự do">Tự do</option>`;
+    }
+
+    function renderAssignments() {
+      const allowed = canTeach();
+      document.getElementById("taGate").innerHTML = allowed
+        ? ""
+        : `<div class="role-gate-banner is-warn"><span>Đăng nhập vai trò <strong>Giảng viên</strong> để tạo, sửa hoặc đóng/mở đề vẽ.</span><a class="button button-small button-primary" href="login.html">Đăng nhập Giảng viên</a></div>`;
+
+      const list = ArtDB.getAssignments();
+      const artworks = ArtDB.getArtworks();
+      document.getElementById("taCount").textContent = `${list.length} đề vẽ`;
+      const wrap = document.getElementById("taList");
+      if (!list.length) {
+        wrap.innerHTML = `<p style="color:var(--muted)">Chưa có đề vẽ nào. Hãy tạo đề đầu tiên bên phải.</p>`;
+        return;
+      }
+      wrap.innerHTML = list.map((a) => {
+        const subCount = artworks.filter((w) => w.assignmentId === a.id).length;
+        const isOpen = a.status === "open";
+        return `
+          <article class="list-card">
+            <div class="list-card-main">
+              <h4>${escapeHtml(a.title)}</h4>
+              <p><strong>${escapeHtml(a.genre)}</strong> · Hạn nộp: <strong>${escapeHtml(a.dueDate)}</strong> · ${subCount} bài đã nộp</p>
+              <p style="margin-top:4px">${escapeHtml(a.criteria)}</p>
+            </div>
+            <div class="list-card-actions">
+              <span class="status-pill ${isOpen ? "is-open" : "is-closed"}">${isOpen ? "Đang mở" : "Đã đóng"}</span>
+              ${allowed ? `<button class="btn-mini" type="button" data-ta-edit="${escapeHtml(a.id)}">Sửa</button><button class="btn-mini is-danger" type="button" data-ta-toggle="${escapeHtml(a.id)}">${isOpen ? "Đóng đề" : "Mở lại"}</button>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function resetTaForm() {
+      document.getElementById("taForm").reset();
+      document.getElementById("taId").value = "";
+      document.getElementById("taFormHeading").textContent = "Tạo đề vẽ mới";
+      document.getElementById("taSubmit").textContent = "+ Giao đề vẽ cho lớp";
+      document.getElementById("taCancelEdit").hidden = true;
+      document.getElementById("taError").hidden = true;
+    }
+
+    document.getElementById("taCancelEdit").addEventListener("click", resetTaForm);
+
+    document.getElementById("taList").addEventListener("click", (e) => {
+      if (!canTeach()) return;
+      const editBtn = e.target.closest("[data-ta-edit]");
+      if (editBtn) {
+        const a = ArtDB.getAssignments().find((x) => x.id === editBtn.dataset.taEdit);
+        if (!a) return;
+        document.getElementById("taId").value = a.id;
+        document.getElementById("taTitle").value = a.title;
+        document.getElementById("taGenre").value = a.genre;
+        document.getElementById("taDue").value = a.dueDate;
+        document.getElementById("taCriteria").value = a.criteria;
+        document.getElementById("taFormHeading").textContent = "Chỉnh sửa đề vẽ";
+        document.getElementById("taSubmit").textContent = "Cập nhật đề vẽ";
+        document.getElementById("taCancelEdit").hidden = false;
+        return;
+      }
+      const togBtn = e.target.closest("[data-ta-toggle]");
+      if (togBtn) {
+        const list = ArtDB.getAssignments();
+        const a = list.find((x) => x.id === togBtn.dataset.taToggle);
+        if (!a) return;
+        a.status = a.status === "open" ? "closed" : "open";
+        ArtDB.saveAssignments(list);
+        ArtDB.addLog(readSession().name, `${a.status === "open" ? "Mở lại" : "Đóng"} đề vẽ “${a.title}”`);
+        renderAssignments();
+        showToast(a.status === "open" ? "Đã mở lại đề vẽ." : "Đã đóng đề vẽ (ngừng nhận bài mới).");
+      }
+    });
+
+    document.getElementById("taForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const err = document.getElementById("taError");
+      if (!canTeach()) { err.textContent = "Vui lòng đăng nhập vai trò Giảng viên."; err.hidden = false; return; }
+      const title = document.getElementById("taTitle").value.trim();
+      const dueDate = document.getElementById("taDue").value;
+      const criteria = document.getElementById("taCriteria").value.trim();
+      if (title.length < 5 || !dueDate || criteria.length < 8) {
+        err.textContent = "Vui lòng nhập tên đề (≥ 5 ký tự), hạn nộp và tiêu chí chấm (≥ 8 ký tự).";
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      const list = ArtDB.getAssignments();
+      const editId = document.getElementById("taId").value;
+      const session = readSession();
+      if (editId) {
+        const a = list.find((x) => x.id === editId);
+        if (a) { a.title = title; a.genre = document.getElementById("taGenre").value; a.dueDate = dueDate; a.criteria = criteria; }
+        ArtDB.addLog(session.name, `Cập nhật đề vẽ “${title}”`);
+        showToast("Đã cập nhật đề vẽ!");
+      } else {
+        list.unshift({
+          id: `asg-${Date.now()}`,
+          title,
+          genre: document.getElementById("taGenre").value,
+          dueDate,
+          criteria,
+          maxScore: 10,
+          author: session.name,
+          status: "open",
+          createdAt: new Date().toISOString()
+        });
+        ArtDB.addLog(session.name, `Giao đề vẽ mới “${title}” (hạn ${dueDate})`);
+        showToast("Đã giao đề vẽ mới! Sinh viên đã thấy đề ở mục Nộp bài.");
+      }
+      ArtDB.saveAssignments(list);
+      resetTaForm();
+      renderAssignments();
+    });
+
+    fillGenreOptions();
+    renderAssignments();
+    document.addEventListener("artcanvas:sessionchange", renderAssignments);
+  </script>
+</body>
+</html>

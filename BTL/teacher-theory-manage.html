@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý bài giảng lý thuyết mỹ thuật (C/R/U/D) cho Giảng viên ArtCanvas: bố cục, màu sắc, phối cảnh và ánh sáng.">
+  <title>Quản lý bài giảng lý thuyết — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="teacher-theory-manage">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> GIẢNG VIÊN · QUẢN LÝ BÀI GIẢNG (C/R/U/D)</div>
+          <h1>Soạn bài giảng lý thuyết<br>trực quan &amp; hệ thống.</h1>
+          <p>Tạo mới, chỉnh sửa hoặc lưu trữ các bài giảng về bố cục, màu sắc, phối cảnh và ánh sáng. Bài giảng hiển thị ngay trên trang Sinh viên &amp; Khách.</p>
+        </div>
+        <a class="button button-outline" href="teacher-dashboard.html">← Tổng quan Giảng viên</a>
+      </div>
+
+      <div id="tmGate"></div>
+
+      <div class="split-wide-grid">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Danh sách bài giảng</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="tmFilterStatus" style="padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="published">Đang mở</option>
+                <option value="archived">Đã lưu trữ</option>
+              </select>
+              <input id="tmSearch" type="search" placeholder="Tìm bài giảng…" style="padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px">
+            </div>
+          </div>
+          <div class="item-list" id="tmList"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2 id="tmFormTitle">Soạn bài giảng mới</h2>
+            <button class="btn-mini" id="tmResetBtn" type="button" hidden>Hủy sửa</button>
+          </div>
+          <form id="tmForm" class="form-stack" novalidate>
+            <input type="hidden" id="tmId">
+            <label class="field-group"><span>Tiêu đề bài giảng</span><input id="tmTitle" type="text" maxlength="90" placeholder="VD: Bố cục tam giác trong hội họa Phục hưng" required></label>
+            <div class="form-row-2">
+              <label class="field-group"><span>Chủ đề</span>
+                <select id="tmCategory"><option>Bố cục</option><option>Màu sắc</option><option>Phối cảnh</option><option>Ánh sáng</option><option>Chất cảm</option></select>
+              </label>
+              <label class="field-group"><span>Thời lượng</span><input id="tmDuration" type="text" value="20 phút" maxlength="20"></label>
+            </div>
+            <label class="field-group"><span>Trình độ</span>
+              <select id="tmLevel"><option>Cơ bản</option><option>Trung cấp</option><option>Nâng cao</option></select>
+            </label>
+            <label class="field-group"><span>Nội dung tóm tắt cốt lõi</span><textarea id="tmSummary" rows="4" maxlength="400" placeholder="Mô tả nguyên tắc chính và cách sinh viên ứng dụng trong Studio…" required></textarea></label>
+            <p class="auth-error" id="tmError" hidden></p>
+            <button class="button button-primary" id="tmSubmitBtn" type="submit">Lưu bài giảng</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function canTeach() {
+      const s = readSession();
+      return Boolean(s && (s.role === "teacher" || s.role === "admin"));
+    }
+
+    function renderLessons() {
+      const allowed = canTeach();
+      document.getElementById("tmGate").innerHTML = allowed
+        ? ""
+        : `<div class="role-gate-banner is-warn"><span>Đăng nhập vai trò <strong>Giảng viên</strong> để tạo, sửa hoặc lưu trữ bài giảng lý thuyết.</span><a class="button button-small button-primary" href="login.html">Đăng nhập Giảng viên</a></div>`;
+
+      const statusFilter = document.getElementById("tmFilterStatus").value;
+      const q = document.getElementById("tmSearch").value.trim().toLowerCase();
+      const list = ArtDB.getLessons().filter((l) => {
+        if (statusFilter !== "all" && l.status !== statusFilter) return false;
+        if (q && !(`${l.title} ${l.category} ${l.summary}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const wrap = document.getElementById("tmList");
+      if (!list.length) {
+        wrap.innerHTML = `<p style="color:var(--muted)">Không có bài giảng nào phù hợp bộ lọc.</p>`;
+        return;
+      }
+      wrap.innerHTML = list.map((l) => `
+        <article class="list-card">
+          <div class="list-card-main">
+            <h4>${escapeHtml(l.title)}</h4>
+            <p><strong>${escapeHtml(l.category)}</strong> · ${escapeHtml(l.level || "Cơ bản")} · ${escapeHtml(l.duration || "15 phút")} · GV: ${escapeHtml(l.author || "Giảng viên")}</p>
+            <p style="margin-top:4px">${escapeHtml(l.summary)}</p>
+          </div>
+          <div class="list-card-actions">
+            <span class="status-pill ${l.status === "archived" ? "is-closed" : "is-open"}">${l.status === "archived" ? "Lưu trữ" : "Đang mở"}</span>
+            ${allowed ? `<button class="btn-mini" type="button" data-tm-edit="${escapeHtml(l.id)}">Sửa</button><button class="btn-mini is-danger" type="button" data-tm-archive="${escapeHtml(l.id)}">${l.status === "archived" ? "Mở lại" : "Lưu trữ"}</button>` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function resetTmForm() {
+      document.getElementById("tmForm").reset();
+      document.getElementById("tmId").value = "";
+      document.getElementById("tmFormTitle").textContent = "Soạn bài giảng mới";
+      document.getElementById("tmSubmitBtn").textContent = "Lưu bài giảng";
+      document.getElementById("tmResetBtn").hidden = true;
+      document.getElementById("tmError").hidden = true;
+    }
+
+    document.getElementById("tmResetBtn").addEventListener("click", resetTmForm);
+    document.getElementById("tmFilterStatus").addEventListener("change", renderLessons);
+    document.getElementById("tmSearch").addEventListener("input", renderLessons);
+
+    document.getElementById("tmList").addEventListener("click", (e) => {
+      if (!canTeach()) return;
+      const editBtn = e.target.closest("[data-tm-edit]");
+      if (editBtn) {
+        const l = ArtDB.getLessons().find((x) => x.id === editBtn.dataset.tmEdit);
+        if (!l) return;
+        document.getElementById("tmId").value = l.id;
+        document.getElementById("tmTitle").value = l.title;
+        document.getElementById("tmCategory").value = l.category;
+        document.getElementById("tmDuration").value = l.duration || "20 phút";
+        document.getElementById("tmLevel").value = l.level || "Cơ bản";
+        document.getElementById("tmSummary").value = l.summary;
+        document.getElementById("tmFormTitle").textContent = "Chỉnh sửa bài giảng";
+        document.getElementById("tmSubmitBtn").textContent = "Cập nhật bài giảng";
+        document.getElementById("tmResetBtn").hidden = false;
+        return;
+      }
+      const archBtn = e.target.closest("[data-tm-archive]");
+      if (archBtn) {
+        const list = ArtDB.getLessons();
+        const l = list.find((x) => x.id === archBtn.dataset.tmArchive);
+        if (!l) return;
+        l.status = l.status === "archived" ? "published" : "archived";
+        ArtDB.saveLessons(list);
+        ArtDB.addLog(readSession().name, `${l.status === "archived" ? "Lưu trữ" : "Mở lại"} bài giảng “${l.title}”`);
+        renderLessons();
+        showToast(l.status === "archived" ? "Đã chuyển bài giảng vào Lưu trữ." : "Đã mở lại bài giảng.");
+      }
+    });
+
+    document.getElementById("tmForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const err = document.getElementById("tmError");
+      if (!canTeach()) { err.textContent = "Vui lòng đăng nhập vai trò Giảng viên."; err.hidden = false; return; }
+      const title = document.getElementById("tmTitle").value.trim();
+      const summary = document.getElementById("tmSummary").value.trim();
+      if (title.length < 5 || summary.length < 10) {
+        err.textContent = "Tiêu đề cần ≥ 5 ký tự và nội dung tóm tắt cần ≥ 10 ký tự.";
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      const list = ArtDB.getLessons();
+      const editId = document.getElementById("tmId").value;
+      const session = readSession();
+      if (editId) {
+        const item = list.find((x) => x.id === editId);
+        if (item) {
+          item.title = title;
+          item.category = document.getElementById("tmCategory").value;
+          item.duration = document.getElementById("tmDuration").value.trim() || "20 phút";
+          item.level = document.getElementById("tmLevel").value;
+          item.summary = summary;
+          item.updatedAt = new Date().toISOString();
+        }
+        ArtDB.addLog(session.name, `Cập nhật bài giảng “${title}”`);
+        showToast("Đã cập nhật bài giảng!");
+      } else {
+        list.unshift({
+          id: `les-${Date.now()}`,
+          title,
+          category: document.getElementById("tmCategory").value,
+          duration: document.getElementById("tmDuration").value.trim() || "20 phút",
+          level: document.getElementById("tmLevel").value,
+          summary,
+          author: session.name,
+          status: "published",
+          updatedAt: new Date().toISOString()
+        });
+        ArtDB.addLog(session.name, `Tạo bài giảng mới “${title}”`);
+        showToast("Đã tạo bài giảng lý thuyết mới!");
+      }
+      ArtDB.saveLessons(list);
+      resetTmForm();
+      renderLessons();
+    });
+
+    renderLessons();
+    document.addEventListener("artcanvas:sessionchange", renderLessons);
+  </script>
+</body>
+</html>

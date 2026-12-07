@@ -71,6 +71,22 @@ function generatePalette(hex, harmony) {
     colors = [hue(-35), hue(0), hue(35), hue(65), hslToRgb(h, 18, 94)];
   } else if (harmony === "triadic") {
     colors = [hue(0), hue(120), hue(240), hue(30), hslToRgb(h, 18, 94)];
+  } else if (harmony === "split") {
+    colors = [
+      hex,
+      hslToRgb(h + 150, Math.max(45, s), Math.min(72, l + 4)),
+      hslToRgb(h + 210, Math.max(45, s), Math.min(72, l + 4)),
+      hslToRgb(h, Math.max(20, s - 18), Math.min(86, l + 24)),
+      hslToRgb(h, 16, 94)
+    ];
+  } else if (harmony === "tetradic") {
+    colors = [
+      hex,
+      hslToRgb(h + 90, Math.max(42, s), l),
+      hslToRgb(h + 180, Math.max(42, s), Math.min(76, l + 4)),
+      hslToRgb(h + 270, Math.max(42, s), Math.min(74, l + 2)),
+      hslToRgb(h, 16, 94)
+    ];
   } else if (harmony === "monochrome") {
     colors = [
       hslToRgb(h, Math.max(12, s - 20), 91),
@@ -90,4 +106,81 @@ function generatePalette(hex, harmony) {
   }
   return colors;
 }
+
+function colorLuminancePercent(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  return Math.round(((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) * 100);
+}
+
+function toGrayscaleHex(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const v = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
+  return rgbToHex(v, v, v);
+}
+
+function colorTemperature(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const { h, s } = rgbToHsl(r, g, b);
+  if (s < 14) return { label: "Trung tính", tone: "neutral" };
+  if ((h >= 0 && h < 70) || h >= 305) return { label: "Màu nóng", tone: "warm" };
+  if (h >= 145 && h < 275) return { label: "Màu lạnh", tone: "cool" };
+  return { label: "Chuyển tiếp", tone: "neutral" };
+}
+
+function extractPaletteFromImage(image, count = 5) {
+  const size = 96;
+  const off = document.createElement("canvas");
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext("2d", { willReadFrequently: true });
+  octx.drawImage(image, 0, 0, size, size);
+  const { data } = octx.getImageData(0, 0, size, size);
+
+  const buckets = new Map();
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 160) continue;
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const qr = Math.round(r / 24) * 24;
+    const qg = Math.round(g / 24) * 24;
+    const qb = Math.round(b / 24) * 24;
+    const key = `${qr},${qg},${qb}`;
+    const entry = buckets.get(key) || { r: 0, g: 0, b: 0, n: 0 };
+    entry.r += r;
+    entry.g += g;
+    entry.b += b;
+    entry.n += 1;
+    buckets.set(key, entry);
+  }
+
+  const candidates = Array.from(buckets.values())
+    .map((entry) => {
+      const r = Math.round(entry.r / entry.n);
+      const g = Math.round(entry.g / entry.n);
+      const b = Math.round(entry.b / entry.n);
+      const hsl = rgbToHsl(r, g, b);
+      const vibrancy = 1 + (hsl.s / 100) * 0.65;
+      return { r, g, b, score: entry.n * vibrancy, hex: rgbToHex(r, g, b) };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const picked = [];
+  for (const cand of candidates) {
+    if (picked.length >= count) break;
+    const distinct = picked.every((p) => {
+      const dr = cand.r - p.r;
+      const dg = cand.g - p.g;
+      const db = cand.b - p.b;
+      return Math.sqrt(dr * dr + dg * dg + db * db) > 52;
+    });
+    if (distinct) picked.push(cand);
+  }
+  for (const cand of candidates) {
+    if (picked.length >= count) break;
+    if (!picked.includes(cand)) picked.push(cand);
+  }
+  return picked.map((p) => p.hex);
+}
+
 

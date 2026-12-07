@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Màn hình Canvas vẽ trực tuyến thông minh (BTL-34): overlay bố cục, vẽ đối xứng, ảnh mẫu đồ nét mờ, mô phỏng phối cảnh 1 điểm tụ từng bước và AI phân tích bố cục.">
+  <title>Studio Canvas vẽ trực tuyến — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="student-canvas">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main">
+    <section class="section studio-section" id="studio">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div>
+            <div class="eyebrow eyebrow-orange"><span></span> SINH VIÊN · STUDIO CANVAS THÔNG MINH</div>
+            <h2>Vẽ trực tuyến.<br>Hiểu sâu bố cục.</h2>
+          </div>
+          <p>Trang bị đầy đủ lớp lưới quy tắc (1/3, tỉ lệ vàng, phối cảnh 1 điểm tụ), vẽ đối xứng, ảnh mẫu đồ nét mờ, hoạt ảnh phối cảnh từng bước và AI phân tích bố cục–màu sắc.</p>
+        </div>
+
+        <div class="studio-shell">
+          <div class="studio-toolbar">
+            <div class="studio-tool-group" role="toolbar" aria-label="Công cụ vẽ">
+              <button class="studio-tool active" type="button" data-tool="brush" aria-pressed="true" title="Bút vẽ mượt (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg><span>Bút vẽ</span></button>
+              <button class="studio-tool" type="button" data-tool="pencil" aria-pressed="false" title="Bút chì phác thảo (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5Z"/><path d="m15 5 4 4"/></svg><span>Bút chì</span></button>
+              <button class="studio-tool" type="button" data-tool="soft" aria-pressed="false" title="Cọ mềm / Màu nước (W)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3 5-6 8.2-6 11.5a6 6 0 0 0 12 0C18 11.2 15 8 12 3Z"/></svg><span>Cọ mềm</span></button>
+              <button class="studio-tool" type="button" data-tool="marker" aria-pressed="false" title="Dạ quang (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15-5 5v-4l5-5"/><path d="m9 11 6-6 4 4-6 6-4-4Z"/><path d="m15 5 2-2 4 4-2 2"/></svg><span>Dạ quang</span></button>
+              <button class="studio-tool" type="button" data-tool="spray" aria-pressed="false" title="Phun sơn (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="9" width="8" height="12" rx="2"/><path d="M9 9V6h4v3M17 4h.01M20 6h.01M18 9h.01M20 12h.01"/></svg><span>Phun sơn</span></button>
+              <button class="studio-tool" type="button" data-tool="line" aria-pressed="false" title="Đường thẳng (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/></svg><span>Đường</span></button>
+              <button class="studio-tool" type="button" data-tool="rect" aria-pressed="false" title="Hình chữ nhật (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg><span>Chữ nhật</span></button>
+              <button class="studio-tool" type="button" data-tool="ellipse" aria-pressed="false" title="Hình elip (O)"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg><span>Elip</span></button>
+              <button class="studio-tool" type="button" data-tool="fill" aria-pressed="false" title="Đổ màu (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-8 8 8-7 8a2.8 2.8 0 0 1-4 0l-4-4a2.8 2.8 0 0 1 0-4Z"/><path d="m9 7 3-3M3 21h18"/><path d="M19 15c1 1.4 2 2.6 2 3.7a2 2 0 1 1-4 0c0-1.1 1-2.3 2-3.7Z"/></svg><span>Đổ màu</span></button>
+              <button class="studio-tool" type="button" data-tool="eyedropper" aria-pressed="false" title="Hút màu trên tranh (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 3 2 2-5 5-2-2 5-5ZM14 8l2 2-8 8H6v-2l8-8ZM4 20h2"/></svg><span>Hút màu</span></button>
+              <button class="studio-tool" type="button" data-tool="eraser" aria-pressed="false" title="Tẩy (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 9-9 4 4-9 9H4v-4Z"/><path d="m13 7 4 4"/></svg><span>Tẩy</span></button>
+            </div>
+            <div class="studio-divider" aria-hidden="true"></div>
+            <label class="studio-color" for="brushColor"><span>Màu</span><input type="color" id="brushColor" value="#345b68"></label>
+            <label class="range-control" for="brushSize"><span>Độ dày <output id="brushSizeValue">12</output> px</span><input type="range" id="brushSize" min="1" max="60" value="12"></label>
+            <label class="range-control opacity-control" for="brushOpacity"><span>Độ mờ <output id="brushOpacityValue">100%</output></span><input type="range" id="brushOpacity" min="5" max="100" value="100"></label>
+            <label class="studio-toggle-pill" id="fillShapeWrap" title="Tô kín hình chữ nhật và elip"><input type="checkbox" id="fillShapeToggle"><span>Tô kín hình</span></label>
+            <div class="studio-tool-group history-tools">
+              <button class="icon-button" id="undoStroke" type="button" aria-label="Hoàn tác (Ctrl+Z)" title="Hoàn tác (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+              <button class="icon-button" id="redoStroke" type="button" aria-label="Làm lại (Ctrl+Y)" title="Làm lại (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button>
+              <button class="icon-button" id="clearCanvas" type="button" aria-label="Xóa tranh" title="Xóa tranh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></svg></button>
+            </div>
+          </div>
+
+          <div class="studio-assist-bar">
+            <label class="studio-select-chip">
+              <span>Lưới bố cục</span>
+              <select id="guideSelect" aria-label="Chọn lưới bố cục">
+                <option value="none">Tắt</option>
+                <option value="thirds">Lưới 1/3 (3×3)</option>
+                <option value="golden">Tỉ lệ vàng (Phi)</option>
+                <option value="square">Lưới tỷ lệ 6×4</option>
+                <option value="perspective">Phối cảnh 1 điểm tụ</option>
+                <option value="symmetry">Trục đối xứng</option>
+              </select>
+            </label>
+            <label class="studio-select-chip">
+              <span>Vẽ đối xứng</span>
+              <select id="symmetrySelect" aria-label="Chọn chế độ vẽ đối xứng">
+                <option value="none">Tắt</option>
+                <option value="vertical">Đối xứng dọc (2 bên)</option>
+                <option value="quad">Mandala (4 chiều)</option>
+              </select>
+            </label>
+            <label class="studio-select-chip">
+              <span>Giấy vẽ</span>
+              <select id="paperSelect" aria-label="Chọn màu giấy nền">
+                <option value="#FFFFFF">Trắng tinh</option>
+                <option value="#FAF5E8">Kem mỹ thuật</option>
+                <option value="#E8D8BE">Giấy Kraft ấm</option>
+                <option value="#1A1E2E">Nền đêm tối</option>
+              </select>
+            </label>
+            <div class="studio-assist-actions">
+              <button class="assist-pill" id="toggleValueCheck" type="button" aria-pressed="false" title="Soi tương phản Sáng – Tối (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18Z" fill="currentColor" opacity=".35"/></svg><span>Soi Sáng–Tối</span></button>
+              <button class="assist-pill" id="toggleFlipView" type="button" aria-pressed="false" title="Lật ngang khung nhìn (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span>Lật ngang</span></button>
+              <button class="icon-button" id="toggleFullscreen" type="button" aria-label="Toàn màn hình" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+              <button class="icon-button" id="openShortcuts" type="button" aria-label="Phím tắt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8M12 17h.01"/></svg></button>
+            </div>
+          </div>
+
+          <div class="studio-palette-bar" id="studioPaletteBar">
+            <div class="studio-palette-group">
+              <span class="studio-palette-label" id="studioPaletteLabel">BẢNG MÀU NHANH</span>
+              <div class="studio-palette" id="studioPalette"></div>
+            </div>
+            <div class="studio-palette-group" id="recentColorsGroup" hidden>
+              <span class="studio-palette-label">MÀU VỪA DÙNG</span>
+              <div class="studio-palette" id="recentPalette"></div>
+            </div>
+          </div>
+
+          <div class="studio-prompt-banner" id="studioPromptBanner" hidden>
+            <div>
+              <span class="mini-label">ĐỀ TÀI ĐANG THỰC HÀNH</span>
+              <strong id="studioPromptTitle"></strong>
+              <p id="studioPromptTip"></p>
+            </div>
+            <button class="icon-button" id="dismissStudioPrompt" type="button" aria-label="Ẩn gợi ý"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+
+          <div class="canvas-stage">
+            <div class="canvas-paper" id="canvasPaper">
+              <img class="canvas-trace-img" id="canvasTraceImg" alt="" hidden>
+              <canvas id="drawingCanvas" width="1200" height="800" aria-label="Khu vực vẽ trực tuyến"></canvas>
+              <canvas id="overlayCanvas" width="1200" height="800" aria-hidden="true"></canvas>
+              <svg class="canvas-guide-svg" id="canvasGuideSvg" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true" hidden></svg>
+              <div class="brush-cursor" id="brushCursor" aria-hidden="true" hidden></div>
+              <span class="canvas-watermark" aria-hidden="true">artcanvas.</span>
+              <div class="canvas-status" id="canvasStatus" aria-live="polite"><span id="statusTool">Bút vẽ</span><i></i><span id="statusSize">12 px</span><i></i><span id="statusPos">—</span></div>
+            </div>
+
+            <aside class="canvas-side-note lesson-note" id="lessonNote">
+              <div class="studio-side-tabs" role="tablist">
+                <button class="side-tab active" type="button" role="tab" data-side-tab="lesson" aria-selected="true">Bài tập</button>
+                <button class="side-tab" type="button" role="tab" data-side-tab="reference" aria-selected="false">Ảnh mẫu</button>
+                <button class="side-tab" type="button" role="tab" data-side-tab="practice" aria-selected="false">Luyện nhanh</button>
+              </div>
+              <div class="side-pane" data-side-pane="lesson">
+                <div class="lesson-head"><span class="mini-label">GỢI Ý BÀI TẬP</span><span class="lesson-count" id="lessonCount">0/3</span></div>
+                <select class="lesson-preset-select" id="lessonPresetSelect">
+                  <option value="landscape">Phong cảnh 3 bước</option>
+                  <option value="portrait">Chân dung / Mặt nạ đối xứng</option>
+                  <option value="stilllife">Tĩnh vật &amp; ánh sáng khối</option>
+                </select>
+                <h3 id="lessonHeading">Một khoảnh khắc,<br>ba bước vẽ.</h3>
+                <ol class="lesson-steps" id="lessonSteps"></ol>
+                <p class="lesson-complete" id="lessonComplete" hidden>Đủ 3 bước! Lưu tác phẩm để giảng viên chấm và nhận xét.</p>
+                <button class="lesson-reset" id="lessonReset" type="button">Làm lại từ đầu</button>
+              </div>
+              <div class="side-pane" data-side-pane="reference" hidden>
+                <div class="lesson-head"><span class="mini-label">ẢNH MẪU &amp; ĐỒ NÉT</span></div>
+                <p class="side-helper-text">Chọn tranh mẫu hoặc tải ảnh. Nhấn lên ảnh để <strong>hút màu</strong> ngay lập tức.</p>
+                <select class="lesson-preset-select" id="refPresetSelect">
+                  <option value="">— Chọn tranh mẫu —</option>
+                  <option value="assets/artworks/starry-night.jpg">Đêm sao · Van Gogh</option>
+                  <option value="assets/artworks/great-wave.jpg">Sóng Kanagawa · Hokusai</option>
+                  <option value="assets/artworks/mona-lisa.jpg">Mona Lisa · Da Vinci</option>
+                  <option value="assets/artworks/pearl-earring.jpg">Thiếu nữ đeo ngọc trai · Vermeer</option>
+                  <option value="assets/artworks/water-lilies.jpg">Hoa súng · Monet</option>
+                  <option value="assets/artworks/apples.jpg">Giỏ táo · Cézanne</option>
+                </select>
+                <label class="ref-upload-btn"><input type="file" id="refFileInput" accept="image/*" hidden><span>＋ Tải ảnh mẫu từ máy</span></label>
+                <div class="ref-box" id="refBox" hidden>
+                  <div class="ref-canvas-wrap" id="refCanvasWrap"><canvas id="refCanvas" width="420" height="300"></canvas><div class="ref-grid-overlay" id="refGridOverlay" hidden></div></div>
+                  <div class="ref-picked-chip" id="refPickedChip" hidden><i id="refPickedDot"></i><span id="refPickedHex">#345B68</span><small>Đã chọn</small></div>
+                  <div class="ref-toggles">
+                    <button class="lesson-pill" id="refGrayToggle" type="button" aria-pressed="false">Đen trắng</button>
+                    <button class="lesson-pill" id="refGridToggle" type="button" aria-pressed="false">Lưới 1/3</button>
+                    <button class="lesson-pill" id="refClearBtn" type="button">Bỏ ảnh</button>
+                  </div>
+                  <label class="ref-trace-control"><span>Đồ nét mờ trên giấy: <output id="traceOpacityValue">0%</output></span><input type="range" id="traceOpacity" min="0" max="65" value="0"></label>
+                </div>
+              </div>
+              <div class="side-pane" data-side-pane="practice" hidden>
+                <div class="lesson-head"><span class="mini-label">LUYỆN KÝ HỌA NHANH</span></div>
+                <p class="side-helper-text">Đặt thời gian ngắn giúp tập trung vào dáng lớn và vượt qua nỗi sợ giấy trắng.</p>
+                <div class="timer-display" id="timerDisplay">03:00</div>
+                <div class="timer-presets" id="timerPresets">
+                  <button class="lesson-pill" type="button" data-timer-sec="60">1 phút</button>
+                  <button class="lesson-pill active" type="button" data-timer-sec="180">3 phút</button>
+                  <button class="lesson-pill" type="button" data-timer-sec="300">5 phút</button>
+                </div>
+                <div class="timer-controls">
+                  <button class="lesson-done" id="timerToggle" type="button">Bắt đầu</button>
+                  <button class="lesson-pill" id="timerReset" type="button">Đặt lại</button>
+                </div>
+                <div class="idea-box"><span class="mini-label">Ý TƯỞNG NHANH</span><p id="quickIdeaText">Vẽ một chiếc cốc đang bốc khói bên cửa sổ mưa.</p><button class="lesson-pill" id="rollQuickIdea" type="button">Đổi ý tưởng ↻</button></div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="studio-footer">
+            <div class="studio-footer-left">
+              <label class="artwork-title-field"><span>Tên tác phẩm</span><input id="artworkTitle" type="text" maxlength="60" placeholder="Ví dụ: Góc phố chiều một điểm tụ"></label>
+              <label class="studio-submit-check"><input type="checkbox" id="submitForGrading" checked><span>Gửi kèm vào Phòng chấm bài của Giảng viên</span></label>
+            </div>
+            <div class="studio-footer-actions">
+              <button class="button button-outline" id="restoreDraft" type="button" hidden>Khôi phục nháp</button>
+              <button class="button button-outline" id="downloadArtwork" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg> Tải PNG</button>
+              <button class="button button-primary" id="saveArtwork" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg> Lưu vào gallery</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MỤC 11 (CÁCH 3): MÔ PHỎNG PHỐI CẢNH 1 ĐIỂM TỤ TỪNG BƯỚC + MỤC 12 (AI-1): PHÂN TÍCH BỐ CỤC -->
+        <div class="studio-extra-grid">
+          <section class="panel-card" id="perspectiveDemoCard">
+            <div class="panel-card-head">
+              <div>
+                <span class="mini-label" style="color:var(--blue)">CÁCH 3 · HOẠT ẢNH PHỐI CẢNH TỪNG BƯỚC</span>
+                <h3>Dựng khối phối cảnh 1 điểm tụ</h3>
+              </div>
+              <span class="status-pill is-blue" id="scPerspBadge">Bước 1 / 4</span>
+            </div>
+            <canvas id="scPerspCanvas" width="600" height="340" style="width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin-bottom:14px"></canvas>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+              <button class="btn-mini" id="scPerspPrev" type="button">← Bước trước</button>
+              <button class="btn-mini is-primary" id="scPerspNext" type="button">Bước tiếp →</button>
+              <button class="btn-mini" id="scPerspPlay" type="button">▶ Chạy hoạt ảnh</button>
+              <button class="btn-mini" id="scPerspApply" type="button">Áp dụng lưới 1 điểm tụ lên giấy vẽ</button>
+            </div>
+            <p id="scPerspCaption" style="margin:0;color:var(--muted);font-size:13.5px;line-height:1.65"></p>
+          </section>
+
+          <section class="panel-card" id="aiAnalyzerCard">
+            <div class="panel-card-head">
+              <div>
+                <span class="mini-label" style="color:var(--orange)">MỤC 12 · AI-1 PHÂN TÍCH TÁC PHẨM</span>
+                <h3>AI Đánh giá bố cục &amp; màu sắc</h3>
+              </div>
+              <span class="status-pill is-warn">Pixel Analyzer</span>
+            </div>
+            <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">Hệ thống quét trực tiếp dữ liệu pixel trên giấy vẽ của bạn để đánh giá cân bằng trái–phải, độ bám 4 giao điểm 1/3 và tương phản sáng–tối.</p>
+            <button class="button button-primary" id="runCanvasAi" type="button" style="width:100%">✦ Phân tích bức tranh đang vẽ</button>
+            <p id="canvasAiError" class="auth-error" hidden style="margin-top:12px"></p>
+            <div id="canvasAiLoading" hidden style="padding:18px;text-align:center;color:var(--muted);font-size:13.5px">Đang xử lý pixel trên canvas (Validation → Processing)…</div>
+            <div id="canvasAiResult" hidden>
+              <div class="ai-metrics-row">
+                <div class="ai-metric"><strong id="aiMComp">—</strong><span>Bám lưới 1/3</span></div>
+                <div class="ai-metric"><strong id="aiMVal">—</strong><span>Sáng – Tối</span></div>
+                <div class="ai-metric"><strong id="aiMBal">—</strong><span>Cân bằng</span></div>
+              </div>
+              <div id="canvasAiExplain" style="padding:14px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.65;margin-bottom:12px"></div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button class="btn-mini is-primary" id="aiAcceptBtn" type="button">✓ Chấp nhận &amp; áp gợi ý</button>
+                <button class="btn-mini" id="aiRetryBtn" type="button">Phân tích lại</button>
+                <button class="btn-mini" id="aiRejectBtn" type="button">Bỏ qua</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="shortcuts-dialog" id="shortcutsDialog" aria-labelledby="shortcutsTitle">
+    <button class="dialog-close" id="closeShortcuts" type="button" aria-label="Đóng bảng phím tắt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <span class="mini-label">MẸO DÙNG NHANH</span>
+    <h2 id="shortcutsTitle">Phím tắt Studio</h2>
+    <div class="shortcuts-grid">
+      <div><kbd>B</kbd><span>Bút vẽ mượt</span></div>
+      <div><kbd>P</kbd><span>Bút chì phác thảo</span></div>
+      <div><kbd>W</kbd><span>Cọ mềm / Màu nước</span></div>
+      <div><kbd>M</kbd><span>Bút dạ quang</span></div>
+      <div><kbd>S</kbd><span>Bình phun sơn</span></div>
+      <div><kbd>L / R / O</kbd><span>Đường / Chữ nhật / Elip</span></div>
+      <div><kbd>F</kbd><span>Đổ màu</span></div>
+      <div><kbd>I</kbd><span>Hút màu</span></div>
+      <div><kbd>E</kbd><span>Tẩy</span></div>
+      <div><kbd>[ / ]</kbd><span>Giảm / Tăng cỡ cọ</span></div>
+      <div><kbd>G</kbd><span>Soi Sáng–Tối</span></div>
+      <div><kbd>H</kbd><span>Lật ngang</span></div>
+      <div><kbd>Ctrl + Z</kbd><span>Hoàn tác</span></div>
+      <div><kbd>Ctrl + Y</kbd><span>Làm lại</span></div>
+    </div>
+  </dialog>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script src="colors.js"></script>
+  <script src="studio.js"></script>
+  <script>
+    /* Đồng bộ cấu hình cọ từ Quản trị viên (admin-catalog-config.html) */
+    (function syncAdminBrushConfig() {
+      if (!window.ArtDB) return;
+      const presets = ArtDB.getBrushPresets();
+      presets.forEach((p) => {
+        if (p.tool === "symmetry" && !p.enabled) {
+          const sym = document.getElementById("symmetrySelect");
+          if (sym) { sym.value = "none"; sym.disabled = true; }
+          return;
+        }
+        const btn = document.querySelector(`[data-tool="${p.tool}"]`);
+        if (btn && !p.enabled) btn.hidden = true;
+      });
+    })();
+
+    /* Cách 3 (Mục 11): Hoạt ảnh phối cảnh 1 điểm tụ từng bước */
+    const scP = document.getElementById("scPerspCanvas");
+    const scCtx = scP.getContext("2d");
+    let scStep = 1, scTimer = null;
+    const scCaps = [
+      "Bước 1 — Đường chân trời & Điểm tụ (VP): Kẻ đường tầm mắt ở khoảng 1/3–1/2 chiều cao khung hình và chấm 1 điểm tụ chính giữa.",
+      "Bước 2 — Tia dẫn phối cảnh: Kẻ các tia hội tụ từ điểm tụ tỏa ra làm đường ray cho lề đường, mái nhà và hàng cây.",
+      "Bước 3 — Dựng khối nhà: Dựng cạnh thẳng đứng song song mép giấy, cắt ngang theo các tia dẫn để khối tự thu nhỏ về phía xa.",
+      "Bước 4 — Chồng mảng sáng–tối: Tiền cảnh đậm rõ, hậu cảnh nhạt dần hòa vào ánh sáng bầu trời để tạo chiều sâu không gian."
+    ];
+    function drawScPersp() {
+      const w = scP.width, h = scP.height, vx = w * 0.5, vy = h * 0.44;
+      scCtx.clearRect(0, 0, w, h);
+      if (scStep >= 4) {
+        const sky = scCtx.createLinearGradient(0, 0, 0, vy);
+        sky.addColorStop(0, "#243b6b"); sky.addColorStop(1, "#f4b97c");
+        scCtx.fillStyle = sky; scCtx.fillRect(0, 0, w, vy);
+        scCtx.fillStyle = "#4b4a54"; scCtx.fillRect(0, vy, w, h - vy);
+        scCtx.fillStyle = "#6c6b75";
+        scCtx.beginPath(); scCtx.moveTo(vx, vy); scCtx.lineTo(w * 0.2, h); scCtx.lineTo(w * 0.8, h); scCtx.closePath(); scCtx.fill();
+        scCtx.fillStyle = "#344a6d";
+        scCtx.beginPath(); scCtx.moveTo(30, 65); scCtx.lineTo(185, 112); scCtx.lineTo(185, 280); scCtx.lineTo(30, 330); scCtx.closePath(); scCtx.fill();
+        scCtx.fillStyle = "#526f94";
+        scCtx.beginPath(); scCtx.moveTo(192, 116); scCtx.lineTo(255, 136); scCtx.lineTo(255, 212); scCtx.lineTo(192, 275); scCtx.closePath(); scCtx.fill();
+        scCtx.fillStyle = "#d48455";
+        scCtx.beginPath(); scCtx.moveTo(w - 30, 76); scCtx.lineTo(w - 185, 118); scCtx.lineTo(w - 185, 280); scCtx.lineTo(w - 30, 330); scCtx.closePath(); scCtx.fill();
+        scCtx.fillStyle = "#e6a777";
+        scCtx.beginPath(); scCtx.moveTo(w - 192, 121); scCtx.lineTo(w - 255, 139); scCtx.lineTo(w - 255, 212); scCtx.lineTo(w - 192, 275); scCtx.closePath(); scCtx.fill();
+        scCtx.fillStyle = "#ffe59c"; scCtx.beginPath(); scCtx.arc(vx, vy - 18, 22, 0, Math.PI * 2); scCtx.fill();
+      } else {
+        scCtx.fillStyle = "#faf6ee"; scCtx.fillRect(0, 0, w, h);
+      }
+      scCtx.strokeStyle = scStep >= 4 ? "rgba(255,255,255,0.4)" : "#f18a4e";
+      scCtx.lineWidth = 2; scCtx.setLineDash([7, 5]);
+      scCtx.beginPath(); scCtx.moveTo(0, vy); scCtx.lineTo(w, vy); scCtx.stroke();
+      scCtx.setLineDash([]);
+      if (scStep >= 2) {
+        scCtx.strokeStyle = scStep >= 4 ? "rgba(255,255,255,0.22)" : "rgba(70,89,232,0.5)";
+        scCtx.lineWidth = 1.4;
+        [[0, 40], [w, 55], [0, h], [w, h], [w * 0.2, h], [w * 0.8, h]].forEach(([x, y]) => {
+          scCtx.beginPath(); scCtx.moveTo(vx, vy); scCtx.lineTo(x, y); scCtx.stroke();
+        });
+      }
+      if (scStep >= 3) {
+        scCtx.strokeStyle = scStep >= 4 ? "rgba(27,30,44,0.65)" : "#1b1e2c";
+        scCtx.lineWidth = 2;
+        scCtx.beginPath();
+        scCtx.moveTo(30, 65); scCtx.lineTo(185, 112); scCtx.lineTo(185, 280); scCtx.lineTo(30, 330); scCtx.closePath();
+        scCtx.moveTo(192, 116); scCtx.lineTo(255, 136); scCtx.lineTo(255, 212); scCtx.lineTo(192, 275); scCtx.closePath();
+        scCtx.moveTo(w - 30, 76); scCtx.lineTo(w - 185, 118); scCtx.lineTo(w - 185, 280); scCtx.lineTo(w - 30, 330); scCtx.closePath();
+        scCtx.moveTo(w - 192, 121); scCtx.lineTo(w - 255, 139); scCtx.lineTo(w - 255, 212); scCtx.lineTo(w - 192, 275); scCtx.closePath();
+        scCtx.stroke();
+      }
+      scCtx.fillStyle = "#f18a4e"; scCtx.beginPath(); scCtx.arc(vx, vy, 6, 0, Math.PI * 2); scCtx.fill();
+      document.getElementById("scPerspBadge").textContent = `Bước ${scStep} / 4`;
+      document.getElementById("scPerspCaption").textContent = scCaps[scStep - 1];
+    }
+    document.getElementById("scPerspPrev").addEventListener("click", () => { scStep = Math.max(1, scStep - 1); drawScPersp(); });
+    document.getElementById("scPerspNext").addEventListener("click", () => { scStep = Math.min(4, scStep + 1); drawScPersp(); });
+    document.getElementById("scPerspPlay").addEventListener("click", () => {
+      clearInterval(scTimer); scStep = 1; drawScPersp();
+      scTimer = setInterval(() => { if (scStep >= 4) { clearInterval(scTimer); return; } scStep += 1; drawScPersp(); }, 1050);
+    });
+    document.getElementById("scPerspApply").addEventListener("click", () => {
+      guideSelect.value = "perspective";
+      guideSelect.dispatchEvent(new Event("change"));
+      scrollToSection("studio");
+      showToast("Đã bật lưới Phối cảnh 1 điểm tụ trên Studio — bạn có thể thực hành vẽ ngay!");
+    });
+    drawScPersp();
+
+    /* AI-1 (Mục 12): Đọc pixel thực tế từ drawingCanvas */
+    function runPixelCompositionAnalysis() {
+      const errEl = document.getElementById("canvasAiError");
+      const loadEl = document.getElementById("canvasAiLoading");
+      const resEl = document.getElementById("canvasAiResult");
+      errEl.hidden = true; resEl.hidden = true;
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let painted = 0, leftInk = 0, rightInk = 0, thirdsInk = 0, minLum = 255, maxLum = 0;
+      const step = 12;
+      for (let y = 0; y < canvas.height; y += step) {
+        for (let x = 0; x < canvas.width; x += step) {
+          const idx = (y * canvas.width + x) * 4;
+          if (imgData[idx + 3] > 25) {
+            painted += 1;
+            if (x < canvas.width / 2) leftInk += 1; else rightInk += 1;
+            const nearThird = (Math.abs(x - 400) < 90 || Math.abs(x - 800) < 90) && (Math.abs(y - 266) < 75 || Math.abs(y - 533) < 75);
+            if (nearThird) thirdsInk += 1;
+            const lum = 0.2126 * imgData[idx] + 0.7152 * imgData[idx + 1] + 0.0722 * imgData[idx + 2];
+            if (lum < minLum) minLum = lum;
+            if (lum > maxLum) maxLum = lum;
+          }
+        }
+      }
+      if (painted < 25) {
+        errEl.textContent = "Chưa đủ dữ liệu trên giấy vẽ! Hãy vẽ ít nhất vài mảng nét rồi thử phân tích lại.";
+        errEl.hidden = false;
+        return;
+      }
+      loadEl.hidden = false;
+      setTimeout(() => {
+        loadEl.hidden = true;
+        resEl.hidden = false;
+        const balanceRatio = 1 - Math.abs(leftInk - rightInk) / Math.max(1, painted);
+        const balScore = Math.min(9.8, Math.max(5.5, 5.5 + balanceRatio * 4.2));
+        const thirdRatio = thirdsInk / Math.max(1, painted);
+        const compScore = Math.min(9.6, Math.max(6.0, 6.2 + Math.min(1, thirdRatio * 4.5) * 3.2));
+        const lumSpread = (maxLum - minLum) / 255;
+        const valScore = Math.min(9.7, Math.max(5.8, 5.8 + lumSpread * 3.8));
+
+        document.getElementById("aiMComp").textContent = compScore.toFixed(1);
+        document.getElementById("aiMVal").textContent = valScore.toFixed(1);
+        document.getElementById("aiMBal").textContent = balScore.toFixed(1);
+
+        const notes = [];
+        notes.push(balanceRatio > 0.65
+          ? "• <strong>Cân bằng thị giác tốt:</strong> Trọng lượng mảng nét hai bên trái–phải phân bổ hài hòa."
+          : `• <strong>Gợi ý cân bằng:</strong> Bố cục đang nghiêng về phía ${leftInk > rightInk ? "trái" : "phải"}; có thể thêm một mảng nhỏ đối trọng bên kia.`);
+        notes.push(lumSpread > 0.45
+          ? "• <strong>Tương phản sáng–tối rõ:</strong> Có dải sắc độ rộng giúp chủ thể nổi khối."
+          : "• <strong>Gợi ý sắc độ:</strong> Hãy nhấn thêm một màu đậm hơn hoặc sáng hơn (bật nút Soi Sáng–Tối để kiểm tra).");
+        notes.push(thirdRatio > 0.14
+          ? "• <strong>Điểm nhấn hợp lý:</strong> Có mật độ nét tốt quanh các giao điểm 1/3."
+          : "• <strong>Gợi ý quy tắc 1/3:</strong> Bật lưới 1/3 và nhấn chi tiết chủ thể gần 4 giao điểm mạnh.");
+        document.getElementById("canvasAiExplain").innerHTML = notes.join("<br>");
+      }, 550);
+    }
+    document.getElementById("runCanvasAi").addEventListener("click", runPixelCompositionAnalysis);
+    document.getElementById("aiRetryBtn").addEventListener("click", runPixelCompositionAnalysis);
+    document.getElementById("aiAcceptBtn").addEventListener("click", () => {
+      guideSelect.value = "thirds";
+      guideSelect.dispatchEvent(new Event("change"));
+      showToast("Đã chấp nhận gợi ý AI và bật lưới 1/3 hỗ trợ chỉnh sửa!");
+    });
+    document.getElementById("aiRejectBtn").addEventListener("click", () => {
+      document.getElementById("canvasAiResult").hidden = true;
+      showToast("Đã bỏ qua gợi ý AI — bạn hoàn toàn làm chủ sáng tác.");
+    });
+  </script>
+</body>
+</html>

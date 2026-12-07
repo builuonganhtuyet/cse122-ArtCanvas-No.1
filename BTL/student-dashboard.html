@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bảng điều khiển Sinh viên ArtCanvas: theo dõi tiến độ, điểm tác phẩm, đề vẽ mới, flashcard và trắc nghiệm ôn nhanh.">
+  <title>Bảng điều khiển Sinh viên — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="student-dashboard">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> SINH VIÊN · BẢNG ĐIỀU KHIỂN HỌC TẬP</div>
+          <h1 id="sdGreeting">Chào mừng bạn trở lại.</h1>
+          <p>Theo dõi tiến độ môn Mỹ thuật, các đề vẽ giảng viên vừa giao, điểm nhận xét tác phẩm và ôn nhanh lý thuyết qua Flashcard &amp; Trắc nghiệm.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="button button-primary" href="student-canvas.html">Mở Studio vẽ →</a>
+          <a class="button button-outline" href="student-submission.html">Nộp bài theo đề</a>
+        </div>
+      </div>
+
+      <div class="kpi-row" id="sdKpis"></div>
+
+      <div class="two-col-grid" style="margin-bottom:28px">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Đề vẽ đang mở</h2>
+            <a class="text-button" href="student-submission.html">Xem tất cả &amp; Nộp bài →</a>
+          </div>
+          <div class="item-list" id="sdAssignments"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Bài giảng lý thuyết mới</h2>
+            <a class="text-button" href="hoc-tap.html">Vòng màu &amp; Ánh sáng 3D →</a>
+          </div>
+          <div class="item-list" id="sdLessons"></div>
+        </section>
+      </div>
+
+      <!-- Cách 4 & 5 Mục 11: Ôn nhanh Flashcard + Quiz ngay trên Student Dashboard -->
+      <div class="two-col-grid">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Ôn nhanh: Flashcard thuật ngữ</h2>
+            <span class="status-pill is-blue" id="sdFlashCount">1 / 6</span>
+          </div>
+          <div id="sdFlashBox" style="padding:22px;border-radius:16px;background:var(--paper);border:1px solid var(--line);cursor:pointer;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:8px" tabindex="0" role="button" aria-label="Nhấn để lật thẻ thuật ngữ">
+            <span class="mini-label" id="sdFlashSide" style="color:var(--blue)">THUẬT NGỮ (NHẤN ĐỂ LẬT)</span>
+            <h3 id="sdFlashText" style="margin:0;font-size:24px"></h3>
+            <p id="sdFlashHint" style="margin:0;color:var(--muted);font-size:13px"></p>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+            <button class="btn-mini" id="sdFlashPrev" type="button">← Thẻ trước</button>
+            <button class="btn-mini is-primary" id="sdFlashFlip" type="button">Lật thẻ ↻</button>
+            <button class="btn-mini" id="sdFlashNext" type="button">Thẻ tiếp →</button>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Đố nhanh: Màu sắc &amp; Bố cục</h2>
+            <span class="status-pill is-open" id="sdQuizScore">0 / 4</span>
+          </div>
+          <div id="sdQuizBox"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function renderStudentDashboard() {
+      const session = readSession();
+      document.getElementById("sdGreeting").textContent = session
+        ? `Xin chào, ${session.name}.`
+        : "Không gian học tập Sinh viên.";
+
+      const assignments = ArtDB.getAssignments().filter((a) => a.status === "open");
+      const artworks = ArtDB.getArtworks();
+      const reviews = ArtDB.getReviews();
+      const myArts = session ? artworks.filter((a) => a.authorEmail === session.email || a.author === session.name) : artworks;
+      const graded = myArts.filter((a) => reviews[a.id]);
+      const avg = graded.length ? (graded.reduce((s, a) => s + reviews[a.id].avg, 0) / graded.length).toFixed(1) : "—";
+      const progress = readLearningProgress().length;
+
+      document.getElementById("sdKpis").innerHTML = `
+        <div class="kpi-card is-blue"><strong>${progress}/3</strong><span>bước lộ trình hoàn thành</span></div>
+        <div class="kpi-card is-orange"><strong>${assignments.length}</strong><span>đề vẽ đang mở nộp</span></div>
+        <div class="kpi-card"><strong>${myArts.length}</strong><span>tác phẩm trong Gallery</span></div>
+        <div class="kpi-card is-green"><strong>${avg}</strong><span>điểm trung bình đã chấm</span></div>
+      `;
+
+      document.getElementById("sdAssignments").innerHTML = assignments.length
+        ? assignments.map((a) => {
+            const sub = myArts.find((w) => w.assignmentId === a.id);
+            const rev = sub ? reviews[sub.id] : null;
+            const badge = rev
+              ? `<span class="status-pill is-good">Đã chấm ${rev.avg.toFixed(1)}</span>`
+              : sub
+                ? `<span class="status-pill is-warn">Đang chờ chấm</span>`
+                : `<a class="btn-mini is-primary" href="student-submission.html?asg=${encodeURIComponent(a.id)}">Nộp bài</a>`;
+            return `
+              <article class="list-card">
+                <div class="list-card-main">
+                  <h4>${escapeHtml(a.title)}</h4>
+                  <p>Thể loại: ${escapeHtml(a.genre)} · Hạn nộp: <strong>${escapeHtml(a.dueDate)}</strong></p>
+                </div>
+                ${badge}
+              </article>
+            `;
+          }).join("")
+        : `<p style="color:var(--muted)">Hiện chưa có đề vẽ nào đang mở.</p>`;
+
+      const lessons = ArtDB.getLessons().filter((l) => l.status !== "archived");
+      document.getElementById("sdLessons").innerHTML = lessons.map((l) => `
+        <article class="list-card">
+          <div class="list-card-main">
+            <h4>${escapeHtml(l.title)}</h4>
+            <p>${escapeHtml(l.summary)}</p>
+          </div>
+          <span class="status-pill is-blue">${escapeHtml(l.category)}</span>
+        </article>
+      `).join("");
+    }
+
+    // Mini Flashcards (Cách 4)
+    const sdCards = [
+      { term: "Quy tắc 1/3 (Rule of Thirds)", def: "Chia khung hình theo lưới 3×3, đặt chủ thể tại 4 giao điểm vàng để bố cục cân bằng và thu hút tự nhiên.", tip: "Bật lưới 1/3 ngay trong student-canvas.html." },
+      { term: "Màu bổ sung (Complementary)", def: "Hai màu nằm đối diện 180° trên vòng tròn màu (VD: Đỏ – Xanh lục, Lam – Cam), tạo điểm nhấn tương phản mạnh nhất.", tip: "Dùng quy tắc 60–30–10 để không bị chói mắt." },
+      { term: "Phối cảnh 1 điểm tụ", def: "Tất cả các đường song song đi sâu vào không gian đều hội tụ tại một điểm duy nhất nằm trên đường chân trời.", tip: "Xem hoạt ảnh dựng phối cảnh từng bước trong Studio!" },
+      { term: "Sắc độ (Value)", def: "Mức độ sáng hay tối của một màu. Độ tương phản sắc độ rõ giúp bức tranh nổi khối ngay cả khi xem đen trắng.", tip: "Bấm phím G trong Studio để Soi Sáng–Tối." },
+      { term: "Ánh sáng phản quang (Reflected Light)", def: "Ánh sáng yếu bật ngược từ mặt bàn hoặc tường hắt nhẹ vào phần viền tối của vật thể.", tip: "Thực hành xoay đèn trên khối cầu 3D ở trang Học tập." },
+      { term: "Tỉ lệ vàng (1 : 1,618)", def: "Tỉ lệ hình học tạo cảm giác hài hòa tự nhiên, thường thấy ở xoắn ốc tự nhiên và bố cục tranh kinh điển.", tip: "Bật lớp Xoắn ốc vàng ở Bảo tàng mini để quan sát." }
+    ];
+    let fcIdx = 0, fcFlipped = false;
+    function renderMiniFlash() {
+      const c = sdCards[fcIdx];
+      document.getElementById("sdFlashCount").textContent = `${fcIdx + 1} / ${sdCards.length}`;
+      document.getElementById("sdFlashSide").textContent = fcFlipped ? "ĐỊNH NGHĨA & ỨNG DỤNG" : "THUẬT NGỮ MỸ THUẬT (NHẤN ĐỂ LẬT)";
+      document.getElementById("sdFlashText").textContent = fcFlipped ? c.def : c.term;
+      document.getElementById("sdFlashText").style.fontSize = fcFlipped ? "15.5px" : "24px";
+      document.getElementById("sdFlashHint").textContent = fcFlipped ? `Mẹo: ${c.tip}` : "Nhấn vào thẻ hoặc nút Lật thẻ để xem giải thích.";
+    }
+    const flipAction = () => { fcFlipped = !fcFlipped; renderMiniFlash(); };
+    document.getElementById("sdFlashBox").addEventListener("click", flipAction);
+    document.getElementById("sdFlashFlip").addEventListener("click", flipAction);
+    document.getElementById("sdFlashPrev").addEventListener("click", () => { fcIdx = (fcIdx - 1 + sdCards.length) % sdCards.length; fcFlipped = false; renderMiniFlash(); });
+    document.getElementById("sdFlashNext").addEventListener("click", () => { fcIdx = (fcIdx + 1) % sdCards.length; fcFlipped = false; renderMiniFlash(); });
+
+    // Mini Quiz (Cách 5)
+    const sdQuiz = [
+      { q: "Đường chân trời trong tranh phong cảnh nên đặt ở vị trí nào để bố cục sống động?", opts: ["Chia đôi chính giữa khung hình", "Ở vạch 1/3 trên hoặc 1/3 dưới", "Sát mép trên cùng"], ok: 1, exp: "Đặt đường chân trời ở 1/3 giúp nhấn mạnh bầu trời hoặc mặt đất rõ ràng hơn." },
+      { q: "Chế độ Soi Sáng–Tối (đen trắng) trong Studio giúp sinh viên kiểm tra điều gì?", opts: ["Độ tương phản sắc độ & phân lớp không gian", "Dung lượng tệp PNG", "Số lượng nét cọ"], ok: 0, exp: "Khi bỏ màu sắc, mắt nhận ra ngay vùng sáng–tối có đủ rõ khối hay chưa." },
+      { q: "Trong phối cảnh 1 điểm tụ, các đường mái nhà và vỉa hè đi sâu vào tranh sẽ thế nào?", opts: ["Tỏa rộng ra hai bên", "Song song mãi không cắt nhau", "Hội tụ về một điểm tụ trên đường chân trời"], ok: 2, exp: "Điểm tụ nằm trên đường tầm mắt giúp tạo cảm giác chiều sâu chuẩn xác." },
+      { q: "Yếu tố nào đóng vai trò 'mỏ neo' giữ đồ vật tĩnh vật bám chắc trên mặt bàn?", opts: ["Bóng đổ (Cast Shadow)", "Đường viền dày màu đen", "Phun sơn xung quanh"], ok: 0, exp: "Thiếu bóng đổ sát đáy, đồ vật sẽ có cảm giác trôi lơ lửng khỏi mặt bàn." }
+    ];
+    let qIdx = 0, qScore = 0, qLock = false;
+    function renderMiniQuiz() {
+      const box = document.getElementById("sdQuizBox");
+      if (qIdx >= sdQuiz.length) {
+        box.innerHTML = `<div style="text-align:center;padding:18px 0"><h3>Hoàn thành ${qScore}/${sdQuiz.length} câu!</h3><p style="color:var(--muted);font-size:13.5px">Bạn đã nắm chắc nguyên tắc bố cục, ánh sáng và phối cảnh.</p><button class="btn-mini is-primary" type="button" id="sdQuizRestart">Làm lại</button></div>`;
+        document.getElementById("sdQuizRestart").addEventListener("click", () => { qIdx = 0; qScore = 0; document.getElementById("sdQuizScore").textContent = `0 / ${sdQuiz.length}`; renderMiniQuiz(); });
+        return;
+      }
+      qLock = false;
+      const cur = sdQuiz[qIdx];
+      box.innerHTML = `
+        <p style="font-weight:700;margin-bottom:12px">Câu ${qIdx + 1}: ${cur.q}</p>
+        <div class="item-list" style="gap:8px">${cur.opts.map((o, i) => `<button class="list-card" style="width:100%;text-align:left;cursor:pointer;padding:11px 14px" type="button" data-qopt="${i}">${o}</button>`).join("")}</div>
+        <p id="sdQuizExp" style="margin:12px 0 0;font-size:13px;color:var(--muted)"></p>
+        <button id="sdQuizNextBtn" class="btn-mini is-primary" type="button" style="margin-top:12px" hidden>${qIdx === sdQuiz.length - 1 ? "Xem kết quả" : "Câu tiếp theo →"}</button>
+      `;
+    }
+    document.getElementById("sdQuizBox").addEventListener("click", (e) => {
+      const opt = e.target.closest("[data-qopt]");
+      if (opt && !qLock) {
+        qLock = true;
+        const pick = Number(opt.dataset.qopt);
+        const cur = sdQuiz[qIdx];
+        if (pick === cur.ok) { qScore += 1; opt.style.borderColor = "#1f8a5b"; opt.style.background = "#e5f7ee"; }
+        else { opt.style.borderColor = "#cf2e54"; opt.style.background = "#ffe6eb"; }
+        document.getElementById("sdQuizScore").textContent = `${qScore} / ${sdQuiz.length}`;
+        document.getElementById("sdQuizExp").textContent = cur.exp;
+        document.getElementById("sdQuizNextBtn").hidden = false;
+        return;
+      }
+      if (e.target.id === "sdQuizNextBtn") { qIdx += 1; renderMiniQuiz(); }
+    });
+
+    renderStudentDashboard();
+    renderMiniFlash();
+    renderMiniQuiz();
+    document.addEventListener("artcanvas:sessionchange", renderStudentDashboard);
+  </script>
+</body>
+</html>

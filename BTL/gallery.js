@@ -1,8 +1,17 @@
 /* Triển lãm: gallery, đăng tải, nhận xét */
 
+let galleryFilter = "all";
+let activeLightboxItem = null;
+
 function renderGallery() {
-  const gallery = readGallery();
+  const allGallery = readGallery();
   const grades = readGrades();
+  const gallery = allGallery.filter((item) => {
+    if (galleryFilter === "studio") return item.source === "studio" || item.kind !== "upload";
+    if (galleryFilter === "upload") return item.kind === "upload" && item.source !== "studio";
+    if (galleryFilter === "graded") return Boolean(grades[item.id]);
+    return true;
+  });
   const galleryGrid = document.getElementById("galleryGrid");
   document.getElementById("galleryCount").textContent = `${gallery.length} tác phẩm`;
   if (!gallery.length) {
@@ -10,8 +19,8 @@ function renderGallery() {
       <div class="gallery-empty">
         <div>
           <span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span>
-          <h3>Triển lãm đang chờ tác phẩm đầu tiên</h3>
-          <p>Mở studio vẽ một ý tưởng nhỏ rồi nhấn “Lưu vào gallery”, hoặc đăng tải bức ảnh có sẵn của bạn.</p>
+          <h3>${allGallery.length ? "Không có tác phẩm nào trong mục lọc này" : "Triển lãm đang chờ tác phẩm đầu tiên"}</h3>
+          <p>${allGallery.length ? "Hãy thử chuyển sang mục “Tất cả” hoặc tạo thêm tác phẩm mới." : "Mở studio vẽ một ý tưởng nhỏ rồi nhấn “Lưu vào gallery”, hoặc đăng tải bức ảnh có sẵn của bạn."}</p>
           <div class="gallery-empty-actions">
             <a class="button button-primary" href="studio.html">Bắt đầu vẽ</a>
             <button class="button button-light" type="button" data-open-upload>Đăng tải ảnh</button>
@@ -28,8 +37,10 @@ function renderGallery() {
     const safeId = escapeHtml(item.id);
     const safeImage = escapeHtml(item.image);
     const isUpload = item.kind === "upload";
+    const isFromStudio = item.source === "studio" || !isUpload;
     const grade = grades[item.id];
-    const meta = isUpload ? `${escapeHtml(item.author || "Ẩn danh")} · Đăng ngày ${date}` : `Lưu ngày ${date}`;
+    const meta = item.author ? `${escapeHtml(item.author)} · ${date}` : `Lưu ngày ${date}`;
+    const badgeLabel = isFromStudio ? (isUpload ? "Studio · Nộp chấm" : "Studio") : "Đăng tải";
     const status = isUpload
       ? grade
         ? `<span class="gallery-score tone-${gradeTone(grade.avg)}" title="Điểm giáo viên chấm">${grade.avg.toFixed(1)}</span>`
@@ -40,7 +51,7 @@ function renderGallery() {
       : "";
     return `
       <article class="gallery-card">
-        <div class="gallery-card-image"><img src="${safeImage}" alt="${safeTitle}"><span class="gallery-badge">${isUpload ? "Đăng tải" : "Studio"}</span>${status}</div>
+        <div class="gallery-card-image" data-view-artwork="${safeId}" role="button" tabindex="0" aria-label="Xem phóng lớn tác phẩm ${safeTitle}"><img src="${safeImage}" alt="${safeTitle}"><span class="gallery-badge">${badgeLabel}</span>${status}</div>
         <div class="gallery-card-info">
           <div><h3>${safeTitle}</h3><span>${meta}</span></div>
           <div class="gallery-card-actions">${feedback}<button class="icon-button" type="button" data-delete-artwork="${safeId}" aria-label="Xóa tác phẩm ${safeTitle}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></svg></button></div>
@@ -50,10 +61,63 @@ function renderGallery() {
   }).join("");
 }
 
+const galleryFilters = document.getElementById("galleryFilters");
+if (galleryFilters) {
+  galleryFilters.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-gallery-filter]");
+    if (!btn) return;
+    galleryFilter = btn.dataset.galleryFilter;
+    galleryFilters.querySelectorAll("button").forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    renderGallery();
+  });
+}
+
+const lightboxDialog = document.getElementById("lightboxDialog");
+function openLightbox(id) {
+  const item = readGallery().find((entry) => entry.id === id);
+  if (!item || !lightboxDialog) return;
+  activeLightboxItem = item;
+  document.getElementById("lightboxImage").src = item.image;
+  document.getElementById("lightboxImage").alt = item.title;
+  document.getElementById("lightboxTitle").textContent = item.title;
+  document.getElementById("lightboxMeta").textContent = `${item.author || "Ẩn danh"} · ${formatDay(item.createdAt)}`;
+  const dl = document.getElementById("lightboxDownload");
+  dl.href = item.image;
+  dl.download = `${item.title.replace(/\s+/g, "-").toLowerCase() || "tac-pham"}.jpg`;
+  lightboxDialog.showModal();
+}
+
+if (lightboxDialog) {
+  document.getElementById("closeLightbox").addEventListener("click", () => lightboxDialog.close());
+  lightboxDialog.addEventListener("click", (event) => {
+    if (event.target === lightboxDialog) lightboxDialog.close();
+  });
+  document.getElementById("lightboxStudyBtn").addEventListener("click", () => {
+    if (!activeLightboxItem) return;
+    try {
+      localStorage.setItem(studioReferenceKey, JSON.stringify({ src: activeLightboxItem.image, title: activeLightboxItem.title }));
+    } catch {
+      // ignore
+    }
+    lightboxDialog.close();
+    flash(`Đã mở “${activeLightboxItem.title}” làm ảnh mẫu trong Studio!`);
+    location.href = "studio.html";
+  });
+}
+
 
 document.getElementById("galleryGrid").addEventListener("click", (event) => {
   if (event.target.closest("[data-open-upload]")) {
     openUploadDialog();
+    return;
+  }
+  const viewArea = event.target.closest("[data-view-artwork]");
+  if (viewArea) {
+    openLightbox(viewArea.dataset.viewArtwork);
     return;
   }
   const feedbackButton = event.target.closest("[data-feedback]");

@@ -117,9 +117,81 @@ museumFilters.addEventListener("click", (event) => {
   renderMuseum(button.dataset.filter);
 });
 
+const dialogImageWrap = document.getElementById("dialogImageWrap");
+const dialogImage = document.getElementById("dialogImage");
+const artInspectSvg = document.getElementById("artInspectSvg");
+const artInspectBar = document.getElementById("artInspectBar");
+const artLoupe = document.getElementById("artLoupe");
+let inspectMode = "normal";
+
+function setArtInspectMode(mode) {
+  inspectMode = mode;
+  if (artInspectBar) {
+    artInspectBar.querySelectorAll("[data-inspect]").forEach((btn) => {
+      const active = btn.dataset.inspect === mode;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+  dialogImage.classList.toggle("is-grayscale", mode === "value");
+  dialogImageWrap.classList.toggle("loupe-active", mode === "loupe");
+  if (artLoupe) artLoupe.hidden = true;
+
+  if (mode === "thirds") {
+    artInspectSvg.hidden = false;
+    artInspectSvg.innerHTML = `
+      <line x1="300" y1="0" x2="300" y2="600"/><line x1="600" y1="0" x2="600" y2="600"/>
+      <line x1="0" y1="200" x2="900" y2="200"/><line x1="0" y1="400" x2="900" y2="400"/>
+      <circle cx="300" cy="200" r="7"/><circle cx="600" cy="200" r="7"/>
+      <circle cx="300" cy="400" r="7"/><circle cx="600" cy="400" r="7"/>
+    `;
+  } else if (mode === "golden") {
+    artInspectSvg.hidden = false;
+    artInspectSvg.innerHTML = `
+      <line x1="344" y1="0" x2="344" y2="600"/><line x1="556" y1="0" x2="556" y2="600"/>
+      <line x1="0" y1="229" x2="900" y2="229"/><line x1="0" y1="371" x2="900" y2="371"/>
+      <path class="guide-accent" d="M 556 600 A 556 556 0 0 1 0 44 M 556 0 A 344 344 0 0 1 900 344 M 900 344 A 256 256 0 0 1 644 600 M 644 600 A 158 158 0 0 1 486 442"/>
+    `;
+  } else {
+    artInspectSvg.hidden = true;
+    artInspectSvg.innerHTML = "";
+  }
+}
+
+if (artInspectBar) {
+  artInspectBar.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-inspect]");
+    if (btn) setArtInspectMode(btn.dataset.inspect);
+  });
+}
+
+if (dialogImageWrap && artLoupe) {
+  dialogImageWrap.addEventListener("pointermove", (event) => {
+    if (inspectMode !== "loupe" || !activeArtwork) return;
+    if (event.target.closest("#artInspectBar")) {
+      artLoupe.hidden = true;
+      return;
+    }
+    const rect = dialogImageWrap.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const px = (x / rect.width) * 100;
+    const py = (y / rect.height) * 100;
+    artLoupe.hidden = false;
+    artLoupe.style.left = `${x}px`;
+    artLoupe.style.top = `${y}px`;
+    artLoupe.style.backgroundImage = `url("${activeArtwork.image}")`;
+    artLoupe.style.backgroundSize = `${rect.width * 2.2}px ${rect.height * 2.2}px`;
+    artLoupe.style.backgroundPosition = `${px}% ${py}%`;
+  });
+  dialogImageWrap.addEventListener("pointerleave", () => {
+    artLoupe.hidden = true;
+  });
+}
+
 function openArtwork(artwork) {
-  document.getElementById("dialogImage").src = artwork.image;
-  document.getElementById("dialogImage").alt = `${artwork.originalTitle} của ${artwork.artist}`;
+  dialogImage.src = artwork.image;
+  dialogImage.alt = `${artwork.originalTitle} của ${artwork.artist}`;
   document.getElementById("dialogMovement").textContent = artwork.movement;
   document.getElementById("artDialogTitle").textContent = artwork.title;
   document.getElementById("dialogArtist").textContent = `${artwork.artist} · ${artwork.year}`;
@@ -129,6 +201,7 @@ function openArtwork(artwork) {
   document.getElementById("dialogPalette").innerHTML = artwork.palette.map((color) => `
     <button class="dialog-color" type="button" data-copy-color="${color}" style="background:${color};--dialog-color-text:${contrastText(color)}" aria-label="Sao chép màu ${color}">${color.toUpperCase()}</button>
   `).join("");
+  setArtInspectMode("normal");
   artDialog.showModal();
   markLearningStep("bao-tang");
 }
@@ -148,6 +221,21 @@ document.getElementById("useArtworkPalette").addEventListener("click", () => {
   flash("Đã đưa bảng màu của tác phẩm vào xưởng phối màu.");
   location.href = "hoc-tap.html#mau-sac";
 });
+const studyInStudioBtn = document.getElementById("studyInStudio");
+if (studyInStudioBtn) {
+  studyInStudioBtn.addEventListener("click", () => {
+    if (!activeArtwork) return;
+    try {
+      localStorage.setItem("artcanvas.studioPalette.v1", JSON.stringify(activeArtwork.palette));
+      localStorage.setItem(studioReferenceKey, JSON.stringify({ src: activeArtwork.image, title: activeArtwork.title }));
+    } catch {
+      // ignore
+    }
+    artDialog.close();
+    flash(`Đã nạp ảnh mẫu và bảng màu “${activeArtwork.title}” vào Studio!`);
+    location.href = "studio.html";
+  });
+}
 
 
 const genres = [

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Triển lãm tác phẩm công khai dành cho Khách tham quan — xem tranh, lọc theo thể loại và xem điểm nhận xét mà không cần tài khoản.">
+  <title>Triển lãm công khai (Khách) — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="visitor-gallery-preview">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-orange"><span></span> KHÁCH THAM QUAN · TRIỂN LÃM CÔNG KHAI</div>
+          <h1>Ngắm nhìn tác phẩm<br>từ cộng đồng sinh viên.</h1>
+          <p>Khách ghé thăm có thể tự do xem tranh, phóng lớn tác phẩm và đọc nhận xét mỹ thuật của giảng viên mà không cần đăng nhập.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="button button-primary" href="student-canvas.html">Vẽ thử trong Studio</a>
+          <a class="button button-outline" href="visitor-art-feedback.html">Gửi góp ý chủ đề</a>
+        </div>
+      </div>
+
+      <div id="guestGalleryLockBanner" hidden></div>
+
+      <div id="guestGalleryContent">
+        <div class="gallery-toolbar" style="margin-bottom:24px">
+          <div class="filter-list" id="vgFilters"></div>
+          <div class="gallery-toolbar-right">
+            <input id="vgSearch" type="search" placeholder="Tìm theo tên tranh, tác giả…" style="padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;min-width:220px">
+            <span class="museum-count" id="vgCount">0 tác phẩm</span>
+          </div>
+        </div>
+        <div class="gallery-grid" id="vgGrid"></div>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="lightbox-dialog" id="vgLightbox" aria-labelledby="vgLbTitle">
+    <button class="dialog-close" id="vgLbClose" type="button" aria-label="Đóng xem tranh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="lightbox-media"><img id="vgLbImg" src="" alt=""></div>
+    <div class="lightbox-foot">
+      <div>
+        <h3 id="vgLbTitle"></h3>
+        <span id="vgLbMeta"></span>
+        <p id="vgLbReview" style="margin:8px 0 0;font-size:13px;color:#dfe4ff"></p>
+      </div>
+      <div class="lightbox-actions">
+        <a class="button button-small button-outline" href="visitor-art-feedback.html">Góp ý chuyên đề</a>
+        <a class="button button-small button-primary" href="login.html">Đăng nhập Sinh viên để đăng tranh</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    const cfg = ArtDB.getServerConfig();
+    const session = readSession();
+    const lockBanner = document.getElementById("guestGalleryLockBanner");
+    const contentWrap = document.getElementById("guestGalleryContent");
+
+    if (!cfg.allowGuestGallery && !session) {
+      lockBanner.hidden = false;
+      lockBanner.innerHTML = `<div class="role-gate-banner is-warn"><span><strong>Quản trị Server đang tạm khóa quyền Khách xem Triển lãm công khai.</strong> Hãy đăng nhập tài khoản Sinh viên, Giảng viên hoặc Quản trị viên để tiếp tục.</span><a class="button button-small button-primary" href="login.html">Đăng nhập ngay</a></div>`;
+      contentWrap.hidden = true;
+    }
+
+    let selectedGenre = "all";
+    const vgFilters = document.getElementById("vgFilters");
+    const vgSearch = document.getElementById("vgSearch");
+    const vgGrid = document.getElementById("vgGrid");
+    const vgLightbox = document.getElementById("vgLightbox");
+
+    function renderFilterChips() {
+      const genres = ArtDB.getGenres().filter((g) => g.enabled);
+      vgFilters.innerHTML = `<button class="filter-button ${selectedGenre === "all" ? "active" : ""}" type="button" data-g="all">Tất cả</button>` +
+        genres.map((g) => `<button class="filter-button ${selectedGenre === g.name ? "active" : ""}" type="button" data-g="${escapeHtml(g.name)}">${escapeHtml(g.name)}</button>`).join("");
+    }
+
+    function renderPublicGallery() {
+      const reviews = ArtDB.getReviews();
+      const q = vgSearch.value.trim().toLowerCase();
+      const items = ArtDB.getArtworks().filter((item) => {
+        if (item.visibility === "private") return false;
+        if (selectedGenre !== "all" && (item.genre || "Khác") !== selectedGenre) return false;
+        if (q && !(`${item.title} ${item.author || ""} ${item.genre || ""}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("vgCount").textContent = `${items.length} tác phẩm công khai`;
+      if (!items.length) {
+        vgGrid.innerHTML = `<div class="gallery-empty"><div><h3>Không tìm thấy tác phẩm phù hợp</h3><p>Hãy thử xóa từ khóa tìm kiếm hoặc chọn thể loại “Tất cả”.</p></div></div>`;
+        return;
+      }
+      vgGrid.innerHTML = items.map((item) => {
+        const rev = reviews[item.id];
+        return `
+          <article class="gallery-card">
+            <div class="gallery-card-image" data-vg-open="${escapeHtml(item.id)}" role="button" tabindex="0">
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy">
+              <span class="gallery-badge">${escapeHtml(item.genre || "Tự do")}</span>
+              ${rev ? `<span class="gallery-score tone-${gradeTone(rev.avg)}">${rev.avg.toFixed(1)}</span>` : ""}
+            </div>
+            <div class="gallery-card-info">
+              <div>
+                <h3>${escapeHtml(item.title)}</h3>
+                <span>${escapeHtml(item.author || "Sinh viên")} · ${formatDay(item.createdAt)}</span>
+              </div>
+              <button class="btn-mini" type="button" data-vg-open="${escapeHtml(item.id)}">Xem lớn</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    vgFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-g]");
+      if (!btn) return;
+      selectedGenre = btn.dataset.g;
+      renderFilterChips();
+      renderPublicGallery();
+    });
+    vgSearch.addEventListener("input", renderPublicGallery);
+
+    vgGrid.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-vg-open]");
+      if (!target) return;
+      const item = ArtDB.getArtworks().find((a) => a.id === target.dataset.vgOpen);
+      if (!item) return;
+      const rev = ArtDB.getReviews()[item.id];
+      document.getElementById("vgLbImg").src = item.image;
+      document.getElementById("vgLbImg").alt = item.title;
+      document.getElementById("vgLbTitle").textContent = item.title;
+      document.getElementById("vgLbMeta").textContent = `${item.author || "Sinh viên"} · ${item.genre || "Tự do"} · ${formatDay(item.createdAt)}`;
+      document.getElementById("vgLbReview").textContent = rev
+        ? `Nhận xét Giảng viên (${rev.avg.toFixed(1)}đ — ${rev.teacher}): “${rev.comment}”`
+        : (item.note || "Tác phẩm trưng bày công khai trên ArtCanvas.");
+      vgLightbox.showModal();
+    });
+
+    document.getElementById("vgLbClose").addEventListener("click", () => vgLightbox.close());
+    vgLightbox.addEventListener("click", (e) => { if (e.target === vgLightbox) vgLightbox.close(); });
+
+    renderFilterChips();
+    renderPublicGallery();
+  </script>
+</body>
+</html>

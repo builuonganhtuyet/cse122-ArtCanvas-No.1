@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cấu hình thể loại hội họa, nét bút Studio và thư viện màu sắc (R/U) cho Quản trị viên ArtCanvas.">
+  <title>Cấu hình thư viện &amp; Nét bút — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="admin-catalog-config">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> QUẢN TRỊ VIÊN · CẤU HÌNH THƯ VIỆN &amp; CỌ (R/U)</div>
+          <h1>Quản lý thể loại vẽ<br>&amp; cấu hình cọ Studio.</h1>
+          <p>Bật/tắt thể loại hội họa và bộ nét bút trên Studio. Mọi thay đổi lưu vào mock API và áp dụng ngay cho Sinh viên &amp; Giảng viên.</p>
+        </div>
+        <a class="button button-outline" href="admin-dashboard.html">← Bảng điều khiển Server</a>
+      </div>
+
+      <div id="acGate"></div>
+
+      <div id="acBody" class="two-col-grid" hidden>
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Thể loại hội họa (<code>genres</code>)</h2>
+          </div>
+          <form id="acAddGenreForm" class="form-stack" style="margin-bottom:18px" novalidate>
+            <div class="form-row-2">
+              <label class="field-group"><span>Tên thể loại mới</span><input id="acGName" type="text" maxlength="40" placeholder="VD: Sơn mài hiện đại" required></label>
+              <label class="field-group"><span>Tên tiếng Anh</span><input id="acGEn" type="text" maxlength="30" placeholder="VD: Lacquer Art"></label>
+            </div>
+            <label class="field-group"><span>Mô tả ngắn</span><input id="acGDesc" type="text" maxlength="120" placeholder="Kỹ thuật mài lớp màu và phủ son truyền thống…"></label>
+            <button class="button button-small button-primary" type="submit">+ Thêm thể loại</button>
+          </form>
+          <div class="item-list" id="acGenreList"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Cấu hình nét bút Studio (<code>brushPresets</code>)</h2>
+          </div>
+          <p style="color:var(--muted);font-size:13.5px;margin-bottom:16px">Tắt bất kỳ công cụ nào tại đây sẽ ẩn công cụ đó trên màn hình <code>student-canvas.html</code> (hữu ích khi tổ chức bài thi giới hạn dụng cụ vẽ).</p>
+          <div class="item-list" id="acBrushList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function renderCatalogConfig() {
+      const session = readSession();
+      const isAd = Boolean(session && session.role === "admin");
+      const gate = document.getElementById("acGate");
+      const body = document.getElementById("acBody");
+      if (!isAd) {
+        gate.innerHTML = `<div class="role-gate-banner is-warn"><span>Chỉ <strong>Quản trị viên</strong> mới có quyền chỉnh sửa cấu hình thể loại &amp; bộ cọ Studio.</span><a class="button button-small button-primary" href="login.html">Đăng nhập Quản trị</a></div>`;
+        body.hidden = true;
+        return;
+      }
+      gate.innerHTML = "";
+      body.hidden = false;
+
+      const genres = ArtDB.getGenres();
+      document.getElementById("acGenreList").innerHTML = genres.map((g) => `
+        <article class="list-card">
+          <div class="list-card-main">
+            <h4>${escapeHtml(g.name)} <small style="color:var(--muted)">(${escapeHtml(g.en || "")})</small></h4>
+            <p>${escapeHtml(g.description || "")}</p>
+          </div>
+          <div class="list-card-actions">
+            <span class="status-pill ${g.enabled ? "is-open" : "is-closed"}">${g.enabled ? "Đang bật" : "Vô hiệu hóa"}</span>
+            <button class="btn-mini" type="button" data-g-toggle="${escapeHtml(g.id)}">${g.enabled ? "Tắt" : "Bật"}</button>
+          </div>
+        </article>
+      `).join("");
+
+      const brushes = ArtDB.getBrushPresets();
+      document.getElementById("acBrushList").innerHTML = brushes.map((b) => `
+        <article class="list-card">
+          <div class="list-card-main">
+            <h4>${escapeHtml(b.name)}</h4>
+            <p>Mã công cụ: <code>${escapeHtml(b.tool)}</code> · Cỡ mặc định: ${b.defaultSize}px · Độ mờ: ${b.defaultOpacity}%</p>
+          </div>
+          <div class="list-card-actions">
+            <span class="status-pill ${b.enabled ? "is-open" : "is-closed"}">${b.enabled ? "Đang bật" : "Đã khóa"}</span>
+            <button class="btn-mini" type="button" data-b-toggle="${escapeHtml(b.id)}">${b.enabled ? "Vô hiệu hóa" : "Bật lại"}</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("acAddGenreForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("acGName").value.trim();
+      if (name.length < 2) { showToast("Tên thể loại cần ít nhất 2 ký tự."); return; }
+      const list = ArtDB.getGenres();
+      list.unshift({
+        id: `g-${Date.now()}`,
+        name,
+        en: document.getElementById("acGEn").value.trim() || "Custom",
+        description: document.getElementById("acGDesc").value.trim() || "Thể loại hội họa do Quản trị viên bổ sung.",
+        palette: ["#345B68", "#F18A4E", "#E8C457", "#F7F4ED"],
+        enabled: true
+      });
+      ArtDB.saveGenres(list);
+      ArtDB.addLog(readSession().name, `Thêm thể loại mới “${name}”`);
+      document.getElementById("acAddGenreForm").reset();
+      renderCatalogConfig();
+      showToast(`Đã thêm thể loại “${name}”!`);
+    });
+
+    document.getElementById("acGenreList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-g-toggle]");
+      if (!btn) return;
+      const list = ArtDB.getGenres();
+      const g = list.find((x) => x.id === btn.dataset.gToggle);
+      if (!g) return;
+      g.enabled = !g.enabled;
+      ArtDB.saveGenres(list);
+      ArtDB.addLog(readSession().name, `${g.enabled ? "Bật" : "Vô hiệu hóa"} thể loại “${g.name}”`);
+      renderCatalogConfig();
+      showToast(`Đã ${g.enabled ? "bật" : "vô hiệu hóa"} thể loại ${g.name}.`);
+    });
+
+    document.getElementById("acBrushList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-b-toggle]");
+      if (!btn) return;
+      const list = ArtDB.getBrushPresets();
+      const b = list.find((x) => x.id === btn.dataset.bToggle);
+      if (!b) return;
+      b.enabled = !b.enabled;
+      ArtDB.saveBrushPresets(list);
+      ArtDB.addLog(readSession().name, `${b.enabled ? "Bật" : "Vô hiệu hóa"} công cụ vẽ “${b.name}”`);
+      renderCatalogConfig();
+      showToast(`Đã ${b.enabled ? "bật" : "khóa"} công cụ ${b.name} trên Studio.`);
+    });
+
+    renderCatalogConfig();
+    document.addEventListener("artcanvas:sessionchange", renderCatalogConfig);
+  </script>
+</body>
+</html>

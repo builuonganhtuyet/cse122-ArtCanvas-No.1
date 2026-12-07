@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý Gallery cá nhân Sinh viên (C/R/U/D): trưng bày, sửa thông tin, xóa và so sánh 2 tác phẩm kèm nhận xét bố cục – màu sắc.">
+  <title>Gallery cá nhân Sinh viên — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="student-gallery">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> SINH VIÊN · GALLERY CÁ NHÂN (C/R/U/D)</div>
+          <h1>Quản lý &amp; So sánh<br>tác phẩm của bạn.</h1>
+          <p>Chỉnh sửa tên, thể loại, quyền hiển thị, đọc phản hồi từ giảng viên và đặt 2 tác phẩm cạnh nhau để tự đối chiếu sự tiến bộ về bố cục – màu sắc.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button class="button button-outline" id="openCompareBtn" type="button">So sánh 2 tác phẩm</button>
+          <a class="button button-primary" href="student-canvas.html">+ Vẽ tác phẩm mới</a>
+        </div>
+      </div>
+
+      <div class="gallery-toolbar" style="margin-bottom:22px">
+        <div class="filter-list" id="sgFilters">
+          <button class="filter-button active" type="button" data-sg-filter="all">Tất cả</button>
+          <button class="filter-button" type="button" data-sg-filter="graded">Đã chấm điểm</button>
+          <button class="filter-button" type="button" data-sg-filter="pending">Chờ chấm</button>
+          <button class="filter-button" type="button" data-sg-filter="private">Riêng tư</button>
+        </div>
+        <span class="museum-count" id="sgCount">0 tác phẩm</span>
+      </div>
+
+      <div class="gallery-grid" id="sgGrid"></div>
+    </div>
+  </main>
+
+  <!-- Edit Artwork Dialog (U in CRUD) -->
+  <dialog class="shortcuts-dialog" id="editArtDialog" aria-labelledby="editArtTitle">
+    <button class="dialog-close" id="closeEditArt" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <span class="mini-label" style="color:var(--blue)">CẬP NHẬT TÁC PHẨM</span>
+    <h2 id="editArtTitle" style="margin-bottom:16px">Chỉnh sửa thông tin</h2>
+    <form id="editArtForm" class="form-stack">
+      <input type="hidden" id="eaId">
+      <label class="field-group"><span>Tên tác phẩm</span><input id="eaTitle" type="text" maxlength="60" required></label>
+      <div class="form-row-2">
+        <label class="field-group"><span>Thể loại</span><select id="eaGenre"></select></label>
+        <label class="field-group"><span>Hiển thị</span><select id="eaVisibility"><option value="public">Công khai (Khách xem được)</option><option value="private">Riêng tư (Chỉ mình tôi)</option></select></label>
+      </div>
+      <label class="field-group"><span>Ghi chú / Ý tưởng sáng tác</span><textarea id="eaNote" rows="3" maxlength="250"></textarea></label>
+      <button class="button button-primary" type="submit">Lưu thay đổi</button>
+    </form>
+  </dialog>
+
+  <!-- Compare 2 Artworks Dialog (Cách 2 Mục 11) -->
+  <dialog class="lightbox-dialog" id="compareDialog" style="background:var(--surface);color:var(--ink);padding:28px" aria-labelledby="compareTitle">
+    <button class="dialog-close" id="closeCompare" type="button" aria-label="Đóng so sánh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <span class="mini-label" style="color:var(--blue)">CÁCH 2 · ĐỐI CHIẾU BỐ CỤC &amp; MÀU SẮC</span>
+    <h2 id="compareTitle" style="font-size:26px;margin:4px 0 14px">So sánh 2 tác phẩm cạnh nhau</h2>
+    <div class="form-row-2">
+      <label class="field-group"><span>Tác phẩm A</span><select id="cmpA"></select></label>
+      <label class="field-group"><span>Tác phẩm B</span><select id="cmpB"></select></label>
+    </div>
+    <div class="compare-grid" id="compareBody"></div>
+  </dialog>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    let sgFilter = "all";
+    const sgGrid = document.getElementById("sgGrid");
+    const editArtDialog = document.getElementById("editArtDialog");
+    const compareDialog = document.getElementById("compareDialog");
+
+    function populateGenresSelect() {
+      const sel = document.getElementById("eaGenre");
+      const genres = ArtDB.getGenres();
+      sel.innerHTML = genres.map((g) => `<option value="${escapeHtml(g.name)}">${escapeHtml(g.name)}</option>`).join("") + `<option value="Tự do">Tự do</option>`;
+    }
+
+    function renderStudentGallery() {
+      const reviews = ArtDB.getReviews();
+      const all = ArtDB.getArtworks();
+      const list = all.filter((item) => {
+        if (sgFilter === "graded") return Boolean(reviews[item.id]);
+        if (sgFilter === "pending") return !reviews[item.id];
+        if (sgFilter === "private") return item.visibility === "private";
+        return true;
+      });
+      document.getElementById("sgCount").textContent = `${list.length} tác phẩm`;
+      if (!list.length) {
+        sgGrid.innerHTML = `<div class="gallery-empty"><div><h3>Không có tác phẩm nào trong mục này</h3><p>Hãy mở Studio để vẽ hoặc chuyển sang bộ lọc “Tất cả”.</p><a class="button button-primary" href="student-canvas.html">Vẽ ngay</a></div></div>`;
+        return;
+      }
+      sgGrid.innerHTML = list.map((item) => {
+        const rev = reviews[item.id];
+        return `
+          <article class="gallery-card">
+            <div class="gallery-card-image">
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy">
+              <span class="gallery-badge">${escapeHtml(item.genre || "Tự do")}${item.visibility === "private" ? " · Riêng tư" : ""}</span>
+              ${rev ? `<span class="gallery-score tone-${gradeTone(rev.avg)}">${rev.avg.toFixed(1)}</span>` : `<span class="gallery-pending">Chờ chấm</span>`}
+            </div>
+            <div class="gallery-card-info" style="flex-direction:column;align-items:stretch;gap:10px">
+              <div>
+                <h3>${escapeHtml(item.title)}</h3>
+                <span>${escapeHtml(item.author || "Sinh viên")} · ${formatDay(item.createdAt)}</span>
+                ${rev ? `<p style="margin:6px 0 0;font-size:12.5px;color:#35406b"><strong>GV nhận xét:</strong> ${escapeHtml(rev.comment)}</p>` : ""}
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <button class="btn-mini" type="button" data-sg-edit="${escapeHtml(item.id)}">Sửa</button>
+                <a class="btn-mini" href="student-submission.html">Nộp theo đề</a>
+                <button class="btn-mini is-danger" type="button" data-sg-del="${escapeHtml(item.id)}">Xóa</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("sgFilters").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sg-filter]");
+      if (!b) return;
+      sgFilter = b.dataset.sgFilter;
+      document.querySelectorAll("[data-sg-filter]").forEach((x) => x.classList.toggle("active", x === b));
+      renderStudentGallery();
+    });
+
+    sgGrid.addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-sg-edit]");
+      if (editBtn) {
+        const item = ArtDB.getArtworks().find((a) => a.id === editBtn.dataset.sgEdit);
+        if (!item) return;
+        populateGenresSelect();
+        document.getElementById("eaId").value = item.id;
+        document.getElementById("eaTitle").value = item.title;
+        document.getElementById("eaGenre").value = item.genre || "Tự do";
+        document.getElementById("eaVisibility").value = item.visibility || "public";
+        document.getElementById("eaNote").value = item.note || "";
+        editArtDialog.showModal();
+        return;
+      }
+      const delBtn = e.target.closest("[data-sg-del]");
+      if (delBtn) {
+        if (!confirm("Xóa tác phẩm này khỏi Gallery?")) return;
+        const id = delBtn.dataset.sgDel;
+        ArtDB.saveArtworks(ArtDB.getArtworks().filter((a) => a.id !== id));
+        const revs = ArtDB.getReviews();
+        delete revs[id];
+        ArtDB.saveReviews(revs);
+        renderStudentGallery();
+        showToast("Đã xóa tác phẩm khỏi Gallery.");
+      }
+    });
+
+    document.getElementById("editArtForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("eaId").value;
+      const list = ArtDB.getArtworks();
+      const target = list.find((a) => a.id === id);
+      if (!target) return;
+      target.title = document.getElementById("eaTitle").value.trim() || target.title;
+      target.genre = document.getElementById("eaGenre").value;
+      target.visibility = document.getElementById("eaVisibility").value;
+      target.note = document.getElementById("eaNote").value.trim();
+      ArtDB.saveArtworks(list);
+      editArtDialog.close();
+      renderStudentGallery();
+      showToast("Đã cập nhật thông tin tác phẩm!");
+    });
+    document.getElementById("closeEditArt").addEventListener("click", () => editArtDialog.close());
+
+    // So sánh 2 tác phẩm (Cách 2 Mục 11)
+    function renderCompareView() {
+      const arts = ArtDB.getArtworks();
+      const revs = ArtDB.getReviews();
+      const idA = document.getElementById("cmpA").value;
+      const idB = document.getElementById("cmpB").value;
+      const slots = [arts.find((a) => a.id === idA), arts.find((a) => a.id === idB)];
+      document.getElementById("compareBody").innerHTML = slots.map((item, idx) => {
+        if (!item) return `<div class="compare-slot"><p>Chưa có tác phẩm.</p></div>`;
+        const r = revs[item.id];
+        return `
+          <div class="compare-slot">
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}">
+            <h4 style="margin:0 0 4px">${idx === 0 ? "A" : "B"} · ${escapeHtml(item.title)}</h4>
+            <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">${escapeHtml(item.author || "Sinh viên")} · ${escapeHtml(item.genre || "Tự do")}</p>
+            ${r
+              ? `<div style="font-size:12.5px;line-height:1.6"><strong>Điểm TB: ${r.avg.toFixed(1)}</strong> (Bố cục ${r.scores.layout} · Màu ${r.scores.color} · Sáng tạo ${r.scores.idea} · Hoàn thiện ${r.scores.finish})<br><em>“${escapeHtml(r.comment)}”</em></div>`
+              : `<span class="status-pill is-warn">Chưa có nhận xét giảng viên</span>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("openCompareBtn").addEventListener("click", () => {
+      const arts = ArtDB.getArtworks();
+      if (arts.length < 2) { showToast("Cần ít nhất 2 tác phẩm trong Gallery để so sánh."); return; }
+      const opts = arts.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.title)} (${escapeHtml(a.author || "SV")})</option>`).join("");
+      document.getElementById("cmpA").innerHTML = opts;
+      document.getElementById("cmpB").innerHTML = opts;
+      document.getElementById("cmpB").selectedIndex = 1;
+      renderCompareView();
+      compareDialog.showModal();
+    });
+    document.getElementById("cmpA").addEventListener("change", renderCompareView);
+    document.getElementById("cmpB").addEventListener("change", renderCompareView);
+    document.getElementById("closeCompare").addEventListener("click", () => compareDialog.close());
+
+    renderStudentGallery();
+  </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bảng điều khiển Quản trị Server ArtCanvas: giám sát hệ thống, cấu hình quyền Khách, chế độ bảo trì, nhật ký và sao lưu db.json.">
+  <title>Quản trị Server — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="admin-dashboard">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> QUẢN TRỊ VIÊN · CAI QUẢN SERVER &amp; HỆ THỐNG (R)</div>
+          <h1>Trung tâm điều khiển<br>hệ thống ArtCanvas.</h1>
+          <p>Giám sát trạng thái hoạt động, dung lượng lưu trữ, kiểm soát quyền truy cập của Khách, bật/tắt chế độ bảo trì và xuất sao lưu <code>db.json</code>.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="button button-outline" href="admin-user-management.html">Quản lý người dùng →</a>
+          <a class="button button-primary" href="admin-catalog-config.html">Cấu hình thể loại &amp; cọ</a>
+        </div>
+      </div>
+
+      <div id="adGate"></div>
+
+      <div id="adBody" hidden>
+        <div class="kpi-row" id="adKpis"></div>
+
+        <div class="two-col-grid" style="margin-bottom:24px">
+          <section class="panel-card">
+            <div class="panel-card-head">
+              <h2>Kiểm soát truy cập &amp; Cấu hình Server</h2>
+              <span class="status-pill is-good" id="adServerStatePill">● Server Online</span>
+            </div>
+            <div class="form-stack">
+              <label class="server-toggle-row">
+                <div><strong>Cho phép Khách (người lạ) xem Triển lãm</strong><br><small style="color:var(--muted)">Tắt đi sẽ yêu cầu đăng nhập mới xem được triển lãm công khai.</small></div>
+                <input type="checkbox" id="cfgAllowGuest">
+              </label>
+              <label class="server-toggle-row">
+                <div><strong>Bật chế độ bảo trì Server</strong><br><small style="color:var(--muted)">Khóa toàn bộ trang thường (chuyển về 403), chỉ Quản trị viên truy cập được.</small></div>
+                <input type="checkbox" id="cfgMaint">
+              </label>
+              <label class="field-group">
+                <span>Thông báo toàn hệ thống (hiện trên trang Khách)</span>
+                <input id="cfgAnnouncement" type="text" maxlength="160">
+              </label>
+              <div style="display:flex;flex-wrap:wrap;gap:10px">
+                <button class="button button-small button-primary" id="saveServerCfg" type="button">Lưu cấu hình Server</button>
+                <button class="button button-small button-outline" id="exportDbBtn" type="button">Tải sao lưu db.json</button>
+                <button class="button button-small button-outline" id="resetDbBtn" type="button">Khôi phục dữ liệu mẫu</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-card-head">
+              <h2>Nhật ký hoạt động hệ thống (System Logs)</h2>
+              <button class="btn-mini" id="refreshLogsBtn" type="button">Làm mới</button>
+            </div>
+            <div class="log-terminal" id="adLogBox"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function renderAdminDashboard() {
+      const session = readSession();
+      const isAd = Boolean(session && session.role === "admin");
+      const gate = document.getElementById("adGate");
+      const body = document.getElementById("adBody");
+
+      if (!isAd) {
+        gate.innerHTML = `<div class="role-gate-banner is-warn"><span><strong>Khu vực riêng của Quản trị viên Server.</strong> Hãy đăng nhập tài khoản Quản trị (hoặc dùng nút “Quản trị” 1 chạm ở trang Đăng nhập, mã demo <code>admin2026</code>).</span><a class="button button-small button-primary" href="login.html">Đăng nhập Quản trị</a></div>`;
+        body.hidden = true;
+        return;
+      }
+      gate.innerHTML = `<div class="role-gate-banner"><span>Đang cai quản Server với tư cách <strong>${escapeHtml(session.name)}</strong>. Mọi thay đổi áp dụng tức thì trên dữ liệu mock API cục bộ.</span><a class="btn-mini is-primary" href="admin-user-management.html">Quản lý tài khoản</a></div>`;
+      body.hidden = false;
+
+      const users = ArtDB.getUsers();
+      const artworks = ArtDB.getArtworks();
+      const lessons = ArtDB.getLessons();
+      const asgs = ArtDB.getAssignments();
+      const cfg = ArtDB.getServerConfig();
+      const kb = ArtDB.storageUsageKB();
+
+      document.getElementById("adKpis").innerHTML = `
+        <div class="kpi-card is-blue"><strong>${users.length}</strong><span>tài khoản (SV, GV, Admin)</span></div>
+        <div class="kpi-card"><strong>${artworks.length}</strong><span>tác phẩm trong Triển lãm</span></div>
+        <div class="kpi-card is-orange"><strong>${lessons.length} / ${asgs.length}</strong><span>bài giảng / đề vẽ</span></div>
+        <div class="kpi-card is-green"><strong>${kb} KB</strong><span>dung lượng lưu trữ cục bộ</span></div>
+      `;
+
+      document.getElementById("cfgAllowGuest").checked = Boolean(cfg.allowGuestGallery);
+      document.getElementById("cfgMaint").checked = Boolean(cfg.maintenanceMode);
+      document.getElementById("cfgAnnouncement").value = cfg.announcement || "";
+      const pill = document.getElementById("adServerStatePill");
+      pill.textContent = cfg.maintenanceMode ? "● Chế độ bảo trì" : "● Server Online";
+      pill.className = `status-pill ${cfg.maintenanceMode ? "is-danger" : "is-good"}`;
+
+      const logs = ArtDB.getLogs();
+      document.getElementById("adLogBox").innerHTML = logs.map((l) => {
+        const dt = new Date(l.time);
+        const hm = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")} ${formatDay(l.time)}`;
+        return `<div>[${hm}] <strong>${escapeHtml(l.actor)}</strong>: ${escapeHtml(l.action)}</div>`;
+      }).join("");
+    }
+
+    document.getElementById("saveServerCfg").addEventListener("click", () => {
+      const cfg = ArtDB.getServerConfig();
+      cfg.allowGuestGallery = document.getElementById("cfgAllowGuest").checked;
+      cfg.maintenanceMode = document.getElementById("cfgMaint").checked;
+      cfg.announcement = document.getElementById("cfgAnnouncement").value.trim();
+      ArtDB.saveServerConfig(cfg);
+      ArtDB.addLog(readSession().name, `Cập nhật cấu hình Server (Khách: ${cfg.allowGuestGallery ? "Mở" : "Khóa"}, Bảo trì: ${cfg.maintenanceMode ? "Bật" : "Tắt"})`);
+      renderAdminDashboard();
+      showToast("Đã lưu cấu hình Server!");
+    });
+
+    document.getElementById("exportDbBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(ArtDB.exportAllJson(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "artcanvas-db-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Đã tải tệp sao lưu db.json!");
+    });
+
+    document.getElementById("resetDbBtn").addEventListener("click", () => {
+      if (!confirm("Khôi phục toàn bộ dữ liệu mock API về trạng thái mẫu ban đầu?")) return;
+      ArtDB.resetAllData();
+      renderAdminDashboard();
+      showToast("Đã khôi phục dữ liệu chuẩn db.json!");
+    });
+
+    document.getElementById("refreshLogsBtn").addEventListener("click", renderAdminDashboard);
+
+    renderAdminDashboard();
+    document.addEventListener("artcanvas:sessionchange", renderAdminDashboard);
+  </script>
+</body>
+</html>
