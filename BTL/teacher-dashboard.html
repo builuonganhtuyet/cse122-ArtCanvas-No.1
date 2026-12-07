@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bảng điều khiển Giảng viên Mỹ thuật: tổng quan lớp, bài giảng, đề vẽ đang mở và tác phẩm chờ chấm.">
+  <title>Tổng quan Giảng viên — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="teacher-dashboard">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-orange"><span></span> GIẢNG VIÊN · BẢNG ĐIỀU KHIỂN GIẢNG DẠY</div>
+          <h1>Quản lý lớp học<br>&amp; tiến độ sáng tác.</h1>
+          <p>Theo dõi nhanh bài giảng lý thuyết, đề vẽ đang mở, hàng chờ bài nộp cần chấm điểm và các góp ý chuyên đề mới từ khách tham quan.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="button button-primary" href="teacher-grading.html">Mở Phòng chấm bài →</a>
+          <a class="button button-outline" href="teacher-assignment.html">+ Giao đề vẽ mới</a>
+        </div>
+      </div>
+
+      <div id="tdGate"></div>
+      <div class="kpi-row" id="tdKpis"></div>
+
+      <div class="two-col-grid" style="margin-bottom:24px">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Bài nộp đang chờ chấm</h2>
+            <a class="text-button" href="teacher-grading.html">Chấm tất cả →</a>
+          </div>
+          <div class="item-list" id="tdPendingList"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Đề vẽ đang mở</h2>
+            <a class="text-button" href="teacher-assignment.html">Quản lý đề vẽ →</a>
+          </div>
+          <div class="item-list" id="tdAsgList"></div>
+        </section>
+      </div>
+
+      <div class="two-col-grid">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Lối tắt nghiệp vụ Giảng viên</h2>
+          </div>
+          <div class="item-list">
+            <a class="list-card" href="teacher-theory-manage.html"><div class="list-card-main"><h4>Quản lý bài giảng lý thuyết (C/R/U/D)</h4><p>Soạn, sửa và lưu trữ bài về bố cục, màu sắc, phối cảnh, ánh sáng.</p></div><span class="btn-mini is-primary">Mở →</span></a>
+            <a class="list-card" href="teacher-assignment.html"><div class="list-card-main"><h4>Giao đề vẽ &amp; tiêu chí chấm (C/R/U/D)</h4><p>Tạo đề mới, đặt hạn nộp, mở hoặc đóng đề cho sinh viên.</p></div><span class="btn-mini is-primary">Mở →</span></a>
+            <a class="list-card" href="teacher-class-analysis.html"><div class="list-card-main"><h4>Phân tích thành tích lớp học</h4><p>Xem biểu đồ điểm theo 4 tiêu chí mỹ thuật và tỷ lệ nộp bài.</p></div><span class="btn-mini is-primary">Mở →</span></a>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Góp ý chủ đề gần đây từ Khách</h2>
+            <a class="text-button" href="visitor-art-feedback.html">Xem tất cả →</a>
+          </div>
+          <div class="item-list" id="tdFeedbacks"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function renderTeacherDash() {
+      const session = readSession();
+      const isGV = session && (session.role === "teacher" || session.role === "admin");
+      document.getElementById("tdGate").innerHTML = isGV
+        ? `<div class="role-gate-banner"><span>Đang làm việc với tư cách <strong>${escapeHtml(session.name)} (${roleLabels[session.role]})</strong>.</span><a class="btn-mini is-primary" href="teacher-grading.html">Chấm bài ngay</a></div>`
+        : `<div class="role-gate-banner is-warn"><span>Bạn chưa đăng nhập vai trò <strong>Giảng viên</strong> (chỉ xem tổng quan). Đăng nhập Giảng viên để tạo bài giảng, giao đề và chấm điểm.</span><a class="button button-small button-primary" href="login.html">Đăng nhập Giảng viên</a></div>`;
+
+      const lessons = ArtDB.getLessons().filter((l) => l.status !== "archived");
+      const asgs = ArtDB.getAssignments();
+      const openAsgs = asgs.filter((a) => a.status === "open");
+      const uploads = ArtDB.getArtworks().filter((a) => a.kind === "upload");
+      const revs = ArtDB.getReviews();
+      const pending = uploads.filter((u) => !revs[u.id]);
+      const graded = uploads.filter((u) => revs[u.id]);
+      const avg = graded.length ? (graded.reduce((s, u) => s + revs[u.id].avg, 0) / graded.length).toFixed(1) : "—";
+
+      document.getElementById("tdKpis").innerHTML = `
+        <div class="kpi-card is-blue"><strong>${lessons.length}</strong><span>bài giảng đang mở</span></div>
+        <div class="kpi-card"><strong>${openAsgs.length}</strong><span>đề vẽ đang nhận bài</span></div>
+        <div class="kpi-card is-orange"><strong>${pending.length}</strong><span>tác phẩm đang chờ chấm</span></div>
+        <div class="kpi-card is-green"><strong>${avg}</strong><span>điểm trung bình lớp</span></div>
+      `;
+
+      document.getElementById("tdPendingList").innerHTML = pending.length
+        ? pending.slice(0, 4).map((p) => `
+            <article class="list-card">
+              <div class="list-card-main"><h4>${escapeHtml(p.title)}</h4><p>SV: ${escapeHtml(p.author || "Sinh viên")} · Nộp ngày ${formatDay(p.createdAt)}</p></div>
+              <a class="btn-mini is-primary" href="teacher-grading.html">Chấm bài</a>
+            </article>
+          `).join("")
+        : `<p style="color:var(--muted)">Tuyệt vời! Tất cả tác phẩm hiện tại đều đã được chấm điểm.</p>`;
+
+      document.getElementById("tdAsgList").innerHTML = openAsgs.length
+        ? openAsgs.map((a) => {
+            const cnt = uploads.filter((u) => u.assignmentId === a.id).length;
+            return `
+              <article class="list-card">
+                <div class="list-card-main"><h4>${escapeHtml(a.title)}</h4><p>Hạn: ${escapeHtml(a.dueDate)} · ${cnt} bài đã nộp</p></div>
+                <span class="status-pill is-open">Đang mở</span>
+              </article>
+            `;
+          }).join("")
+        : `<p style="color:var(--muted)">Chưa có đề vẽ nào đang mở.</p>`;
+
+      const fbs = ArtDB.getFeedbacks().slice(0, 3);
+      document.getElementById("tdFeedbacks").innerHTML = fbs.length
+        ? fbs.map((f) => `<article class="list-card"><div class="list-card-main"><h4>${escapeHtml(f.topic)}</h4><p>${escapeHtml(f.content)}</p></div><span class="status-pill is-blue">${escapeHtml(f.name)}</span></article>`).join("")
+        : `<p style="color:var(--muted)">Chưa có góp ý nào từ Khách.</p>`;
+    }
+
+    renderTeacherDash();
+    document.addEventListener("artcanvas:sessionchange", renderTeacherDash);
+  </script>
+</body>
+</html>

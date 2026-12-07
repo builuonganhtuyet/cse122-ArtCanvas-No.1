@@ -60,6 +60,8 @@ async function copyText(text) {
 
 const pendingColorKey = "artcanvas.pendingColor.v1";
 const pendingBrushKey = "artcanvas.pendingBrush.v1";
+const studioReferenceKey = "artcanvas.studioReference.v1";
+const studioPromptKey = "artcanvas.studioPrompt.v1";
 const flashKey = "artcanvas.flash";
 
 function flash(message) {
@@ -77,6 +79,55 @@ function escapeHtml(value) {
 }
 
 
+const roleLabels = {
+  visitor: "Khách",
+  guest: "Khách",
+  student: "Sinh viên",
+  teacher: "Giảng viên",
+  admin: "Quản trị"
+};
+
+function getRoleNavItems(role) {
+  if (role === "admin") {
+    return [
+      { href: "admin-dashboard.html", label: "Quản trị Server" },
+      { href: "admin-user-management.html", label: "Người dùng" },
+      { href: "admin-catalog-config.html", label: "Thư viện & Cọ" },
+      { href: "visitor-gallery-preview.html", label: "Triển lãm" },
+      { href: "teacher-grading.html", label: "Chấm bài" },
+      { href: "student-canvas.html", label: "Studio" }
+    ];
+  }
+  if (role === "teacher") {
+    return [
+      { href: "teacher-dashboard.html", label: "Tổng quan GV" },
+      { href: "teacher-theory-manage.html", label: "Bài giảng" },
+      { href: "teacher-assignment.html", label: "Giao đề vẽ" },
+      { href: "teacher-grading.html", label: "Chấm bài" },
+      { href: "teacher-class-analysis.html", label: "Phân tích lớp" },
+      { href: "visitor-gallery-preview.html", label: "Triển lãm" }
+    ];
+  }
+  if (role === "student") {
+    return [
+      { href: "student-dashboard.html", label: "Bảng điều khiển" },
+      { href: "student-canvas.html", label: "Studio vẽ" },
+      { href: "student-gallery.html", label: "Triển lãm SV" },
+      { href: "student-submission.html", label: "Nộp bài" },
+      { href: "hoc-tap.html", label: "Phối màu & 3D" },
+      { href: "bao-tang.html", label: "Bảo tàng" }
+    ];
+  }
+  return [
+    { href: "visitor-art-overview.html", label: "Giới thiệu" },
+    { href: "visitor-gallery-preview.html", label: "Triển lãm" },
+    { href: "visitor-art-feedback.html", label: "Góp ý chủ đề" },
+    { href: "hoc-tap.html", label: "Học tập & Màu" },
+    { href: "bao-tang.html", label: "Bảo tàng" },
+    { href: "student-canvas.html", label: "Vẽ thử" }
+  ];
+}
+
 const headerMarkup = `  <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="ArtCanvas — Trang chủ">
@@ -86,21 +137,25 @@ const headerMarkup = `  <header class="site-header" id="siteHeader">
         <span class="brand-name">ArtCanvas<span class="brand-dot">.</span></span>
       </a>
 
+      <nav class="desktop-nav" id="desktopNav" aria-label="Điều hướng chính"></nav>
+
       <div class="header-actions">
         <button class="button button-small button-outline auth-button" id="authButton" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.8 2.9-6.2 7-6.2s7 2.4 7 6.2"/></svg>
           Đăng nhập
         </button>
         <div class="account-chip" id="accountChip" hidden>
-          <span class="account-avatar" id="accountAvatar" aria-hidden="true">A</span>
-          <span class="account-name" id="accountName"></span>
-          <span class="account-role" id="accountRole" hidden>Giáo viên</span>
+          <a class="account-profile-link" href="profile.html" title="Xem hồ sơ cá nhân">
+            <span class="account-avatar" id="accountAvatar" aria-hidden="true">A</span>
+            <span class="account-name" id="accountName"></span>
+            <span class="account-role" id="accountRole" hidden>Giảng viên</span>
+          </a>
           <button class="account-logout" id="logoutButton" type="button" aria-label="Đăng xuất">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg>
           </button>
         </div>
-        <a class="button button-small button-dark" href="studio.html">
-          Bắt đầu vẽ
+        <a class="button button-small button-dark header-studio-cta" href="student-canvas.html">
+          Studio vẽ
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <button class="menu-toggle" id="menuToggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="mobileNav">
@@ -119,22 +174,37 @@ const railMarkup = `  <div class="nav-backdrop" id="navBackdrop" aria-hidden="tr
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <a href="index.html">Trang chủ</a>
-    <a href="bao-tang.html">Bảo tàng</a>
-    <a href="hoc-tap.html">Học tập &amp; phối màu</a>
-    <a href="studio.html">Studio vẽ</a>
-    <a href="gallery.html">Gallery</a>
-    <a href="giao-vien.html">Giáo viên</a>
-    <a href="quan-tri.html" class="nav-admin" hidden>Quản trị</a>
-    <button class="mobile-auth" id="mobileAuthButton" type="button">Đăng nhập / Đăng ký</button>
+    <span class="drawer-group-label">KHÁCH THAM QUAN</span>
+    <a href="visitor-art-overview.html">Giới thiệu khóa mỹ thuật</a>
+    <a href="visitor-gallery-preview.html">Triển lãm công khai</a>
+    <a href="visitor-art-feedback.html">Góp ý chủ đề cần dạy</a>
+    <a href="bao-tang.html">Bảo tàng mĩ thuật mini</a>
+    <a href="hoc-tap.html">Học tập &amp; Phối màu 3D</a>
+    <span class="drawer-group-label">SINH VIÊN</span>
+    <a href="student-dashboard.html">Bảng điều khiển SV</a>
+    <a href="student-canvas.html">Studio vẽ trực tuyến</a>
+    <a href="student-gallery.html">Gallery cá nhân &amp; So sánh</a>
+    <a href="student-submission.html">Nộp bài theo đề vẽ</a>
+    <span class="drawer-group-label">GIẢNG VIÊN</span>
+    <a href="teacher-dashboard.html">Tổng quan lớp học</a>
+    <a href="teacher-theory-manage.html">Quản lý bài giảng</a>
+    <a href="teacher-assignment.html">Giao đề vẽ &amp; tiêu chí</a>
+    <a href="teacher-grading.html">Chấm điểm &amp; nhận xét</a>
+    <a href="teacher-class-analysis.html">Phân tích thành tích lớp</a>
+    <span class="drawer-group-label nav-admin" hidden>QUẢN TRỊ SERVER</span>
+    <a href="admin-dashboard.html" class="nav-admin" hidden>Bảng điều khiển Server</a>
+    <a href="admin-user-management.html" class="nav-admin" hidden>Quản lý tài khoản &amp; lớp</a>
+    <a href="admin-catalog-config.html" class="nav-admin" hidden>Cấu hình thể loại &amp; cọ</a>
+    <button class="mobile-auth" id="mobileAuthButton" type="button">Đăng nhập / Đổi vai trò</button>
   </nav>
 `;
 const guestBarMarkup = `  <div class="guest-bar" id="guestBar" hidden>
     <div class="container guest-bar-inner">
-      <span class="guest-chip">Khách</span>
-      <p>Bạn đang xem với tư cách khách — vẽ và tải tranh vẫn miễn phí. Đăng ký để lưu tác phẩm vào gallery và nhận nhận xét từ giáo viên.</p>
+      <span class="guest-chip">Khách tham quan</span>
+      <p>Bạn đang xem với tư cách <strong>Khách</strong> — xem triển lãm, bảo tàng, góp ý chủ đề và vẽ thử đều miễn phí. Đăng nhập <strong>Sinh viên</strong> để nộp bài hoặc <strong>Giảng viên / Quản trị</strong> để quản lý.</p>
       <div class="guest-bar-actions">
-        <button class="button button-small button-primary" type="button" data-guest-register>Tạo tài khoản</button>
+        <a class="button button-small button-outline" href="login.html">Trang đăng nhập</a>
+        <button class="button button-small button-primary" type="button" data-guest-register>Chọn vai trò</button>
         <button class="guest-dismiss" type="button" data-guest-dismiss aria-label="Ẩn thông báo khách">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
@@ -146,13 +216,13 @@ const footerMarkup = `  <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
         <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="brand-name">ArtCanvas<span class="brand-dot">.</span></span></a>
-        <p>Học mĩ thuật một cách trực quan,<br>sáng tạo và đầy cảm hứng.</p>
+        <p>Hệ thống hỗ trợ giảng dạy và học tập<br>môn Mỹ thuật (BTL-34 · CSE122).</p>
       </div>
-      <div><h3>Khám phá</h3><a href="hoc-tap.html">Lộ trình học</a><a href="bao-tang.html">Bảo tàng mini</a><a href="hoc-tap.html#mau-sac">Phối màu</a></div>
-      <div><h3>Sáng tạo</h3><a href="studio.html">Studio vẽ</a><a href="gallery.html">Triển lãm</a><a href="giao-vien.html">Phòng chấm bài</a><a href="quan-tri.html">Quản trị</a><a href="index.html#vai-tro">Vai trò</a></div>
-      <div><h3>Về ArtCanvas</h3><p>Dự án học tập về giáo dục mĩ thuật trực tuyến.</p><a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer">Hình ảnh: Wikimedia Commons ↗</a></div>
+      <div><h3>Khách &amp; Học liệu</h3><a href="visitor-art-overview.html">Giới thiệu khóa học</a><a href="visitor-gallery-preview.html">Triển lãm công khai</a><a href="visitor-art-feedback.html">Góp ý chủ đề</a><a href="bao-tang.html">Bảo tàng mini</a><a href="hoc-tap.html">Phối màu &amp; Ánh sáng 3D</a></div>
+      <div><h3>Sinh viên</h3><a href="student-dashboard.html">Bảng điều khiển</a><a href="student-canvas.html">Studio vẽ &amp; Phối cảnh</a><a href="student-gallery.html">Gallery &amp; So sánh</a><a href="student-submission.html">Nộp bài theo đề</a><a href="profile.html">Hồ sơ cá nhân</a></div>
+      <div><h3>Giảng viên &amp; Quản trị</h3><a href="teacher-dashboard.html">Tổng quan Giảng viên</a><a href="teacher-theory-manage.html">Quản lý bài giảng</a><a href="teacher-assignment.html">Giao đề vẽ</a><a href="teacher-grading.html">Phòng chấm bài</a><a href="teacher-class-analysis.html">Phân tích lớp học</a><a href="admin-dashboard.html">Quản trị Server</a></div>
     </div>
-    <div class="container footer-bottom"><span>© 2026 ArtCanvas. Được tạo để học và sáng tạo.</span><span>Nghệ thuật kết hợp cùng công nghệ.</span></div>
+    <div class="container footer-bottom"><span>© 2026 ArtCanvas · BTL-34 CSE122.</span><span>4 vai trò: Khách · Sinh viên · Giảng viên · Quản trị viên.</span></div>
   </footer>
 `;
 const authDialogMarkup = `  <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
@@ -176,10 +246,14 @@ const authDialogMarkup = `  <dialog class="auth-dialog" id="authDialog" aria-lab
         </div>
 
         <form id="loginForm" novalidate>
-          <h3 id="authTitle">Chào mừng trở lại</h3>
-          <p class="auth-subtitle">Đăng nhập để tiếp tục sáng tạo cùng ArtCanvas.</p>
+          <h3 id="authTitle">Cổng đăng nhập 4 vai trò</h3>
+          <p class="auth-subtitle">Đăng nhập Sinh viên, Giảng viên, Quản trị viên — hoặc ghé xem triển lãm ngay với tư cách Khách.</p>
+          <div class="guest-entry-banner">
+            <span>Chỉ muốn xem triển lãm?</span>
+            <button class="guest-entry-btn" type="button" data-quick-demo="guest">Vào xem (Khách) →</button>
+          </div>
           <label class="auth-field"><span>Email</span>
-            <input id="loginEmail" type="email" autocomplete="email" placeholder="ban@vidu.com" required>
+            <input id="loginEmail" type="email" autocomplete="email" placeholder="sinhvien@artcanvas.edu.vn" required>
           </label>
           <label class="auth-field"><span>Mật khẩu</span>
             <span class="auth-password">
@@ -189,25 +263,34 @@ const authDialogMarkup = `  <dialog class="auth-dialog" id="authDialog" aria-lab
           </label>
           <p class="auth-error" id="loginError" role="alert" hidden></p>
           <button class="button button-primary auth-submit" type="submit">Đăng nhập</button>
-          <p class="auth-switch">Chưa có tài khoản? <button class="text-button auth-switch-button" type="button" data-goto-tab="register">Đăng ký ngay</button></p>
+          <p class="auth-switch">Chưa có tài khoản? <button class="text-button auth-switch-button" type="button" data-goto-tab="register">Đăng ký ngay</button> · <a class="text-button auth-switch-button" href="forgot-password.html">Quên mật khẩu?</a></p>
+          <div class="quick-demo-box">
+            <span>Trải nghiệm nhanh 1 chạm theo vai trò</span>
+            <div class="quick-demo-actions quick-demo-4">
+              <button class="quick-demo-btn" type="button" data-quick-demo="guest">Khách</button>
+              <button class="quick-demo-btn" type="button" data-quick-demo="student">Sinh viên</button>
+              <button class="quick-demo-btn" type="button" data-quick-demo="teacher">Giảng viên</button>
+              <button class="quick-demo-btn" type="button" data-quick-demo="admin">Quản trị</button>
+            </div>
+          </div>
         </form>
 
         <form id="registerForm" hidden novalidate>
           <h3 id="authRegisterTitle">Tạo tài khoản mới</h3>
-          <p class="auth-subtitle">Chỉ mất một phút để bắt đầu hành trình của bạn.</p>
-          <label class="auth-field"><span>Tên hiển thị</span>
-            <input id="registerName" type="text" autocomplete="nickname" maxlength="40" placeholder="Ví dụ: Minh Anh" required>
+          <p class="auth-subtitle">Chọn vai trò phù hợp trong hệ thống ArtCanvas.</p>
+          <label class="auth-field"><span>Họ và tên hiển thị</span>
+            <input id="registerName" type="text" autocomplete="nickname" maxlength="40" placeholder="Ví dụ: Nguyễn Minh Anh" required>
           </label>
           <div class="auth-field role-field"><span>Vai trò của bạn</span>
             <div class="role-select" id="registerRole" aria-label="Chọn vai trò tài khoản">
-              <button class="role-option active" type="button" data-role-value="student" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg> Học sinh</button>
-              <button class="role-option" type="button" data-role-value="teacher" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-4 9 4-9 4-9-4Z"/><path d="M7 11v4c0 1.5 2.2 2.6 5 2.6s5-1.1 5-2.6v-4M21 9v5"/></svg> Giáo viên</button>
-              <button class="role-option role-option-wide" type="button" data-role-value="admin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.3 8.5 8 10 4.7-1.5 8-5 8-10V6l-8-3Z"/><circle cx="12" cy="11" r="3"/><path d="M12 14v4"/></svg> Quản trị</button>
+              <button class="role-option active" type="button" data-role-value="student" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg> Sinh viên</button>
+              <button class="role-option" type="button" data-role-value="teacher" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-4 9 4-9 4-9-4Z"/><path d="M7 11v4c0 1.5 2.2 2.6 5 2.6s5-1.1 5-2.6v-4M21 9v5"/></svg> Giảng viên</button>
+              <button class="role-option role-option-wide" type="button" data-role-value="admin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.3 8.5 8 10 4.7-1.5 8-5 8-10V6l-8-3Z"/><circle cx="12" cy="11" r="3"/><path d="M12 14v4"/></svg> Quản trị Server</button>
             </div>
-            <span class="role-hint" id="roleHint">Học sinh: vẽ, lưu và đăng tải tác phẩm lên triển lãm.</span>
+            <span class="role-hint" id="roleHint">Sinh viên: học mỹ thuật, vẽ Studio, lưu triển lãm và nộp bài cho giảng viên chấm.</span>
           </div>
-          <label class="auth-field" id="adminCodeField" hidden><span>Mã mời quản trị</span>
-            <input id="registerAdminCode" type="text" autocomplete="off" maxlength="40" placeholder="Nhập mã mời (demo: admin2026)">
+          <label class="auth-field" id="adminCodeField" hidden><span>Mã xác thực quản trị</span>
+            <input id="registerAdminCode" type="text" autocomplete="off" maxlength="40" placeholder="Nhập mã quản trị (demo: admin2026)">
           </label>
           <label class="auth-field"><span>Email</span>
             <input id="registerEmail" type="email" autocomplete="email" placeholder="ban@vidu.com" required>
@@ -248,15 +331,26 @@ const backToTopMarkup = `  <button class="back-to-top" id="backToTop" type="butt
   document.body.insertAdjacentHTML("beforeend", authDialogMarkup + backToTopMarkup);
 })();
 
+function renderDesktopNav(session = readSession()) {
+  const nav = document.getElementById("desktopNav");
+  if (!nav) return;
+  const role = session ? session.role : "visitor";
+  const items = getRoleNavItems(role);
+  nav.innerHTML = items.map((item) => `<a href="${item.href}">${item.label}</a>`).join("");
+}
+
 function markActiveNav() {
-  const page = document.body.dataset.page || "home";
-  const target = page === "home" ? "index" : page;
-  document.querySelectorAll(".mobile-nav a").forEach((link) => {
+  renderDesktopNav();
+  const currentFile = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
+  const page = document.body.dataset.page || currentFile;
+  const target = page === "home" ? "index" : currentFile;
+  document.querySelectorAll(".desktop-nav a, .mobile-nav a").forEach((link) => {
     const href = link.getAttribute("href") || "";
     const file = href.split("#")[0].replace(/\.html$/, "");
-    const active = file === target;
+    const active = file === target || file === page;
     link.classList.toggle("active", active);
     if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   });
 }
 
@@ -427,10 +521,10 @@ function setRegisterRole(role) {
     button.setAttribute("aria-pressed", String(active));
   });
   const hints = {
-    teacher: "Giáo viên: chấm điểm và nhận xét tác phẩm học sinh đăng tải.",
-    admin: "Quản trị: quản lý tài khoản và tác phẩm trong bản demo. Cần mã mời admin2026."
+    teacher: "Giảng viên: quản lý bài giảng, giao đề vẽ, chấm điểm & phân tích thành tích lớp.",
+    admin: "Quản trị Server: cai quản hệ thống, tài khoản, thư viện thể loại/cọ và quyền Khách. Cần mã admin2026."
   };
-  roleHint.textContent = hints[role] || "Học sinh: vẽ, lưu và đăng tải tác phẩm lên triển lãm.";
+  roleHint.textContent = hints[role] || "Sinh viên: học mỹ thuật, vẽ Studio, lưu triển lãm và nộp bài cho giảng viên chấm.";
   const adminCodeField = document.getElementById("adminCodeField");
   const adminCodeInput = document.getElementById("registerAdminCode");
   if (adminCodeField) adminCodeField.hidden = role !== "admin";
@@ -503,21 +597,22 @@ function renderAccount() {
     accountChip.hidden = false;
     document.getElementById("accountAvatar").textContent = session.name.trim().charAt(0).toUpperCase() || "A";
     document.getElementById("accountName").textContent = session.name;
-    const roleLabel = session.role === "teacher" ? "Giáo viên" : session.role === "admin" ? "Quản trị" : "";
+    const roleLabel = roleLabels[session.role] || "Sinh viên";
     const accountRole = document.getElementById("accountRole");
     accountRole.textContent = roleLabel;
-    accountRole.hidden = !roleLabel;
+    accountRole.hidden = false;
     mobileAuthButton.textContent = `Đăng xuất (${session.name})`;
   } else {
     authButton.hidden = false;
     accountChip.hidden = true;
     document.getElementById("accountRole").hidden = true;
-    mobileAuthButton.textContent = "Đăng nhập / Đăng ký";
+    mobileAuthButton.textContent = "Đăng nhập / Đổi vai trò";
   }
   document.querySelectorAll(".nav-admin").forEach((link) => {
     link.hidden = !(session && session.role === "admin");
   });
   renderGuestBar(session);
+  markActiveNav();
 }
 
 function openAuth(tab = "login") {
@@ -586,6 +681,30 @@ authDialog.addEventListener("click", (event) => {
     setAuthTab(goto.dataset.gotoTab);
     return;
   }
+  const quickDemo = event.target.closest("[data-quick-demo]");
+  if (quickDemo) {
+    const mode = quickDemo.dataset.quickDemo;
+    if (mode === "guest") {
+      localStorage.removeItem(sessionStorageKey);
+      authDialog.close();
+      renderAccount();
+      document.dispatchEvent(new CustomEvent("artcanvas:sessionchange"));
+      showToast("Đang truy cập với tư cách Khách tham quan. Chúc bạn xem triển lãm vui vẻ!");
+      if (!location.pathname.endsWith("visitor-gallery-preview.html")) {
+        location.href = "visitor-gallery-preview.html";
+      }
+      return;
+    }
+    const demoUsers = {
+      student: { id: "u-sv-1", name: "Nguyễn Minh Anh", email: "sinhvien@artcanvas.edu.vn", role: "student", className: "65CNTT1" },
+      teacher: { id: "u-gv-1", name: "ThS. Trần Lan Hương", email: "giangvien@artcanvas.edu.vn", role: "teacher", className: "Khoa Mỹ thuật" },
+      admin: { id: "u-ad-1", name: "Quản trị Hệ thống", email: "admin@artcanvas.edu.vn", role: "admin", className: "Quản trị Server" }
+    };
+    const chosen = demoUsers[mode] || demoUsers.student;
+    completeLogin(chosen);
+    if (window.ArtDB) window.ArtDB.addLog(`${chosen.name} (${roleLabels[chosen.role]})`, "Đăng nhập nhanh vào hệ thống");
+    return;
+  }
   const toggle = event.target.closest("[data-toggle-password]");
   if (toggle) {
     const input = document.getElementById(toggle.dataset.togglePassword);
@@ -611,11 +730,17 @@ loginForm.addEventListener("submit", async (event) => {
     return;
   }
   const user = readUsers().find((item) => item.email === email);
-  const hash = user ? await hashPassword(password, user.salt) : null;
-  if (!user || hash !== user.passwordHash) {
-    showAuthError(error, "Email hoặc mật khẩu chưa đúng. Hãy thử lại.");
+  if (user && user.status === "locked") {
+    showAuthError(error, "Tài khoản này đang bị Quản trị viên tạm khóa. Vui lòng liên hệ quản trị server.");
     return;
   }
+  const hash = user && user.passwordHash ? await hashPassword(password, user.salt) : null;
+  const matched = user && ((user.passwordHash && hash === user.passwordHash) || (user.passwordPlainDemo && password === user.passwordPlainDemo));
+  if (!matched) {
+    showAuthError(error, "Email hoặc mật khẩu chưa đúng. (Tài khoản mẫu: sinhvien@artcanvas.edu.vn / 123456)");
+    return;
+  }
+  if (window.ArtDB) window.ArtDB.addLog(`${user.name} (${roleLabels[user.role] || "Sinh viên"})`, "Đăng nhập bằng email");
   completeLogin(user);
 });
 
@@ -741,6 +866,22 @@ ensureGallerySeed();
 renderLearningProgress();
 renderAccount();
 markActiveNav();
+
+/* Kiểm tra chế độ bảo trì Server từ Quản trị viên */
+(function enforceMaintenanceMode() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem("artcanvas.serverConfig.v1") || "null");
+    const session = readSession();
+    const file = (location.pathname.split("/").pop() || "").toLowerCase();
+    const exempt = ["login.html", "403.html", "404.html", "admin-dashboard.html", "admin-user-management.html", "admin-catalog-config.html", "quan-tri.html"];
+    if (cfg && cfg.maintenanceMode && (!session || session.role !== "admin") && !exempt.includes(file)) {
+      location.replace("403.html?reason=maintenance");
+    }
+  } catch {
+    // ignore
+  }
+})();
+
 const pendingFlash = sessionStorage.getItem(flashKey);
 if (pendingFlash) {
   sessionStorage.removeItem(flashKey);

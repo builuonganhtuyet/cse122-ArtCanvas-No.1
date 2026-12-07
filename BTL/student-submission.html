@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Nộp tác phẩm mỹ thuật cho đề vẽ của Giảng viên, theo dõi hạn nộp và trạng thái chấm điểm.">
+  <title>Nộp bài theo đề vẽ — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="student-submission">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-orange"><span></span> SINH VIÊN · NỘP BÀI THEO ĐỀ VẼ (C/R/U)</div>
+          <h1>Nộp tác phẩm đúng hạn.<br>Nhận phản hồi rõ ràng.</h1>
+          <p>Chọn đề vẽ giảng viên giao, gắn tác phẩm bạn đã vẽ trong Studio hoặc tải ảnh mới lên và theo dõi trạng thái chấm điểm.</p>
+        </div>
+        <a class="button button-outline" href="student-canvas.html">Mở Studio vẽ bài mới →</a>
+      </div>
+
+      <div id="subAuthGate"></div>
+
+      <div class="split-wide-grid">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Danh sách đề vẽ &amp; Trạng thái nộp</h2>
+            <span class="status-pill is-blue" id="subCountPill">0 đề</span>
+          </div>
+          <div class="item-list" id="subAssignmentList"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Biểu mẫu nộp bài</h2>
+          </div>
+          <form id="submissionForm" class="form-stack" novalidate>
+            <label class="field-group">
+              <span>Chọn đề vẽ cần nộp</span>
+              <select id="subAsgSelect" required></select>
+            </label>
+            <label class="field-group">
+              <span>Chọn tác phẩm có sẵn trong Gallery</span>
+              <select id="subExistingArt">
+                <option value="">— Hoặc tải ảnh mới bên dưới —</option>
+              </select>
+            </label>
+            <label class="field-group">
+              <span>Hoặc tải tệp ảnh tác phẩm (PNG/JPG)</span>
+              <input id="subFileInput" type="file" accept="image/png,image/jpeg,image/webp">
+            </label>
+            <label class="field-group">
+              <span>Tên tác phẩm nộp</span>
+              <input id="subArtTitle" type="text" maxlength="60" placeholder="Ví dụ: Hoàng hôn trên sông Hồng">
+            </label>
+            <label class="field-group">
+              <span>Ghi chú gửi Giảng viên</span>
+              <textarea id="subNote" rows="3" maxlength="250" placeholder="Mô tả ngắn cách bạn áp dụng bố cục, ánh sáng hoặc bảng màu…"></textarea>
+            </label>
+            <p class="auth-error" id="subError" hidden></p>
+            <button class="button button-primary" type="submit">Xác nhận nộp bài</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    let uploadedDataUrl = null;
+    document.getElementById("subFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) { uploadedDataUrl = null; return; }
+      const reader = new FileReader();
+      reader.onload = () => { uploadedDataUrl = reader.result; };
+      reader.readAsDataURL(file);
+    });
+
+    function renderSubmissions() {
+      const session = readSession();
+      const gate = document.getElementById("subAuthGate");
+      if (!session) {
+        gate.innerHTML = `<div class="role-gate-banner is-warn"><span>Bạn đang ở chế độ <strong>Khách</strong>. Hãy đăng nhập vai trò <strong>Sinh viên</strong> để nộp bài và lưu điểm cá nhân.</span><a class="button button-small button-primary" href="login.html">Đăng nhập Sinh viên</a></div>`;
+      } else {
+        gate.innerHTML = "";
+      }
+
+      const assignments = ArtDB.getAssignments();
+      const artworks = ArtDB.getArtworks();
+      const reviews = ArtDB.getReviews();
+      const openAsgs = assignments.filter((a) => a.status === "open");
+      document.getElementById("subCountPill").textContent = `${openAsgs.length} đề đang mở`;
+
+      const selAsg = document.getElementById("subAsgSelect");
+      const prevAsg = new URLSearchParams(location.search).get("asg") || selAsg.value;
+      selAsg.innerHTML = openAsgs.length
+        ? openAsgs.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.title)} (Hạn: ${escapeHtml(a.dueDate)})</option>`).join("")
+        : `<option value="">Không có đề đang mở</option>`;
+      if (prevAsg && openAsgs.some((a) => a.id === prevAsg)) selAsg.value = prevAsg;
+
+      const selArt = document.getElementById("subExistingArt");
+      selArt.innerHTML = `<option value="">— Hoặc tải ảnh mới bên dưới —</option>` +
+        artworks.map((w) => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.title)} (${formatDay(w.createdAt)})</option>`).join("");
+
+      document.getElementById("subAssignmentList").innerHTML = assignments.map((a) => {
+        const sub = artworks.find((w) => w.assignmentId === a.id && (!session || w.authorEmail === session.email || w.author === session.name));
+        const rev = sub ? reviews[sub.id] : null;
+        const statusHtml = a.status !== "open"
+          ? `<span class="status-pill is-closed">Đã đóng</span>`
+          : rev
+            ? `<span class="status-pill is-good">Đã chấm · ${rev.avg.toFixed(1)}đ</span>`
+            : sub
+              ? `<span class="status-pill is-warn">Đang chờ chấm</span>`
+              : `<span class="status-pill is-muted">Chưa nộp</span>`;
+        return `
+          <article class="list-card">
+            <div class="list-card-main">
+              <h4>${escapeHtml(a.title)}</h4>
+              <p><strong>Thể loại:</strong> ${escapeHtml(a.genre)} · <strong>Hạn nộp:</strong> ${escapeHtml(a.dueDate)} · GV: ${escapeHtml(a.author || "Giảng viên")}</p>
+              <p style="margin-top:4px">Tiêu chí: ${escapeHtml(a.criteria)}</p>
+              ${sub ? `<p style="margin-top:6px;color:var(--blue-dark)"><strong>Bài đã nộp:</strong> ${escapeHtml(sub.title)}${rev ? ` — Nhận xét: “${escapeHtml(rev.comment)}”` : ""}</p>` : ""}
+            </div>
+            ${statusHtml}
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("submissionForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const err = document.getElementById("subError");
+      const session = readSession();
+      if (!session) {
+        err.textContent = "Hãy đăng nhập tài khoản Sinh viên trước khi nộp bài.";
+        err.hidden = false;
+        return;
+      }
+      const asgId = document.getElementById("subAsgSelect").value;
+      const existingId = document.getElementById("subExistingArt").value;
+      const customTitle = document.getElementById("subArtTitle").value.trim();
+      const note = document.getElementById("subNote").value.trim();
+      if (!asgId) { err.textContent = "Hiện không có đề vẽ nào đang mở."; err.hidden = false; return; }
+      if (!existingId && !uploadedDataUrl) {
+        err.textContent = "Hãy chọn 1 tác phẩm có sẵn trong Gallery HOẶC tải tệp ảnh tác phẩm lên.";
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      const asg = ArtDB.getAssignments().find((a) => a.id === asgId);
+      const arts = ArtDB.getArtworks();
+      if (existingId) {
+        const item = arts.find((w) => w.id === existingId);
+        if (item) {
+          item.assignmentId = asgId;
+          item.kind = "upload";
+          item.author = session.name;
+          item.authorEmail = session.email;
+          if (customTitle) item.title = customTitle;
+          if (note) item.note = note;
+        }
+      } else {
+        arts.unshift({
+          id: `sub-${Date.now()}`,
+          kind: "upload",
+          source: "upload",
+          title: customTitle || `Bài nộp: ${asg ? asg.title : "Đề vẽ"}`,
+          author: session.name,
+          authorEmail: session.email,
+          genre: asg ? asg.genre : "Tự do",
+          assignmentId: asgId,
+          visibility: "public",
+          note: note || "Bài nộp trực tuyến cho đề vẽ.",
+          image: uploadedDataUrl,
+          createdAt: new Date().toISOString()
+        });
+      }
+      ArtDB.saveArtworks(arts.slice(0, 18));
+      ArtDB.addLog(`${session.name} (Sinh viên)`, `Nộp bài cho đề “${asg ? asg.title : asgId}”`);
+      uploadedDataUrl = null;
+      document.getElementById("submissionForm").reset();
+      renderSubmissions();
+      showToast("Đã nộp bài thành công! Trạng thái: Đang chờ Giảng viên chấm.");
+    });
+
+    renderSubmissions();
+    document.addEventListener("artcanvas:sessionchange", renderSubmissions);
+  </script>
+</body>
+</html>

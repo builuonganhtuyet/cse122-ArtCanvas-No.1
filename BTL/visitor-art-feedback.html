@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Khách tham quan gửi góp ý chủ đề và chuyên đề Mỹ thuật cần giảng dạy trên ArtCanvas.">
+  <title>Góp ý chủ đề Mỹ thuật (Khách) — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="visitor-art-feedback">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> KHÁCH THAM QUAN · GÓP Ý CHỦ ĐỀ (C/R)</div>
+          <h1>Bạn muốn học thêm<br>chuyên đề nào?</h1>
+          <p>Không cần tài khoản — khách tham quan có thể đề xuất chủ đề mỹ thuật, thể loại vẽ hoặc bài hướng dẫn mong muốn để giảng viên bổ sung vào khóa học.</p>
+        </div>
+        <a class="button button-outline" href="visitor-gallery-preview.html">← Quay lại Triển lãm công khai</a>
+      </div>
+
+      <div class="two-col-grid">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Gửi đề xuất chủ đề</h2>
+            <span class="status-pill is-open">Mở cho Khách</span>
+          </div>
+          <form id="visitorFeedbackForm" class="form-stack" novalidate>
+            <div class="form-row-2">
+              <label class="field-group">
+                <span>Tên của bạn (tùy chọn)</span>
+                <input id="vfbName" type="text" maxlength="40" placeholder="Ví dụ: Nguyễn Ngọc Linh">
+              </label>
+              <label class="field-group">
+                <span>Nhóm chuyên đề quan tâm</span>
+                <select id="vfbTopic">
+                  <option>Phối cảnh &amp; Không gian</option>
+                  <option>Màu sắc &amp; Ánh sáng</option>
+                  <option>Chân dung &amp; Giải phẫu</option>
+                  <option>Tĩnh vật &amp; Hình khối</option>
+                  <option>Tranh dân gian Việt Nam</option>
+                  <option>Minh họa số &amp; Trừu tượng</option>
+                </select>
+              </label>
+            </div>
+            <label class="field-group">
+              <span>Nội dung góp ý (tối thiểu 10 ký tự)</span>
+              <textarea id="vfbContent" rows="4" maxlength="400" placeholder="Ví dụ: Mong thầy cô thêm bài hướng dẫn vẽ phối cảnh 2 điểm tụ và cách phối màu bầu trời chiều mưa…" required></textarea>
+            </label>
+            <p class="auth-error" id="vfbError" role="alert" hidden></p>
+            <button class="button button-primary" type="submit">Gửi góp ý chuyên đề</button>
+          </form>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Góp ý từ cộng đồng</h2>
+            <span class="status-pill is-blue" id="vfbCount">0 góp ý</span>
+          </div>
+          <div class="item-list" id="vfbList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function renderFeedbackList() {
+      const items = ArtDB.getFeedbacks();
+      document.getElementById("vfbCount").textContent = `${items.length} góp ý`;
+      const list = document.getElementById("vfbList");
+      if (!items.length) {
+        list.innerHTML = `<p style="color:var(--muted)">Chưa có góp ý nào. Hãy là người đầu tiên đề xuất chủ đề!</p>`;
+        return;
+      }
+      list.innerHTML = items.map((item) => `
+        <article class="list-card">
+          <div class="list-card-main">
+            <h4>${escapeHtml(item.name || "Khách tham quan")} <small style="color:var(--muted);font-weight:500">· ${formatDay(item.createdAt)}</small></h4>
+            <p>${escapeHtml(item.content)}</p>
+          </div>
+          <span class="status-pill is-blue">${escapeHtml(item.topic)}</span>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("visitorFeedbackForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const err = document.getElementById("vfbError");
+      const content = document.getElementById("vfbContent").value.trim();
+      if (content.length < 10) {
+        err.textContent = "Nội dung góp ý cần ít nhất 10 ký tự để giảng viên hiểu rõ mong muốn của bạn.";
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      const session = readSession();
+      const name = document.getElementById("vfbName").value.trim() || (session ? session.name : "Khách tham quan");
+      const topic = document.getElementById("vfbTopic").value;
+      const list = ArtDB.getFeedbacks();
+      list.unshift({
+        id: `fb-${Date.now()}`,
+        name,
+        topic,
+        content,
+        createdAt: new Date().toISOString()
+      });
+      ArtDB.saveFeedbacks(list);
+      ArtDB.addLog(name, `Gửi góp ý chuyên đề “${topic}”`);
+      document.getElementById("visitorFeedbackForm").reset();
+      renderFeedbackList();
+      showToast("Cảm ơn góp ý của bạn! Đề xuất đã được gửi tới đội ngũ giảng viên.");
+    });
+
+    renderFeedbackList();
+  </script>
+</body>
+</html>

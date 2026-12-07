@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Giới thiệu khóa học Mỹ thuật ArtCanvas dành cho Khách tham quan: bài giảng lý thuyết, thể loại vẽ và lộ trình học trực quan.">
+  <title>Giới thiệu khóa Mỹ thuật — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="visitor-art-overview">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> KHÁCH THAM QUAN · TỔNG QUAN KHÓA HỌC</div>
+          <h1>Khám phá khóa học<br>Mỹ thuật trực tuyến.</h1>
+          <p>Dành cho khách ghé thăm: tìm hiểu chương trình giảng dạy về bố cục, màu sắc, phối cảnh, xem trước triển lãm sinh viên và gửi góp ý chủ đề muốn học.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="button button-primary" href="visitor-gallery-preview.html">Xem triển lãm công khai →</a>
+          <a class="button button-outline" href="visitor-art-feedback.html">Góp ý chủ đề cần dạy</a>
+        </div>
+      </div>
+
+      <div id="announcementBanner" class="role-gate-banner" hidden></div>
+
+      <div class="kpi-row" id="overviewKpis"></div>
+
+      <div class="two-col-grid">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Chuyên đề lý thuyết trong khóa</h2>
+            <a class="text-button" href="hoc-tap.html">Vào Xưởng phối màu →</a>
+          </div>
+          <div class="item-list" id="overviewLessons"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Thể loại hội họa đang mở</h2>
+            <a class="text-button" href="bao-tang.html">Mở Bảo tàng mini →</a>
+          </div>
+          <div class="item-list" id="overviewGenres"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    const cfg = ArtDB.getServerConfig();
+    const ann = document.getElementById("announcementBanner");
+    if (cfg && cfg.announcement) {
+      ann.hidden = false;
+      ann.innerHTML = `<span><strong>Thông báo học kỳ:</strong> ${escapeHtml(cfg.announcement)}</span><a class="btn-mini is-primary" href="login.html">Đăng nhập 4 vai trò</a>`;
+    }
+
+    const lessons = ArtDB.getLessons().filter((l) => l.status !== "archived");
+    const genres = ArtDB.getGenres().filter((g) => g.enabled);
+    const artworks = ArtDB.getArtworks().filter((a) => a.visibility !== "private");
+    const feedbacks = ArtDB.getFeedbacks();
+
+    document.getElementById("overviewKpis").innerHTML = `
+      <div class="kpi-card is-blue"><strong>${lessons.length}</strong><span>bài giảng lý thuyết chuẩn</span></div>
+      <div class="kpi-card is-orange"><strong>${genres.length}</strong><span>thể loại hội họa đang mở</span></div>
+      <div class="kpi-card is-green"><strong>${artworks.length}</strong><span>tác phẩm trưng bày công khai</span></div>
+      <div class="kpi-card"><strong>${feedbacks.length}</strong><span>góp ý chuyên đề từ Khách</span></div>
+    `;
+
+    document.getElementById("overviewLessons").innerHTML = lessons.length
+      ? lessons.map((l) => `
+          <article class="list-card">
+            <div class="list-card-main">
+              <h4>${escapeHtml(l.title)}</h4>
+              <p>${escapeHtml(l.summary)}</p>
+            </div>
+            <span class="status-pill is-blue">${escapeHtml(l.category)} · ${escapeHtml(l.duration)}</span>
+          </article>
+        `).join("")
+      : `<p style="color:var(--muted)">Chưa có bài giảng công khai nào.</p>`;
+
+    document.getElementById("overviewGenres").innerHTML = genres.length
+      ? genres.map((g) => `
+          <article class="list-card">
+            <div class="list-card-main">
+              <h4>${escapeHtml(g.name)} <small style="color:var(--muted);font-weight:500">(${escapeHtml(g.en)})</small></h4>
+              <p>${escapeHtml(g.description)}</p>
+            </div>
+            <div style="display:flex;gap:5px">${(g.palette || []).map((c) => `<span style="width:18px;height:18px;border-radius:6px;background:${c};border:1px solid rgba(0,0,0,0.12)" title="${c}"></span>`).join("")}</div>
+          </article>
+        `).join("")
+      : `<p style="color:var(--muted)">Tất cả thể loại đang tạm ẩn bởi Quản trị viên.</p>`;
+  </script>
+</body>
+</html>

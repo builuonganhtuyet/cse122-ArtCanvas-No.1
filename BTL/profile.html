@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hồ sơ cá nhân — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="profile">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> HỒ SƠ CÁ NHÂN</div>
+          <h1>Thông tin tài khoản</h1>
+          <p>Cập nhật tên hiển thị, lớp học và theo dõi nhanh hoạt động sáng tạo của bạn trên ArtCanvas.</p>
+        </div>
+        <a class="button button-outline" href="login.html">Đổi vai trò / Đăng nhập khác</a>
+      </div>
+
+      <div id="profileGate"></div>
+      <div id="profileBody" class="two-col-grid" hidden>
+        <section class="panel-card">
+          <div class="panel-card-head"><h2>Cập nhật hồ sơ</h2><span class="status-pill is-blue" id="pfRolePill"></span></div>
+          <form id="profileForm" class="form-stack">
+            <label class="field-group"><span>Họ và tên hiển thị</span><input id="pfName" type="text" maxlength="40" required></label>
+            <label class="field-group"><span>Email đăng nhập</span><input id="pfEmail" type="email" disabled></label>
+            <label class="field-group"><span>Lớp / Đơn vị</span><input id="pfClass" type="text" maxlength="35"></label>
+            <button class="button button-primary" type="submit">Lưu thay đổi</button>
+          </form>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head"><h2>Tổng quan hoạt động</h2></div>
+          <div class="item-list" id="pfStats"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function renderProfile() {
+      const session = readSession();
+      const gate = document.getElementById("profileGate");
+      const body = document.getElementById("profileBody");
+      if (!session) {
+        gate.innerHTML = `<div class="role-gate-banner is-warn"><span>Bạn đang ở chế độ <strong>Khách tham quan</strong> nên chưa có hồ sơ cá nhân.</span><a class="button button-small button-primary" href="login.html">Đăng nhập ngay</a></div>`;
+        body.hidden = true;
+        return;
+      }
+      gate.innerHTML = "";
+      body.hidden = false;
+      const users = ArtDB.getUsers();
+      const user = users.find((u) => u.email === session.email) || session;
+      document.getElementById("pfRolePill").textContent = roleLabels[session.role] || "Sinh viên";
+      document.getElementById("pfName").value = user.name || session.name;
+      document.getElementById("pfEmail").value = session.email;
+      document.getElementById("pfClass").value = user.className || session.className || "65CNTT1";
+
+      const arts = ArtDB.getArtworks();
+      const myArts = arts.filter((a) => a.authorEmail === session.email || a.author === session.name);
+      const reviews = ArtDB.getReviews();
+      const graded = myArts.filter((a) => reviews[a.id]);
+      const avg = graded.length ? (graded.reduce((s, a) => s + reviews[a.id].avg, 0) / graded.length).toFixed(1) : "—";
+      document.getElementById("pfStats").innerHTML = `
+        <div class="list-card"><div class="list-card-main"><h4>Vai trò hiện tại</h4><p>${roleLabels[session.role] || "Sinh viên"}</p></div><span class="status-pill is-good">Đang hoạt động</span></div>
+        <div class="list-card"><div class="list-card-main"><h4>Tác phẩm gắn với tên bạn</h4><p>${myArts.length} tác phẩm · ${graded.length} đã có điểm nhận xét</p></div><span class="status-pill is-blue">TB: ${avg}</span></div>
+        <div class="list-card"><div class="list-card-main"><h4>Tiến độ lộ trình học</h4><p>${readLearningProgress().length} / 3 bước hoàn thành</p></div><a class="btn-mini is-primary" href="student-dashboard.html">Mở Dashboard</a></div>
+      `;
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const session = readSession();
+      if (!session) return;
+      const name = document.getElementById("pfName").value.trim();
+      const className = document.getElementById("pfClass").value.trim();
+      if (name.length < 2) { showToast("Tên hiển thị cần ít nhất 2 ký tự."); return; }
+      const users = ArtDB.getUsers();
+      const u = users.find((x) => x.email === session.email);
+      if (u) { u.name = name; u.className = className; ArtDB.saveUsers(users); }
+      session.name = name;
+      session.className = className;
+      localStorage.setItem(sessionStorageKey, JSON.stringify(session));
+      renderAccount();
+      renderProfile();
+      showToast("Đã cập nhật hồ sơ cá nhân!");
+    });
+
+    renderProfile();
+    document.addEventListener("artcanvas:sessionchange", renderProfile);
+  </script>
+</body>
+</html>

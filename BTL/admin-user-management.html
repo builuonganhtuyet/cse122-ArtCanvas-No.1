@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý tài khoản Sinh viên, Giảng viên, Quản trị viên và gán lớp học (C/R/U/D).">
+  <title>Quản lý người dùng &amp; Lớp — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="admin-user-management">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> QUẢN TRỊ VIÊN · QUẢN LÝ TÀI KHOẢN &amp; LỚP (C/R/U/D)</div>
+          <h1>Phân quyền tài khoản<br>chặt chẽ &amp; minh bạch.</h1>
+          <p>Tạo tài khoản mới, phân vai trò (Sinh viên / Giảng viên / Quản trị viên), gán lớp học, tạm khóa hoặc xóa tài khoản vi phạm.</p>
+        </div>
+        <a class="button button-outline" href="admin-dashboard.html">← Bảng điều khiển Server</a>
+      </div>
+
+      <div id="auGate"></div>
+
+      <div id="auBody" class="split-wide-grid" hidden>
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Danh sách tài khoản</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="auRoleFilter" style="padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px">
+                <option value="all">Mọi vai trò</option>
+                <option value="student">Sinh viên</option>
+                <option value="teacher">Giảng viên</option>
+                <option value="admin">Quản trị viên</option>
+              </select>
+              <input id="auSearch" type="search" placeholder="Tìm tên hoặc email…" style="padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px">
+            </div>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Người dùng</th>
+                  <th>Vai trò</th>
+                  <th>Lớp / Đơn vị</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="auTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Thêm tài khoản mới</h2>
+          </div>
+          <form id="auCreateForm" class="form-stack" novalidate>
+            <label class="field-group"><span>Họ và tên</span><input id="auName" type="text" maxlength="40" placeholder="VD: Hoàng Văn Nam" required></label>
+            <label class="field-group"><span>Email</span><input id="auEmail" type="email" placeholder="namhv@artcanvas.edu.vn" required></label>
+            <div class="form-row-2">
+              <label class="field-group"><span>Vai trò</span>
+                <select id="auRole"><option value="student">Sinh viên</option><option value="teacher">Giảng viên</option><option value="admin">Quản trị viên</option></select>
+              </label>
+              <label class="field-group"><span>Lớp / Đơn vị</span><input id="auClass" type="text" value="65CNTT1" maxlength="30"></label>
+            </div>
+            <label class="field-group"><span>Mật khẩu khởi tạo</span><input id="auPass" type="text" value="123456" minlength="6" required></label>
+            <p class="auth-error" id="auError" hidden></p>
+            <button class="button button-primary" type="submit">+ Tạo tài khoản</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function renderUserMgmt() {
+      const session = readSession();
+      const isAd = Boolean(session && session.role === "admin");
+      const gate = document.getElementById("auGate");
+      const body = document.getElementById("auBody");
+      if (!isAd) {
+        gate.innerHTML = `<div class="role-gate-banner is-warn"><span>Chỉ <strong>Quản trị viên</strong> mới có quyền tạo, đổi vai trò hoặc khóa tài khoản.</span><a class="button button-small button-primary" href="login.html">Đăng nhập Quản trị</a></div>`;
+        body.hidden = true;
+        return;
+      }
+      gate.innerHTML = "";
+      body.hidden = false;
+
+      const rf = document.getElementById("auRoleFilter").value;
+      const q = document.getElementById("auSearch").value.trim().toLowerCase();
+      const users = ArtDB.getUsers().filter((u) => {
+        if (rf !== "all" && (u.role || "student") !== rf) return false;
+        if (q && !(`${u.name} ${u.email} ${u.className || ""}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("auTableBody").innerHTML = users.length
+        ? users.map((u) => {
+            const isSelf = session.email === u.email;
+            const locked = u.status === "locked";
+            return `
+              <tr>
+                <td><strong>${escapeHtml(u.name)}</strong><br><small style="color:var(--muted)">${escapeHtml(u.email)}</small></td>
+                <td>
+                  <select data-u-role="${escapeHtml(u.id)}" ${isSelf ? "disabled" : ""} style="padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px">
+                    <option value="student" ${u.role === "student" ? "selected" : ""}>Sinh viên</option>
+                    <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>Giảng viên</option>
+                    <option value="admin" ${u.role === "admin" ? "selected" : ""}>Quản trị</option>
+                  </select>
+                </td>
+                <td><input data-u-class="${escapeHtml(u.id)}" type="text" value="${escapeHtml(u.className || "65CNTT1")}" style="width:110px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px"></td>
+                <td><span class="status-pill ${locked ? "is-danger" : "is-open"}">${locked ? "Đã khóa" : "Hoạt động"}</span></td>
+                <td>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button class="btn-mini" type="button" data-u-lock="${escapeHtml(u.id)}" ${isSelf ? "disabled" : ""}>${locked ? "Mở khóa" : "Khóa"}</button>
+                    <button class="btn-mini is-danger" type="button" data-u-del="${escapeHtml(u.id)}" ${isSelf ? "disabled" : ""}>Xóa</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:24px">Không tìm thấy tài khoản phù hợp.</td></tr>`;
+    }
+
+    document.getElementById("auRoleFilter").addEventListener("change", renderUserMgmt);
+    document.getElementById("auSearch").addEventListener("input", renderUserMgmt);
+
+    document.getElementById("auTableBody").addEventListener("change", (e) => {
+      const roleSel = e.target.closest("[data-u-role]");
+      if (roleSel) {
+        const list = ArtDB.getUsers();
+        const u = list.find((x) => x.id === roleSel.dataset.uRole);
+        if (u) {
+          u.role = roleSel.value;
+          ArtDB.saveUsers(list);
+          ArtDB.addLog(readSession().name, `Đổi vai trò của ${u.name} thành ${roleLabels[u.role]}`);
+          showToast(`Đã đổi vai trò của ${u.name} thành ${roleLabels[u.role]}.`);
+        }
+        return;
+      }
+      const clsInp = e.target.closest("[data-u-class]");
+      if (clsInp) {
+        const list = ArtDB.getUsers();
+        const u = list.find((x) => x.id === clsInp.dataset.uClass);
+        if (u) {
+          u.className = clsInp.value.trim();
+          ArtDB.saveUsers(list);
+          showToast(`Đã cập nhật lớp cho ${u.name}.`);
+        }
+      }
+    });
+
+    document.getElementById("auTableBody").addEventListener("click", (e) => {
+      const lockBtn = e.target.closest("[data-u-lock]");
+      if (lockBtn) {
+        const list = ArtDB.getUsers();
+        const u = list.find((x) => x.id === lockBtn.dataset.uLock);
+        if (!u) return;
+        u.status = u.status === "locked" ? "active" : "locked";
+        ArtDB.saveUsers(list);
+        ArtDB.addLog(readSession().name, `${u.status === "locked" ? "Khóa" : "Mở khóa"} tài khoản ${u.email}`);
+        renderUserMgmt();
+        showToast(u.status === "locked" ? `Đã tạm khóa tài khoản ${u.name}.` : `Đã mở khóa tài khoản ${u.name}.`);
+        return;
+      }
+      const delBtn = e.target.closest("[data-u-del]");
+      if (delBtn) {
+        if (!confirm("Xóa vĩnh viễn tài khoản này khỏi hệ thống?")) return;
+        const list = ArtDB.getUsers();
+        const u = list.find((x) => x.id === delBtn.dataset.uDel);
+        ArtDB.saveUsers(list.filter((x) => x.id !== delBtn.dataset.uDel));
+        if (u) ArtDB.addLog(readSession().name, `Xóa tài khoản ${u.email}`);
+        renderUserMgmt();
+        showToast("Đã xóa tài khoản.");
+      }
+    });
+
+    document.getElementById("auCreateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = document.getElementById("auError");
+      const name = document.getElementById("auName").value.trim();
+      const email = document.getElementById("auEmail").value.trim().toLowerCase();
+      const role = document.getElementById("auRole").value;
+      const className = document.getElementById("auClass").value.trim() || "65CNTT1";
+      const pass = document.getElementById("auPass").value;
+      if (name.length < 2 || !emailPattern.test(email) || pass.length < 6) {
+        err.textContent = "Hãy nhập họ tên (≥ 2 ký tự), email hợp lệ và mật khẩu ≥ 6 ký tự.";
+        err.hidden = false;
+        return;
+      }
+      const users = ArtDB.getUsers();
+      if (users.some((u) => u.email.toLowerCase() === email)) {
+        err.textContent = "Email này đã tồn tại trên hệ thống.";
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      const salt = `adm-${Date.now()}`;
+      users.unshift({
+        id: `u-${Date.now()}`,
+        name,
+        email,
+        role,
+        className,
+        status: "active",
+        salt,
+        passwordHash: await hashPassword(pass, salt),
+        createdAt: new Date().toISOString()
+      });
+      ArtDB.saveUsers(users);
+      ArtDB.addLog(readSession().name, `Tạo tài khoản mới ${name} (${roleLabels[role]})`);
+      document.getElementById("auCreateForm").reset();
+      document.getElementById("auPass").value = "123456";
+      renderUserMgmt();
+      showToast(`Đã tạo tài khoản ${name} (${roleLabels[role]})!`);
+    });
+
+    renderUserMgmt();
+    document.addEventListener("artcanvas:sessionchange", renderUserMgmt);
+  </script>
+</body>
+</html>

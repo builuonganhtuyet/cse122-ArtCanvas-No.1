@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Báo cáo phân tích thành tích lớp học Mỹ thuật: biểu đồ điểm trung bình 4 tiêu chí, phân bố xếp loại và tiến độ nộp bài.">
+  <title>Phân tích thành tích lớp — ArtCanvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="teacher-class-analysis">
+  <a class="skip-link" href="#main">Đi đến nội dung chính</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main id="main" class="page-shell">
+    <div class="container">
+      <div class="page-hero-bar">
+        <div>
+          <div class="eyebrow eyebrow-blue"><span></span> GIẢNG VIÊN · BÁO CÁO PHÂN TÍCH LỚP HỌC (R)</div>
+          <h1>Nhìn rõ điểm mạnh<br>&amp; điểm cần kèm thêm.</h1>
+          <p>Thống kê tự động từ dữ liệu chấm bài thực tế: điểm trung bình 4 tiêu chí mỹ thuật, phân bố xếp loại và tỷ lệ hoàn thành theo từng đề vẽ.</p>
+        </div>
+        <a class="button button-outline" href="teacher-grading.html">← Quay lại Phòng chấm bài</a>
+      </div>
+
+      <div class="kpi-row" id="caKpis"></div>
+
+      <div class="two-col-grid" style="margin-bottom:24px">
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Điểm trung bình theo 4 tiêu chí</h2>
+            <span class="status-pill is-blue">Thang điểm 10</span>
+          </div>
+          <div class="bar-chart" id="caCriteriaChart"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-card-head">
+            <h2>Phân bố xếp loại tác phẩm</h2>
+            <span class="status-pill is-good" id="caGradedBadge">0 bài đã chấm</span>
+          </div>
+          <div class="bar-chart" id="caRankChart"></div>
+        </section>
+      </div>
+
+      <section class="panel-card">
+        <div class="panel-card-head">
+          <h2>Tiến độ nộp bài &amp; Điểm theo từng đề vẽ</h2>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Đề vẽ</th>
+                <th>Thể loại</th>
+                <th>Hạn nộp</th>
+                <th>Trạng thái</th>
+                <th>Số bài nộp</th>
+                <th>Điểm TB đề</th>
+              </tr>
+            </thead>
+            <tbody id="caAsgTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="mock-api.js"></script>
+  <script src="site.js"></script>
+  <script>
+    const artworks = ArtDB.getArtworks();
+    const reviews = ArtDB.getReviews();
+    const assignments = ArtDB.getAssignments();
+    const students = ArtDB.getUsers().filter((u) => u.role === "student");
+    const gradedItems = artworks.filter((a) => reviews[a.id]);
+    const avgAll = gradedItems.length
+      ? (gradedItems.reduce((s, a) => s + reviews[a.id].avg, 0) / gradedItems.length).toFixed(1)
+      : "—";
+    const highest = gradedItems.length
+      ? Math.max(...gradedItems.map((a) => reviews[a.id].avg)).toFixed(1)
+      : "—";
+
+    document.getElementById("caKpis").innerHTML = `
+      <div class="kpi-card is-blue"><strong>${students.length}</strong><span>sinh viên trong hệ thống</span></div>
+      <div class="kpi-card"><strong>${artworks.length}</strong><span>tổng tác phẩm đã nộp</span></div>
+      <div class="kpi-card is-green"><strong>${avgAll}</strong><span>điểm trung bình toàn lớp</span></div>
+      <div class="kpi-card is-orange"><strong>${highest}</strong><span>điểm cao nhất hiện tại</span></div>
+    `;
+
+    const critList = [
+      { key: "layout", label: "Bố cục & Tỷ lệ", cls: "" },
+      { key: "color", label: "Màu sắc & Sắc độ", cls: "is-orange" },
+      { key: "idea", label: "Sáng tạo & Ý tưởng", cls: "is-green" },
+      { key: "finish", label: "Độ hoàn thiện nét vẽ", cls: "is-amber" }
+    ];
+    document.getElementById("caCriteriaChart").innerHTML = critList.map((c) => {
+      const val = gradedItems.length
+        ? gradedItems.reduce((s, a) => s + Number(reviews[a.id].scores[c.key] || 0), 0) / gradedItems.length
+        : 0;
+      return `
+        <div class="bar-row">
+          <div class="bar-row-head"><span>${c.label}</span><strong>${gradedItems.length ? val.toFixed(1) : "—"} / 10</strong></div>
+          <div class="bar-track"><div class="bar-fill ${c.cls}" style="width:${val * 10}%"></div></div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("caGradedBadge").textContent = `${gradedItems.length} bài đã chấm`;
+    const buckets = [
+      { label: "Xuất sắc (≥ 9.0)", count: gradedItems.filter((a) => reviews[a.id].avg >= 9).length, cls: "is-green" },
+      { label: "Giỏi (8.0 – 8.9)", count: gradedItems.filter((a) => reviews[a.id].avg >= 8 && reviews[a.id].avg < 9).length, cls: "" },
+      { label: "Khá (6.5 – 7.9)", count: gradedItems.filter((a) => reviews[a.id].avg >= 6.5 && reviews[a.id].avg < 8).length, cls: "is-orange" },
+      { label: "Trung bình / Cần cố gắng (< 6.5)", count: gradedItems.filter((a) => reviews[a.id].avg < 6.5).length, cls: "is-amber" }
+    ];
+    document.getElementById("caRankChart").innerHTML = buckets.map((b) => {
+      const pct = gradedItems.length ? Math.round((b.count / gradedItems.length) * 100) : 0;
+      return `
+        <div class="bar-row">
+          <div class="bar-row-head"><span>${b.label}</span><strong>${b.count} bài (${pct}%)</strong></div>
+          <div class="bar-track"><div class="bar-fill ${b.cls}" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("caAsgTable").innerHTML = assignments.map((a) => {
+      const subs = artworks.filter((w) => w.assignmentId === a.id);
+      const gr = subs.filter((w) => reviews[w.id]);
+      const avg = gr.length ? (gr.reduce((s, w) => s + reviews[w.id].avg, 0) / gr.length).toFixed(1) : "—";
+      return `
+        <tr>
+          <td><strong>${escapeHtml(a.title)}</strong></td>
+          <td>${escapeHtml(a.genre)}</td>
+          <td>${escapeHtml(a.dueDate)}</td>
+          <td><span class="status-pill ${a.status === "open" ? "is-open" : "is-closed"}">${a.status === "open" ? "Đang mở" : "Đã đóng"}</span></td>
+          <td>${subs.length} bài (${gr.length} đã chấm)</td>
+          <td><strong>${avg}</strong></td>
+        </tr>
+      `;
+    }).join("");
+  </script>
+</body>
+</html>
