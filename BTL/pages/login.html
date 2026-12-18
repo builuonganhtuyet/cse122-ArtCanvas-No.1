@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="login">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -20,7 +21,7 @@
       <div class="auth-page-card">
         <div class="auth-page-aside">
           <div>
-            <span class="mini-label" style="color:#b8c4ff">BTL-34 · HỆ THỐNG MỸ THUẬT</span>
+            <span class="mini-label u-s24">BTL-34 · HỆ THỐNG MỸ THUẬT</span>
             <h1>4 vai trò rõ ràng.<br>Một không gian sáng tạo.</h1>
             <p>Khách ghé xem triển lãm tự do; Sinh viên vẽ &amp; nộp bài; Giảng viên giảng dạy &amp; chấm điểm; Quản trị viên cai quản toàn bộ hệ thống server.</p>
           </div>
@@ -30,7 +31,7 @@
             <li><strong>Giảng viên:</strong> Bài giảng, Giao đề vẽ, Chấm bài &amp; Báo cáo lớp</li>
             <li><strong>Quản trị:</strong> Giám sát Server, Tài khoản &amp; Cấu hình thư viện</li>
           </ul>
-          <div style="font-size:12px;color:rgba(247,244,237,0.72)">
+          <div class="u-s25">
             Tài khoản mẫu trong <code>db.json</code>:<br>
             • SV: <code>sinhvien@artcanvas.edu.vn</code> / <code>123456</code><br>
             • GV: <code>giangvien@artcanvas.edu.vn</code> / <code>123456</code><br>
@@ -39,9 +40,9 @@
         </div>
 
         <div class="auth-page-main">
-          <span class="mini-label" style="color:var(--blue)">CỔNG ĐĂNG NHẬP</span>
-          <h2 style="font-size:32px;margin:6px 0 8px">Đăng nhập ArtCanvas</h2>
-          <p style="color:var(--muted);font-size:14px;margin-bottom:18px">Nhập email tài khoản hoặc chọn vào nhanh theo vai trò.</p>
+          <span class="mini-label u-s16">CỔNG ĐĂNG NHẬP</span>
+          <h2 class="u-s26">Đăng nhập ArtCanvas</h2>
+          <p class="u-s27">Nhập email tài khoản hoặc chọn vào nhanh theo vai trò.</p>
 
           <div class="guest-entry-banner">
             <span>Người lạ chỉ muốn xem triển lãm?</span>
@@ -61,7 +62,7 @@
             <button class="button button-primary" type="submit">Đăng nhập vào hệ thống</button>
           </form>
 
-          <p class="auth-switch" style="margin-top:16px">
+          <p class="auth-switch u-s28">
             Chưa có tài khoản? <a class="text-button auth-switch-button" href="register.html">Đăng ký mới</a>
             · <a class="text-button auth-switch-button" href="forgot-password.html">Quên mật khẩu?</a>
           </p>
@@ -80,8 +81,8 @@
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     function redirectByRole(role) {
       if (role === "admin") location.href = "admin-dashboard.html";

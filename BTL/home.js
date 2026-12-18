@@ -143,7 +143,7 @@ if (startPromptBtn) {
       // ignore storage errors
     }
     flash(`Đã nạp thử thách “${prompt.title}” vào Studio!`);
-    location.href = "student-canvas.html";
+    location.href = window.artPageHref ? window.artPageHref("student-canvas.html") : "student-canvas.html";
   });
 }
 

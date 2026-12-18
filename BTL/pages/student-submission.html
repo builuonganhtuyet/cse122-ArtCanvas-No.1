@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="student-submission">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -72,8 +73,8 @@
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     let uploadedDataUrl = null;
     document.getElementById("subFileInput").addEventListener("change", (e) => {
@@ -125,8 +126,8 @@
             <div class="list-card-main">
               <h4>${escapeHtml(a.title)}</h4>
               <p><strong>Thể loại:</strong> ${escapeHtml(a.genre)} · <strong>Hạn nộp:</strong> ${escapeHtml(a.dueDate)} · GV: ${escapeHtml(a.author || "Giảng viên")}</p>
-              <p style="margin-top:4px">Tiêu chí: ${escapeHtml(a.criteria)}</p>
-              ${sub ? `<p style="margin-top:6px;color:var(--blue-dark)"><strong>Bài đã nộp:</strong> ${escapeHtml(sub.title)}${rev ? ` — Nhận xét: “${escapeHtml(rev.comment)}”` : ""}</p>` : ""}
+              <p class="u-s62">Tiêu chí: ${escapeHtml(a.criteria)}</p>
+              ${sub ? `<p class="u-s63"><strong>Bài đã nộp:</strong> ${escapeHtml(sub.title)}${rev ? ` — Nhận xét: “${escapeHtml(rev.comment)}”` : ""}</p>` : ""}
             </div>
             ${statusHtml}
           </article>

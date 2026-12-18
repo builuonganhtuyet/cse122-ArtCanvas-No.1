@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="teacher-assignment">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -58,8 +59,8 @@
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     function canTeach() {
       const s = readSession();
@@ -82,7 +83,7 @@
       document.getElementById("taCount").textContent = `${list.length} đề vẽ`;
       const wrap = document.getElementById("taList");
       if (!list.length) {
-        wrap.innerHTML = `<p style="color:var(--muted)">Chưa có đề vẽ nào. Hãy tạo đề đầu tiên bên phải.</p>`;
+        wrap.innerHTML = `<p class="u-s06">Chưa có đề vẽ nào. Hãy tạo đề đầu tiên bên phải.</p>`;
         return;
       }
       wrap.innerHTML = list.map((a) => {
@@ -93,7 +94,7 @@
             <div class="list-card-main">
               <h4>${escapeHtml(a.title)}</h4>
               <p><strong>${escapeHtml(a.genre)}</strong> · Hạn nộp: <strong>${escapeHtml(a.dueDate)}</strong> · ${subCount} bài đã nộp</p>
-              <p style="margin-top:4px">${escapeHtml(a.criteria)}</p>
+              <p class="u-s62">${escapeHtml(a.criteria)}</p>
             </div>
             <div class="list-card-actions">
               <span class="status-pill ${isOpen ? "is-open" : "is-closed"}">${isOpen ? "Đang mở" : "Đã đóng"}</span>

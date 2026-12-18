@@ -95,7 +95,7 @@ teacherGate.addEventListener("click", (event) => {
 
 teacherQueue.addEventListener("click", (event) => {
   if (event.target.closest("[data-open-upload]")) {
-    location.href = "gallery.html";
+    location.href = window.artPageHref ? window.artPageHref("gallery.html") : "gallery.html";
     return;
   }
   const button = event.target.closest("[data-grade]");

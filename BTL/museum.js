@@ -9,7 +9,7 @@ const artworks = [
     year: "1889",
     movement: "Hậu ấn tượng",
     filter: "impressionism",
-    image: "assets/artworks/starry-night.jpg",
+    image: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/starry-night.jpg") : "assets/artworks/starry-night.jpg"),
     palette: ["#173A73", "#416FAE", "#E7C95B", "#F2E8C8"],
     description: "Van Gogh biến bầu trời đêm thành một không gian chuyển động với những nét xoáy, ngôi sao rực rỡ và ngôi làng yên bình. Bảng màu xanh lam và vàng tạo nên sự đối lập vừa mạnh mẽ vừa đầy mơ mộng.",
     observation: "Hãy nhìn theo hướng của các nét vẽ xoáy. Bạn có thấy chúng dẫn mắt từ ngôi sao lớn xuống ngôi làng không?",
@@ -23,7 +23,7 @@ const artworks = [
     year: "khoảng 1831",
     movement: "Ukiyo-e",
     filter: "ukiyo",
-    image: "assets/artworks/great-wave.jpg",
+    image: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/great-wave.jpg") : "assets/artworks/great-wave.jpg"),
     palette: ["#163F65", "#2E7894", "#76B4C0", "#E8DDC4"],
     description: "Tác phẩm woodblock Nhật Bản nổi bật với đường cong mạnh mẽ của sóng lớn, những chiếc thuyền nhỏ và núi Phú Sĩ xa xa. Sự tương phản giữa màu xanh đậm, xanh nhạt và nền giấy màu be tạo nên nhịp điệu rất rõ.",
     observation: "So sánh kích thước con người, thuyền và sóng. Yếu tố nào khiến bạn cảm nhận được sức mạnh của thiên nhiên?",
@@ -37,7 +37,7 @@ const artworks = [
     year: "khoảng 1503–1519",
     movement: "Phục hưng",
     filter: "classic",
-    image: "assets/artworks/mona-lisa.jpg",
+    image: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/mona-lisa.jpg") : "assets/artworks/mona-lisa.jpg"),
     palette: ["#3B4634", "#788066", "#B49A6C", "#D5C29D"],
     description: "Chân dung nổi tiếng của Leonardo sử dụng sfumato — kỹ thuật xếp lớp màu mỏng để tạo chuyển tiếp mềm mại. Ánh sáng dịu, nụ cười khó định và khung cảnh phía sau cùng tạo nên một cảm giác bí ẩn.",
     observation: "Nhìn vào hai mắt và khóe miệng. Bạn có nhận ra vẻ mặt thay đổi khi nhìn từ xa và khi nhìn gần không?",
@@ -51,7 +51,7 @@ const artworks = [
     year: "1665",
     movement: "Vàng son Hà Lan",
     filter: "classic",
-    image: "assets/artworks/pearl-earring.jpg",
+    image: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/pearl-earring.jpg") : "assets/artworks/pearl-earring.jpg"),
     palette: ["#222A30", "#E3C06B", "#4C7EA9", "#B8A68C"],
     description: "Vermeer dùng nền tối để làm nổi bật khuôn mặt, khăn xanh vàng và viên ngọc trai sáng. Ánh sáng tự nhiên rơi vào từ bên trái, tạo điểm nhấn vào đôi mắt và viên ngọc trai.",
     observation: "Tìm nguồn sáng trong tranh. Viên ngọc trai, đôi mắt hay khăn là chi tiết thu hút bạn đầu tiên?",
@@ -65,7 +65,7 @@ const artworks = [
     year: "1906",
     movement: "Ấn tượng",
     filter: "impressionism",
-    image: "assets/artworks/water-lilies.jpg",
+    image: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/water-lilies.jpg") : "assets/artworks/water-lilies.jpg"),
     palette: ["#426B98", "#75957C", "#A6B99A", "#E7B1B3"],
     description: "Monet quan sát mặt hồ và ánh sáng thay đổi qua nhiều thời điểm. Những nét vẽ ngắn, màu xanh, xanh lá và hồng hòa vào nhau tạo cảm giác phản chiếu, chuyển động và không khí trong lành.",
     observation: "Không tìm đường viền rõ nét. Hãy nhìn xem các mảng màu nhỏ tạo thành bề mặt nước như thế nào.",
@@ -219,7 +219,7 @@ document.getElementById("useArtworkPalette").addEventListener("click", () => {
   localStorage.setItem(pendingColorKey, activeArtwork.palette[0]);
   artDialog.close();
   flash("Đã đưa bảng màu của tác phẩm vào xưởng phối màu.");
-  location.href = "hoc-tap.html#mau-sac";
+  location.href = window.artPageHref ? window.artPageHref("hoc-tap.html#mau-sac") : "hoc-tap.html#mau-sac";
 });
 const studyInStudioBtn = document.getElementById("studyInStudio");
 if (studyInStudioBtn) {
@@ -233,7 +233,7 @@ if (studyInStudioBtn) {
     }
     artDialog.close();
     flash(`Đã nạp ảnh mẫu và bảng màu “${activeArtwork.title}” vào Studio!`);
-    location.href = "studio.html";
+    location.href = window.artPageHref ? window.artPageHref("studio.html") : "studio.html";
   });
 }
 
@@ -257,12 +257,12 @@ const genres = [
       {
         title: "Ánh sáng Rembrandt",
         note: "Tự họa 1659: nền tối, sáng xiên để lại tam giác sáng trên má tối.",
-        img: "assets/artworks/rembrandt.jpg", focus: "50% 30%", credit: "Rembrandt · Tự họa, 1659",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/rembrandt.jpg") : "assets/artworks/rembrandt.jpg"), focus: "50% 30%", credit: "Rembrandt · Tự họa, 1659",
       },
       {
         title: "Sfumato Phục hưng",
         note: "Mona Lisa: chuyển sắc mềm như khói, bố cục tam giác cân bằng.",
-        img: "assets/artworks/mona-lisa.jpg", focus: "50% 30%", credit: "Leonardo da Vinci · Mona Lisa, 1503",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/mona-lisa.jpg") : "assets/artworks/mona-lisa.jpg"), focus: "50% 30%", credit: "Leonardo da Vinci · Mona Lisa, 1503",
       }
     ],
     palette: ["#241d18", "#c98d5a", "#e8b87e", "#4659e8", "#ffe2cf"],
@@ -287,12 +287,12 @@ const genres = [
       {
         title: "Ba lớp không gian",
         note: "Tiền cảnh đậm, sương mù làm hậu cảnh nhạt dần — không khí vẽ chiều sâu.",
-        img: "assets/artworks/wanderer.jpg", focus: "50% 35%", credit: "C. D. Friedrich · Lữ khách trên biển sương, 1818",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/wanderer.jpg") : "assets/artworks/wanderer.jpg"), focus: "50% 35%", credit: "C. D. Friedrich · Lữ khách trên biển sương, 1818",
       },
       {
         title: "Ấn tượng, mặt trời mọc",
         note: "Màu ấm trên trời, lạnh dưới nước; nét cọ rời bắt ánh sáng đang đổi.",
-        img: "assets/artworks/sunrise.jpg", focus: "50% 45%", credit: "Claude Monet · Ấn tượng, mặt trời mọc, 1872",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/sunrise.jpg") : "assets/artworks/sunrise.jpg"), focus: "50% 45%", credit: "Claude Monet · Ấn tượng, mặt trời mọc, 1872",
       }
     ],
     palette: ["#dfe8ff", "#9db4d6", "#7ca47d", "#2f5d46", "#e8c457"],
@@ -317,12 +317,12 @@ const genres = [
       {
         title: "Bình hướng dương",
         note: "Van Gogh: vàng trên vàng vẫn tách lớp nhờ sắc độ và nét cọ dày.",
-        img: "assets/artworks/sunflowers.jpg", focus: "50% 55%", credit: "Vincent van Gogh · Hoa hướng dương, 1888",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/sunflowers.jpg") : "assets/artworks/sunflowers.jpg"), focus: "50% 55%", credit: "Vincent van Gogh · Hoa hướng dương, 1888",
       },
       {
         title: "Giỏ táo của Cézanne",
         note: "Mặt bàn nghiêng có chủ ý; bóng đổ là 'mỏ neo' giữ vật khỏi trôi.",
-        img: "assets/artworks/apples.jpg", focus: "50% 50%", credit: "Paul Cézanne · Giỏ táo, 1893",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/apples.jpg") : "assets/artworks/apples.jpg"), focus: "50% 50%", credit: "Paul Cézanne · Giỏ táo, 1893",
       }
     ],
     palette: ["#f7f4ed", "#4659e8", "#e2453f", "#f18a4e", "#345b68"],
@@ -347,12 +347,12 @@ const genres = [
       {
         title: "Composition VIII",
         note: "Kandinsky: tròn, tam giác, đường chéo cùng 'chơi nhạc' — nhịp điệu lặp có biến đổi.",
-        img: "assets/artworks/kandinsky.jpg", focus: "50% 45%", credit: "Wassily Kandinsky · Composition VIII, 1923",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/kandinsky.jpg") : "assets/artworks/kandinsky.jpg"), focus: "50% 45%", credit: "Wassily Kandinsky · Composition VIII, 1923",
       },
       {
         title: "Cánh đồng màu",
         note: "Tinh thần Rothko: lớp màu chồng mờ, ranh giới mềm như đang thở.",
-        img: "assets/artworks/gen-colorfield.jpg", focus: "50% 50%", credit: "Minh họa số · trường phái cánh đồng màu",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-colorfield.jpg") : "assets/artworks/gen-colorfield.jpg"), focus: "50% 50%", credit: "Minh họa số · trường phái cánh đồng màu",
       }
     ],
     palette: ["#f7f4ed", "#4659e8", "#e2453f", "#e8c457", "#8a2f22"],
@@ -377,12 +377,12 @@ const genres = [
       {
         title: "Thành phố thu nhỏ",
         note: "Ghép nhiều khối cùng lưới isometric thành một cảnh nhỏ.",
-        img: "assets/artworks/gen-city.jpg", focus: "50% 50%", credit: "Minh họa 3D · ArtCanvas",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-city.jpg") : "assets/artworks/gen-city.jpg"), focus: "50% 50%", credit: "Minh họa 3D · ArtCanvas",
       },
       {
         title: "Khối lập phương",
         note: "Ba mặt, ba độ sáng: trên sáng nhất, trái vừa, phải tối.",
-        img: "assets/artworks/gen-cube.jpg", focus: "50% 50%", credit: "Minh họa 3D · ArtCanvas",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-cube.jpg") : "assets/artworks/gen-cube.jpg"), focus: "50% 50%", credit: "Minh họa 3D · ArtCanvas",
       }
     ],
     palette: ["#171a29", "#e8c457", "#f18a4e", "#4659e8", "#7ca47d"],
@@ -407,12 +407,12 @@ const genres = [
       {
         title: "Nhân vật chibi",
         note: "Đầu bằng thân, mắt to hai lớp sáng, má hồng tròn; cel-shading ranh giới sắc.",
-        img: "assets/artworks/gen-chibi.jpg", focus: "50% 40%", credit: "Minh họa số · ArtCanvas",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-chibi.jpg") : "assets/artworks/gen-chibi.jpg"), focus: "50% 40%", credit: "Minh họa số · ArtCanvas",
       },
       {
         title: "Khung cảnh bầu trời",
         note: "Nền anime: mây nhiều lớp, sáng rực và bão hòa — cảm xúc nằm ở ánh sáng.",
-        img: "assets/artworks/gen-sky.jpg", focus: "50% 45%", credit: "Minh họa số · ArtCanvas",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-sky.jpg") : "assets/artworks/gen-sky.jpg"), focus: "50% 45%", credit: "Minh họa số · ArtCanvas",
       }
     ],
     palette: ["#ffe9f2", "#4659e8", "#e2453f", "#ff9eb5", "#1b1e2c"],
@@ -437,12 +437,12 @@ const genres = [
       {
         title: "Đồng hồ mềm",
         note: "Thời gian 'chảy' trên cành cây khô giữa sa mạc — vật cứng hóa mềm.",
-        img: "assets/artworks/gen-melt.jpg", focus: "50% 55%", credit: "Minh họa số · hướng siêu thực",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-melt.jpg") : "assets/artworks/gen-melt.jpg"), focus: "50% 55%", credit: "Minh họa số · hướng siêu thực",
       },
       {
         title: "Cánh cửa giữa mây",
         note: "Một cánh cửa đứng giữa trời, bậc thang dẫn vào hư không.",
-        img: "assets/artworks/gen-door.jpg", focus: "50% 50%", credit: "Minh họa số · hướng siêu thực",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-door.jpg") : "assets/artworks/gen-door.jpg"), focus: "50% 50%", credit: "Minh họa số · hướng siêu thực",
       }
     ],
     palette: ["#f2d8a7", "#8fb8e8", "#8a4b2f", "#e8c457", "#3a2417"],
@@ -467,12 +467,12 @@ const genres = [
       {
         title: "Dáng người 30 giây",
         note: "Một đường động, vài nét khối — bắt dáng, không bắt chi tiết.",
-        img: "assets/artworks/gen-gesture.jpg", focus: "50% 45%", credit: "Ký họa than · minh họa ArtCanvas",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-gesture.jpg") : "assets/artworks/gen-gesture.jpg"), focus: "50% 45%", credit: "Ký họa than · minh họa ArtCanvas",
       },
       {
         title: "Góc phố bút sắt",
         note: "Viền mảnh, gạch chéo tạo bóng, chừa trắng cho ánh sáng.",
-        img: "assets/artworks/gen-street.jpg", focus: "50% 50%", credit: "Ký họa bút sắt · minh họa ArtCanvas",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-street.jpg") : "assets/artworks/gen-street.jpg"), focus: "50% 50%", credit: "Ký họa bút sắt · minh họa ArtCanvas",
       }
     ],
     palette: ["#fffdf8", "#1b1e2c", "#6c6e76", "#c9c4b8", "#345b68"],
@@ -497,12 +497,12 @@ const genres = [
       {
         title: "Đám cưới chuột",
         note: "Đoàn rước ước lệ, đầy đặn — hình mang nghĩa chúc phúc no ấm.",
-        img: "assets/artworks/dongho-rat.jpg", focus: "50% 50%", credit: "Tranh Đông Hồ · Đám cưới chuột",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/dongho-rat.jpg") : "assets/artworks/dongho-rat.jpg"), focus: "50% 50%", credit: "Tranh Đông Hồ · Đám cưới chuột",
       },
       {
         title: "Cá chép trông trăng",
         note: "Cá cong như vầng trăng khuyết — ước vọng no đủ, hóa rồng.",
-        img: "assets/artworks/dongho-carp.jpg", focus: "50% 25%", credit: "Tranh Đông Hồ · Cá chép trông trăng",
+        img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/dongho-carp.jpg") : "assets/artworks/dongho-carp.jpg"), focus: "50% 25%", credit: "Tranh Đông Hồ · Cá chép trông trăng",
       }
     ],
     palette: ["#f6e3d3", "#1b1e2c", "#e2453f", "#e8c457", "#7ca47d"],
@@ -609,7 +609,7 @@ document.getElementById("genreTryStudio").addEventListener("click", () => {
   localStorage.setItem(pendingBrushKey, activeGenre.brush);
   genreDialog.close();
   flash(`Đã chọn màu ${activeGenre.brush.toUpperCase()} cho thể loại ${activeGenre.name}.`);
-  location.href = "studio.html";
+  location.href = window.artPageHref ? window.artPageHref("studio.html") : "studio.html";
 });
 
 
@@ -624,7 +624,7 @@ const periods = [
     artists: "Các xưởng vẽ vô danh · Cimabue · Giotto (chuyển tiếp)",
     palette: ["#c9a227", "#7a1f1f", "#1f3a6e", "#2b2018"],
     artworkId: null,
-    img: "assets/artworks/rublev.jpg", focus: "50% 45%", credit: "Andrei Rublev · Chúa Ba Ngôi, 1410",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/rublev.jpg") : "assets/artworks/rublev.jpg"), focus: "50% 45%", credit: "Andrei Rublev · Chúa Ba Ngôi, 1410",
   },
   {
     id: "phuc-hung",
@@ -636,7 +636,7 @@ const periods = [
     artists: "Leonardo da Vinci · Michelangelo · Raphael · Botticelli",
     palette: ["#5d4a2f", "#a8763e", "#345b68", "#7ca47d"],
     artworkId: "mona-lisa",
-    img: "assets/artworks/mona-lisa.jpg", focus: "50% 30%", credit: "Leonardo da Vinci · Mona Lisa, 1503",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/mona-lisa.jpg") : "assets/artworks/mona-lisa.jpg"), focus: "50% 30%", credit: "Leonardo da Vinci · Mona Lisa, 1503",
   },
   {
     id: "baroque",
@@ -648,7 +648,7 @@ const periods = [
     artists: "Caravaggio · Rembrandt · Vermeer · Rubens",
     palette: ["#1a120b", "#c98d5a", "#7a1f1f", "#e8cf9a"],
     artworkId: "pearl-earring",
-    img: "assets/artworks/caravaggio.jpg", focus: "50% 45%", credit: "Caravaggio · Tiếng gọi Thánh Matthêu, 1600",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/caravaggio.jpg") : "assets/artworks/caravaggio.jpg"), focus: "50% 45%", credit: "Caravaggio · Tiếng gọi Thánh Matthêu, 1600",
   },
   {
     id: "an-tuong",
@@ -660,7 +660,7 @@ const periods = [
     artists: "Claude Monet · Renoir · Degas · Pissarro",
     palette: ["#8fb8e8", "#7ca47d", "#e8c457", "#d96c9f"],
     artworkId: "water-lilies",
-    img: "assets/artworks/water-lilies.jpg", focus: "50% 50%", credit: "Claude Monet · Hoa súng, 1906",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/water-lilies.jpg") : "assets/artworks/water-lilies.jpg"), focus: "50% 50%", credit: "Claude Monet · Hoa súng, 1906",
   },
   {
     id: "hau-an-tuong",
@@ -672,7 +672,7 @@ const periods = [
     artists: "Vincent van Gogh · Paul Cézanne · Paul Gauguin",
     palette: ["#173a73", "#e8c457", "#4659e8", "#2f5d46"],
     artworkId: "starry-night",
-    img: "assets/artworks/starry-night.jpg", focus: "40% 35%", credit: "Vincent van Gogh · Đêm sao, 1889",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/starry-night.jpg") : "assets/artworks/starry-night.jpg"), focus: "40% 35%", credit: "Vincent van Gogh · Đêm sao, 1889",
   },
   {
     id: "hien-dai",
@@ -684,7 +684,7 @@ const periods = [
     artists: "Pablo Picasso · Piet Mondrian · Salvador Dalí · Kandinsky",
     palette: ["#e2453f", "#4659e8", "#e8c457", "#1b1e2c"],
     artworkId: null,
-    img: "assets/artworks/mondrian.jpg", focus: "50% 50%", credit: "Piet Mondrian · Composition, 1930",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/mondrian.jpg") : "assets/artworks/mondrian.jpg"), focus: "50% 50%", credit: "Piet Mondrian · Composition, 1930",
   },
   {
     id: "duong-dai",
@@ -696,7 +696,7 @@ const periods = [
     artists: "Yayoi Kusama · Banksy · Beeple · Refik Anadol",
     palette: ["#ff4fa3", "#4659e8", "#39e6b0", "#171a29"],
     artworkId: null,
-    img: "assets/artworks/gen-contemporary.jpg", focus: "50% 50%", credit: "Minh họa số · sắp đặt ánh sáng đương đại",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/gen-contemporary.jpg") : "assets/artworks/gen-contemporary.jpg"), focus: "50% 50%", credit: "Minh họa số · sắp đặt ánh sáng đương đại",
   }
 ];
 

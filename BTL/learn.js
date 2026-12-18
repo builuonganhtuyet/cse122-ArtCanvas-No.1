@@ -4,42 +4,42 @@ const flashcards = [
   {
     term: "Phối màu",
     definition: "Cách kết hợp các màu sao cho hài hòa, tạo cảm xúc và làm nổi bật chủ thể.",
-    img: "assets/artworks/water-lilies.jpg", focus: "50% 50%", credit: "Claude Monet · Hoa súng, 1906",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/water-lilies.jpg") : "assets/artworks/water-lilies.jpg"), focus: "50% 50%", credit: "Claude Monet · Hoa súng, 1906",
   },
   {
     term: "Điểm nhấn",
     definition: "Vị trí hoặc chi tiết thu hút ánh nhìn đầu tiên nhờ độ tương phản, màu sắc hoặc vị trí đặc biệt.",
-    img: "assets/artworks/pearl-earring.jpg", focus: "50% 35%", credit: "Johannes Vermeer · Thiếu nữ đeo ngọc trai, 1665",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/pearl-earring.jpg") : "assets/artworks/pearl-earring.jpg"), focus: "50% 35%", credit: "Johannes Vermeer · Thiếu nữ đeo ngọc trai, 1665",
   },
   {
     term: "Tỉ lệ vàng",
     definition: "Cách chia không gian theo tỷ lệ gần 1:1,618 để tạo sự cân bằng và dễ chịu cho mắt.",
-    img: "assets/artworks/nautilus.jpg", focus: "35% 50%", credit: "Ốc anh vũ · mặt cắt xoắn ốc vàng",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/nautilus.jpg") : "assets/artworks/nautilus.jpg"), focus: "35% 50%", credit: "Ốc anh vũ · mặt cắt xoắn ốc vàng",
   },
   {
     term: "Phối cảnh",
     definition: "Kỹ thuật thể hiện độ sâu và khoảng cách, giúp vật thể xa dần nhỏ hơn và các đường dẫn về điểm biến mất.",
-    img: "assets/artworks/hobbema.jpg", focus: "50% 60%", credit: "Meindert Hobbema · Đại lộ Middelharnis, 1689",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/hobbema.jpg") : "assets/artworks/hobbema.jpg"), focus: "50% 60%", credit: "Meindert Hobbema · Đại lộ Middelharnis, 1689",
   },
   {
     term: "Màu bổ sung",
     definition: "Hai màu đối diện nhau trên vòng màu, thường tạo độ tương phản cao khi đặt cạnh nhau.",
-    img: "assets/artworks/night-cafe.jpg", focus: "50% 55%", credit: "Vincent van Gogh · Quán cà phê đêm, 1888",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/night-cafe.jpg") : "assets/artworks/night-cafe.jpg"), focus: "50% 55%", credit: "Vincent van Gogh · Quán cà phê đêm, 1888",
   },
   {
     term: "Sáng tối",
     definition: "Quan hệ giữa vùng sáng và vùng tối giúp vật thể nổi khối, có chiều sâu và hướng ánh sáng rõ ràng.",
-    img: "assets/artworks/caravaggio.jpg", focus: "50% 45%", credit: "Caravaggio · Tiếng gọi Thánh Matthêu, 1600",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/caravaggio.jpg") : "assets/artworks/caravaggio.jpg"), focus: "50% 45%", credit: "Caravaggio · Tiếng gọi Thánh Matthêu, 1600",
   },
   {
     term: "Quy tắc một phần ba",
     definition: "Chia khung hình thành lưới 3×3 và đặt chủ thể ở giao điểm các đường để bố cục tự nhiên, giàu sức sống hơn.",
-    img: "assets/artworks/great-wave.jpg", focus: "50% 45%", credit: "Katsushika Hokusai · Sóng lớn Kanagawa, 1831",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/great-wave.jpg") : "assets/artworks/great-wave.jpg"), focus: "50% 45%", credit: "Katsushika Hokusai · Sóng lớn Kanagawa, 1831",
   },
   {
     term: "Chất cảm",
     definition: "Cảm giác bề mặt của vật thể được gợi ra bằng nét vẽ: thô ráp, mềm mại, bóng hay lì — dù tranh chỉ có hai chiều.",
-    img: "assets/artworks/starry-night.jpg", focus: "40% 35%", credit: "Vincent van Gogh · Đêm sao, 1889",
+    img: (window.artAssetSrc ? window.artAssetSrc("assets/artworks/starry-night.jpg") : "assets/artworks/starry-night.jpg"), focus: "40% 35%", credit: "Vincent van Gogh · Đêm sao, 1889",
   }
 ];
 
@@ -882,7 +882,7 @@ document.getElementById("applyPaletteToStudio").addEventListener("click", () => 
     return;
   }
   flash("Đã đưa bảng màu vào Studio. Chọn ô màu trên thanh bảng màu để đổi cọ.");
-  location.href = "studio.html";
+  location.href = window.artPageHref ? window.artPageHref("studio.html") : "studio.html";
 });
 
 

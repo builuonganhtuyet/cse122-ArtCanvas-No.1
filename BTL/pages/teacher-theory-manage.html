@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="teacher-theory-manage">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -32,13 +33,13 @@
         <section class="panel-card">
           <div class="panel-card-head">
             <h2>Danh sách bài giảng</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <select id="tmFilterStatus" style="padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px">
+            <div class="u-s09">
+              <select class="u-s10" id="tmFilterStatus">
                 <option value="all">Tất cả trạng thái</option>
                 <option value="published">Đang mở</option>
                 <option value="archived">Đã lưu trữ</option>
               </select>
-              <input id="tmSearch" type="search" placeholder="Tìm bài giảng…" style="padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px">
+              <input class="u-s10" id="tmSearch" type="search" placeholder="Tìm bài giảng…">
             </div>
           </div>
           <div class="item-list" id="tmList"></div>
@@ -70,8 +71,8 @@
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     function canTeach() {
       const s = readSession();
@@ -93,7 +94,7 @@
       });
       const wrap = document.getElementById("tmList");
       if (!list.length) {
-        wrap.innerHTML = `<p style="color:var(--muted)">Không có bài giảng nào phù hợp bộ lọc.</p>`;
+        wrap.innerHTML = `<p class="u-s06">Không có bài giảng nào phù hợp bộ lọc.</p>`;
         return;
       }
       wrap.innerHTML = list.map((l) => `
@@ -101,7 +102,7 @@
           <div class="list-card-main">
             <h4>${escapeHtml(l.title)}</h4>
             <p><strong>${escapeHtml(l.category)}</strong> · ${escapeHtml(l.level || "Cơ bản")} · ${escapeHtml(l.duration || "15 phút")} · GV: ${escapeHtml(l.author || "Giảng viên")}</p>
-            <p style="margin-top:4px">${escapeHtml(l.summary)}</p>
+            <p class="u-s62">${escapeHtml(l.summary)}</p>
           </div>
           <div class="list-card-actions">
             <span class="status-pill ${l.status === "archived" ? "is-closed" : "is-open"}">${l.status === "archived" ? "Lưu trữ" : "Đang mở"}</span>

@@ -1,0 +1,7 @@
+ArtCanvas — BTL-34 Demo (CSE122)
+Figma Design URL: https://www.figma.com/design/IhTZdvGnrMdzWWm1LDAcXE
+File Key: IhTZdvGnrMdzWWm1LDAcXE
+Pages (3):
+1. 🎨 Design System & Trang chủ (Color Variables, Core Components, 4-Role Sitemap, index.html Desktop/Mobile, login.html)
+2. 👁️ Khách & 🎨 Sinh viên (visitor-gallery-preview.html, student-canvas.html + Perspective + AI, student-submission.html)
+3. 🎓 Giảng viên & 🛡️ Quản trị (teacher-grading.html, teacher-class-analysis.html, admin-dashboard.html)
