@@ -22,7 +22,7 @@ function renderGallery() {
           <h3>${allGallery.length ? "Không có tác phẩm nào trong mục lọc này" : "Triển lãm đang chờ tác phẩm đầu tiên"}</h3>
           <p>${allGallery.length ? "Hãy thử chuyển sang mục “Tất cả” hoặc tạo thêm tác phẩm mới." : "Mở studio vẽ một ý tưởng nhỏ rồi nhấn “Lưu vào gallery”, hoặc đăng tải bức ảnh có sẵn của bạn."}</p>
           <div class="gallery-empty-actions">
-            <a class="button button-primary" href="studio.html">Bắt đầu vẽ</a>
+            <a class="button button-primary" href="${window.artPageHref ? window.artPageHref('studio.html') : 'studio.html'}">Bắt đầu vẽ</a>
             <button class="button button-light" type="button" data-open-upload>Đăng tải ảnh</button>
           </div>
         </div>
@@ -105,7 +105,7 @@ if (lightboxDialog) {
     }
     lightboxDialog.close();
     flash(`Đã mở “${activeLightboxItem.title}” làm ảnh mẫu trong Studio!`);
-    location.href = "studio.html";
+    location.href = window.artPageHref ? window.artPageHref("studio.html") : "studio.html";
   });
 }
 

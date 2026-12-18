@@ -1,3 +1,19 @@
+const IN_PAGES_DIR = /\/pages\//.test(location.pathname);
+const ASSET_PREFIX = IN_PAGES_DIR ? "../" : "";
+const PAGE_PREFIX = IN_PAGES_DIR ? "" : "pages/";
+function pageHref(file) {
+  if (!file || file.startsWith("#")) return file;
+  if (file === "index.html") return IN_PAGES_DIR ? "../index.html" : "index.html";
+  return PAGE_PREFIX + file;
+}
+function assetSrc(path) {
+  if (!path) return path;
+  if (path.startsWith("data:") || path.startsWith("http") || path.startsWith("../")) return path;
+  return ASSET_PREFIX + path;
+}
+window.artPageHref = pageHref;
+window.artAssetSrc = assetSrc;
+
 /* ArtCanvas — phần dùng chung cho mọi trang */
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -115,7 +131,7 @@ function getRoleNavItems(role) {
       { href: "student-gallery.html", label: "Triển lãm SV" },
       { href: "student-submission.html", label: "Nộp bài" },
       { href: "hoc-tap.html", label: "Phối màu & 3D" },
-      { href: "bao-tang.html", label: "Bảo tàng" }
+      { href: pageHref("bao-tang.html"), label: "Bảo tàng" }
     ];
   }
   return [
@@ -123,14 +139,14 @@ function getRoleNavItems(role) {
     { href: "visitor-gallery-preview.html", label: "Triển lãm" },
     { href: "visitor-art-feedback.html", label: "Góp ý chủ đề" },
     { href: "hoc-tap.html", label: "Học tập & Màu" },
-    { href: "bao-tang.html", label: "Bảo tàng" },
+    { href: pageHref("bao-tang.html"), label: "Bảo tàng" },
     { href: "student-canvas.html", label: "Vẽ thử" }
   ];
 }
 
 const headerMarkup = `  <header class="site-header" id="siteHeader">
     <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="ArtCanvas — Trang chủ">
+      <a class="brand" href="${pageHref(\'index.html\')}" aria-label="ArtCanvas — Trang chủ">
         <span class="brand-mark" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </span>
@@ -145,7 +161,7 @@ const headerMarkup = `  <header class="site-header" id="siteHeader">
           Đăng nhập
         </button>
         <div class="account-chip" id="accountChip" hidden>
-          <a class="account-profile-link" href="profile.html" title="Xem hồ sơ cá nhân">
+          <a class="account-profile-link" href="${pageHref(\'profile.html\')}" title="Xem hồ sơ cá nhân">
             <span class="account-avatar" id="accountAvatar" aria-hidden="true">A</span>
             <span class="account-name" id="accountName"></span>
             <span class="account-role" id="accountRole" hidden>Giảng viên</span>
@@ -154,7 +170,7 @@ const headerMarkup = `  <header class="site-header" id="siteHeader">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg>
           </button>
         </div>
-        <a class="button button-small button-dark header-studio-cta" href="student-canvas.html">
+        <a class="button button-small button-dark header-studio-cta" href="${pageHref(\'student-canvas.html\')}">
           Studio vẽ
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -175,26 +191,26 @@ const railMarkup = `  <div class="nav-backdrop" id="navBackdrop" aria-hidden="tr
       </button>
     </div>
     <span class="drawer-group-label">KHÁCH THAM QUAN</span>
-    <a href="visitor-art-overview.html">Giới thiệu khóa mỹ thuật</a>
-    <a href="visitor-gallery-preview.html">Triển lãm công khai</a>
-    <a href="visitor-art-feedback.html">Góp ý chủ đề cần dạy</a>
-    <a href="bao-tang.html">Bảo tàng mĩ thuật mini</a>
-    <a href="hoc-tap.html">Học tập &amp; Phối màu 3D</a>
+    <a href="${pageHref(\'visitor-art-overview.html\')}">Giới thiệu khóa mỹ thuật</a>
+    <a href="${pageHref(\'visitor-gallery-preview.html\')}">Triển lãm công khai</a>
+    <a href="${pageHref(\'visitor-art-feedback.html\')}">Góp ý chủ đề cần dạy</a>
+    <a href="${pageHref(\'bao-tang.html\')}">Bảo tàng mĩ thuật mini</a>
+    <a href="${pageHref(\'hoc-tap.html\')}">Học tập &amp; Phối màu 3D</a>
     <span class="drawer-group-label">SINH VIÊN</span>
-    <a href="student-dashboard.html">Bảng điều khiển SV</a>
-    <a href="student-canvas.html">Studio vẽ trực tuyến</a>
-    <a href="student-gallery.html">Gallery cá nhân &amp; So sánh</a>
-    <a href="student-submission.html">Nộp bài theo đề vẽ</a>
+    <a href="${pageHref(\'student-dashboard.html\')}">Bảng điều khiển SV</a>
+    <a href="${pageHref(\'student-canvas.html\')}">Studio vẽ trực tuyến</a>
+    <a href="${pageHref(\'student-gallery.html\')}">Gallery cá nhân &amp; So sánh</a>
+    <a href="${pageHref(\'student-submission.html\')}">Nộp bài theo đề vẽ</a>
     <span class="drawer-group-label">GIẢNG VIÊN</span>
-    <a href="teacher-dashboard.html">Tổng quan lớp học</a>
-    <a href="teacher-theory-manage.html">Quản lý bài giảng</a>
-    <a href="teacher-assignment.html">Giao đề vẽ &amp; tiêu chí</a>
-    <a href="teacher-grading.html">Chấm điểm &amp; nhận xét</a>
-    <a href="teacher-class-analysis.html">Phân tích thành tích lớp</a>
+    <a href="${pageHref(\'teacher-dashboard.html\')}">Tổng quan lớp học</a>
+    <a href="${pageHref(\'teacher-theory-manage.html\')}">Quản lý bài giảng</a>
+    <a href="${pageHref(\'teacher-assignment.html\')}">Giao đề vẽ &amp; tiêu chí</a>
+    <a href="${pageHref(\'teacher-grading.html\')}">Chấm điểm &amp; nhận xét</a>
+    <a href="${pageHref(\'teacher-class-analysis.html\')}">Phân tích thành tích lớp</a>
     <span class="drawer-group-label nav-admin" hidden>QUẢN TRỊ SERVER</span>
-    <a href="admin-dashboard.html" class="nav-admin" hidden>Bảng điều khiển Server</a>
-    <a href="admin-user-management.html" class="nav-admin" hidden>Quản lý tài khoản &amp; lớp</a>
-    <a href="admin-catalog-config.html" class="nav-admin" hidden>Cấu hình thể loại &amp; cọ</a>
+    <a href="${pageHref(\'admin-dashboard.html\')}" class="nav-admin" hidden>Bảng điều khiển Server</a>
+    <a href="${pageHref(\'admin-user-management.html\')}" class="nav-admin" hidden>Quản lý tài khoản &amp; lớp</a>
+    <a href="${pageHref(\'admin-catalog-config.html\')}" class="nav-admin" hidden>Cấu hình thể loại &amp; cọ</a>
     <button class="mobile-auth" id="mobileAuthButton" type="button">Đăng nhập / Đổi vai trò</button>
   </nav>
 `;
@@ -203,7 +219,7 @@ const guestBarMarkup = `  <div class="guest-bar" id="guestBar" hidden>
       <span class="guest-chip">Khách tham quan</span>
       <p>Bạn đang xem với tư cách <strong>Khách</strong> — xem triển lãm, bảo tàng, góp ý chủ đề và vẽ thử đều miễn phí. Đăng nhập <strong>Sinh viên</strong> để nộp bài hoặc <strong>Giảng viên / Quản trị</strong> để quản lý.</p>
       <div class="guest-bar-actions">
-        <a class="button button-small button-outline" href="login.html">Trang đăng nhập</a>
+        <a class="button button-small button-outline" href="${pageHref(\'login.html\')}">Trang đăng nhập</a>
         <button class="button button-small button-primary" type="button" data-guest-register>Chọn vai trò</button>
         <button class="guest-dismiss" type="button" data-guest-dismiss aria-label="Ẩn thông báo khách">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
@@ -215,12 +231,12 @@ const guestBarMarkup = `  <div class="guest-bar" id="guestBar" hidden>
 const footerMarkup = `  <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="brand-name">ArtCanvas<span class="brand-dot">.</span></span></a>
+        <a class="brand" href="${pageHref(\'index.html\')}"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="brand-name">ArtCanvas<span class="brand-dot">.</span></span></a>
         <p>Hệ thống hỗ trợ giảng dạy và học tập<br>môn Mỹ thuật (BTL-34 · CSE122).</p>
       </div>
-      <div><h3>Khách &amp; Học liệu</h3><a href="visitor-art-overview.html">Giới thiệu khóa học</a><a href="visitor-gallery-preview.html">Triển lãm công khai</a><a href="visitor-art-feedback.html">Góp ý chủ đề</a><a href="bao-tang.html">Bảo tàng mini</a><a href="hoc-tap.html">Phối màu &amp; Ánh sáng 3D</a></div>
-      <div><h3>Sinh viên</h3><a href="student-dashboard.html">Bảng điều khiển</a><a href="student-canvas.html">Studio vẽ &amp; Phối cảnh</a><a href="student-gallery.html">Gallery &amp; So sánh</a><a href="student-submission.html">Nộp bài theo đề</a><a href="profile.html">Hồ sơ cá nhân</a></div>
-      <div><h3>Giảng viên &amp; Quản trị</h3><a href="teacher-dashboard.html">Tổng quan Giảng viên</a><a href="teacher-theory-manage.html">Quản lý bài giảng</a><a href="teacher-assignment.html">Giao đề vẽ</a><a href="teacher-grading.html">Phòng chấm bài</a><a href="teacher-class-analysis.html">Phân tích lớp học</a><a href="admin-dashboard.html">Quản trị Server</a></div>
+      <div><h3>Khách &amp; Học liệu</h3><a href="${pageHref(\'visitor-art-overview.html\')}">Giới thiệu khóa học</a><a href="${pageHref(\'visitor-gallery-preview.html\')}">Triển lãm công khai</a><a href="${pageHref(\'visitor-art-feedback.html\')}">Góp ý chủ đề</a><a href="${pageHref(\'bao-tang.html\')}">Bảo tàng mini</a><a href="${pageHref(\'hoc-tap.html\')}">Phối màu &amp; Ánh sáng 3D</a></div>
+      <div><h3>Sinh viên</h3><a href="${pageHref(\'student-dashboard.html\')}">Bảng điều khiển</a><a href="${pageHref(\'student-canvas.html\')}">Studio vẽ &amp; Phối cảnh</a><a href="${pageHref(\'student-gallery.html\')}">Gallery &amp; So sánh</a><a href="${pageHref(\'student-submission.html\')}">Nộp bài theo đề</a><a href="${pageHref(\'profile.html\')}">Hồ sơ cá nhân</a></div>
+      <div><h3>Giảng viên &amp; Quản trị</h3><a href="${pageHref(\'teacher-dashboard.html\')}">Tổng quan Giảng viên</a><a href="${pageHref(\'teacher-theory-manage.html\')}">Quản lý bài giảng</a><a href="${pageHref(\'teacher-assignment.html\')}">Giao đề vẽ</a><a href="${pageHref(\'teacher-grading.html\')}">Phòng chấm bài</a><a href="${pageHref(\'teacher-class-analysis.html\')}">Phân tích lớp học</a><a href="${pageHref(\'admin-dashboard.html\')}">Quản trị Server</a></div>
     </div>
     <div class="container footer-bottom"><span>© 2026 ArtCanvas · BTL-34 CSE122.</span><span>4 vai trò: Khách · Sinh viên · Giảng viên · Quản trị viên.</span></div>
   </footer>
@@ -263,7 +279,7 @@ const authDialogMarkup = `  <dialog class="auth-dialog" id="authDialog" aria-lab
           </label>
           <p class="auth-error" id="loginError" role="alert" hidden></p>
           <button class="button button-primary auth-submit" type="submit">Đăng nhập</button>
-          <p class="auth-switch">Chưa có tài khoản? <button class="text-button auth-switch-button" type="button" data-goto-tab="register">Đăng ký ngay</button> · <a class="text-button auth-switch-button" href="forgot-password.html">Quên mật khẩu?</a></p>
+          <p class="auth-switch">Chưa có tài khoản? <button class="text-button auth-switch-button" type="button" data-goto-tab="register">Đăng ký ngay</button> · <a class="text-button auth-switch-button" href="${pageHref(\'forgot-password.html\')}">Quên mật khẩu?</a></p>
           <div class="quick-demo-box">
             <span>Trải nghiệm nhanh 1 chạm theo vai trò</span>
             <div class="quick-demo-actions quick-demo-4">
@@ -449,9 +465,9 @@ function readGallery() {
 }
 
 const gallerySeed = [
-  { id: "seed-hoang-hon", kind: "upload", title: "Hoàng hôn quê em", author: "Minh Anh", image: "assets/artworks/student-sunset.jpg", createdAt: new Date(Date.now() - 2 * 864e5).toISOString() },
-  { id: "seed-binh-hoa", kind: "upload", title: "Bình hoa ngày nắng", author: "Quốc Bảo", image: "assets/artworks/student-flowers.jpg", createdAt: new Date(Date.now() - 864e5).toISOString() },
-  { id: "seed-ban-cung-ban", kind: "upload", title: "Bạn cùng bàn", author: "Thu Hà", image: "assets/artworks/student-portrait.jpg", createdAt: new Date(Date.now() - 3 * 36e5).toISOString() }
+  { id: "seed-hoang-hon", kind: "upload", title: "Hoàng hôn quê em", author: "Minh Anh", image: assetSrc("assets/artworks/student-sunset.jpg"), createdAt: new Date(Date.now() - 2 * 864e5).toISOString() },
+  { id: "seed-binh-hoa", kind: "upload", title: "Bình hoa ngày nắng", author: "Quốc Bảo", image: assetSrc("assets/artworks/student-flowers.jpg"), createdAt: new Date(Date.now() - 864e5).toISOString() },
+  { id: "seed-ban-cung-ban", kind: "upload", title: "Bạn cùng bàn", author: "Thu Hà", image: assetSrc("assets/artworks/student-portrait.jpg"), createdAt: new Date(Date.now() - 3 * 36e5).toISOString() }
 ];
 
 function ensureGallerySeed() {
@@ -691,7 +707,7 @@ authDialog.addEventListener("click", (event) => {
       document.dispatchEvent(new CustomEvent("artcanvas:sessionchange"));
       showToast("Đang truy cập với tư cách Khách tham quan. Chúc bạn xem triển lãm vui vẻ!");
       if (!location.pathname.endsWith("visitor-gallery-preview.html")) {
-        location.href = "visitor-gallery-preview.html";
+        location.href = pageHref("visitor-gallery-preview.html");
       }
       return;
     }
@@ -817,8 +833,8 @@ document.getElementById("registerPassword").addEventListener("input", (event) =>
 const learningProgressKey = "artcanvas.progress.v1";
 const learningSteps = [
   { id: "mau-sac", title: "Cảm nhận màu sắc", href: "#mau-sac" },
-  { id: "bao-tang", title: "Nhìn tác phẩm", href: "bao-tang.html" },
-  { id: "studio", title: "Thực hành sáng tạo", href: "studio.html" }
+  { id: "bao-tang", title: "Nhìn tác phẩm", href: pageHref("bao-tang.html") },
+  { id: "studio", title: "Thực hành sáng tạo", href: pageHref("studio.html") }
 ];
 
 function readLearningProgress() {
@@ -842,7 +858,7 @@ function renderLearningProgress() {
     card.classList.toggle("is-done", done.includes(card.dataset.step));
   });
   const next = learningSteps.find((step) => !done.includes(step.id));
-  cta.href = next ? next.href : "studio.html";
+  cta.href = next ? next.href : pageHref("studio.html");
   cta.textContent = next ? `Tiếp tục: ${next.title}` : "Hoàn thành — mở Studio vẽ";
 }
 
@@ -875,7 +891,7 @@ markActiveNav();
     const file = (location.pathname.split("/").pop() || "").toLowerCase();
     const exempt = ["login.html", "403.html", "404.html", "admin-dashboard.html", "admin-user-management.html", "admin-catalog-config.html", "quan-tri.html"];
     if (cfg && cfg.maintenanceMode && (!session || session.role !== "admin") && !exempt.includes(file)) {
-      location.replace("403.html?reason=maintenance");
+      location.replace(pageHref("403.html?reason=maintenance"));
     }
   } catch {
     // ignore
@@ -887,3 +903,14 @@ if (pendingFlash) {
   sessionStorage.removeItem(flashKey);
   showToast(pendingFlash);
 }
+
+function applyDynamicAttributes(root = document) {
+  root.querySelectorAll("[data-bar-width]").forEach((el) => {
+    el.style.width = el.dataset.barWidth;
+  });
+  root.querySelectorAll("[data-swatch]").forEach((el) => {
+    el.style.background = el.dataset.swatch;
+  });
+}
+applyDynamicAttributes();
+new MutationObserver(() => applyDynamicAttributes()).observe(document.body, { childList: true, subtree: true });
