@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="teacher-dashboard">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -23,7 +24,7 @@
           <h1>Quản lý lớp học<br>&amp; tiến độ sáng tác.</h1>
           <p>Theo dõi nhanh bài giảng lý thuyết, đề vẽ đang mở, hàng chờ bài nộp cần chấm điểm và các góp ý chuyên đề mới từ khách tham quan.</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <div class="u-s07">
           <a class="button button-primary" href="teacher-grading.html">Mở Phòng chấm bài →</a>
           <a class="button button-outline" href="teacher-assignment.html">+ Giao đề vẽ mới</a>
         </div>
@@ -32,7 +33,7 @@
       <div id="tdGate"></div>
       <div class="kpi-row" id="tdKpis"></div>
 
-      <div class="two-col-grid" style="margin-bottom:24px">
+      <div class="two-col-grid u-s08">
         <section class="panel-card">
           <div class="panel-card-head">
             <h2>Bài nộp đang chờ chấm</h2>
@@ -73,8 +74,8 @@
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     function renderTeacherDash() {
       const session = readSession();
@@ -106,7 +107,7 @@
               <a class="btn-mini is-primary" href="teacher-grading.html">Chấm bài</a>
             </article>
           `).join("")
-        : `<p style="color:var(--muted)">Tuyệt vời! Tất cả tác phẩm hiện tại đều đã được chấm điểm.</p>`;
+        : `<p class="u-s06">Tuyệt vời! Tất cả tác phẩm hiện tại đều đã được chấm điểm.</p>`;
 
       document.getElementById("tdAsgList").innerHTML = openAsgs.length
         ? openAsgs.map((a) => {
@@ -118,12 +119,12 @@
               </article>
             `;
           }).join("")
-        : `<p style="color:var(--muted)">Chưa có đề vẽ nào đang mở.</p>`;
+        : `<p class="u-s06">Chưa có đề vẽ nào đang mở.</p>`;
 
       const fbs = ArtDB.getFeedbacks().slice(0, 3);
       document.getElementById("tdFeedbacks").innerHTML = fbs.length
         ? fbs.map((f) => `<article class="list-card"><div class="list-card-main"><h4>${escapeHtml(f.topic)}</h4><p>${escapeHtml(f.content)}</p></div><span class="status-pill is-blue">${escapeHtml(f.name)}</span></article>`).join("")
-        : `<p style="color:var(--muted)">Chưa có góp ý nào từ Khách.</p>`;
+        : `<p class="u-s06">Chưa có góp ý nào từ Khách.</p>`;
     }
 
     renderTeacherDash();

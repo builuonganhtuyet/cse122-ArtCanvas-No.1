@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="admin-user-management">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -32,14 +33,14 @@
         <section class="panel-card">
           <div class="panel-card-head">
             <h2>Danh sách tài khoản</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <select id="auRoleFilter" style="padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px">
+            <div class="u-s09">
+              <select class="u-s10" id="auRoleFilter">
                 <option value="all">Mọi vai trò</option>
                 <option value="student">Sinh viên</option>
                 <option value="teacher">Giảng viên</option>
                 <option value="admin">Quản trị viên</option>
               </select>
-              <input id="auSearch" type="search" placeholder="Tìm tên hoặc email…" style="padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px">
+              <input class="u-s10" id="auSearch" type="search" placeholder="Tìm tên hoặc email…">
             </div>
           </div>
           <div class="data-table-wrap">
@@ -80,8 +81,8 @@
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     function renderUserMgmt() {
       const session = readSession();
@@ -110,18 +111,18 @@
             const locked = u.status === "locked";
             return `
               <tr>
-                <td><strong>${escapeHtml(u.name)}</strong><br><small style="color:var(--muted)">${escapeHtml(u.email)}</small></td>
+                <td><strong>${escapeHtml(u.name)}</strong><br><small class="u-s06">${escapeHtml(u.email)}</small></td>
                 <td>
-                  <select data-u-role="${escapeHtml(u.id)}" ${isSelf ? "disabled" : ""} style="padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px">
+                  <select class="u-s11" data-u-role="${escapeHtml(u.id)}" ${isSelf ? "disabled" : ""}>
                     <option value="student" ${u.role === "student" ? "selected" : ""}>Sinh viên</option>
                     <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>Giảng viên</option>
                     <option value="admin" ${u.role === "admin" ? "selected" : ""}>Quản trị</option>
                   </select>
                 </td>
-                <td><input data-u-class="${escapeHtml(u.id)}" type="text" value="${escapeHtml(u.className || "65CNTT1")}" style="width:110px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px"></td>
+                <td><input data-u-class="${escapeHtml(u.id)} u-s12" type="text" value="${escapeHtml(u.className || "65CNTT1")}"></td>
                 <td><span class="status-pill ${locked ? "is-danger" : "is-open"}">${locked ? "Đã khóa" : "Hoạt động"}</span></td>
                 <td>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <div class="u-s13">
                     <button class="btn-mini" type="button" data-u-lock="${escapeHtml(u.id)}" ${isSelf ? "disabled" : ""}>${locked ? "Mở khóa" : "Khóa"}</button>
                     <button class="btn-mini is-danger" type="button" data-u-del="${escapeHtml(u.id)}" ${isSelf ? "disabled" : ""}>Xóa</button>
                   </div>
@@ -129,7 +130,7 @@
               </tr>
             `;
           }).join("")
-        : `<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:24px">Không tìm thấy tài khoản phù hợp.</td></tr>`;
+        : `<tr><td class="u-s14" colspan="5">Không tìm thấy tài khoản phù hợp.</td></tr>`;
     }
 
     document.getElementById("auRoleFilter").addEventListener("change", renderUserMgmt);

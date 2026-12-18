@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="register">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -19,7 +20,7 @@
       <div class="auth-page-card">
         <div class="auth-page-aside">
           <div>
-            <span class="mini-label" style="color:#f6b26b">TẠO TÀI KHOẢN MỚI</span>
+            <span class="mini-label u-s29">TẠO TÀI KHOẢN MỚI</span>
             <h1>Bắt đầu hành trình<br>mỹ thuật của bạn.</h1>
             <p>Đăng ký vai trò Sinh viên, Giảng viên hoặc Quản trị viên để sử dụng đầy đủ tính năng lưu trữ, giao đề và quản lý.</p>
           </div>
@@ -27,8 +28,8 @@
         </div>
 
         <div class="auth-page-main">
-          <span class="mini-label" style="color:var(--blue)">ĐĂNG KÝ VAI TRÒ</span>
-          <h2 style="font-size:32px;margin:6px 0 18px">Tạo tài khoản ArtCanvas</h2>
+          <span class="mini-label u-s16">ĐĂNG KÝ VAI TRÒ</span>
+          <h2 class="u-s30">Tạo tài khoản ArtCanvas</h2>
           <form id="pageRegForm" class="form-stack" novalidate>
             <div class="form-row-2">
               <label class="field-group">
@@ -69,14 +70,14 @@
             <p class="auth-error" id="prError" role="alert" hidden></p>
             <button class="button button-primary" type="submit">Tạo tài khoản</button>
           </form>
-          <p class="auth-switch" style="margin-top:16px">Đã có tài khoản? <a class="text-button auth-switch-button" href="login.html">Đăng nhập ngay</a></p>
+          <p class="auth-switch u-s28">Đã có tài khoản? <a class="text-button auth-switch-button" href="login.html">Đăng nhập ngay</a></p>
         </div>
       </div>
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     const prRole = document.getElementById("prRole");
     const prAdminWrap = document.getElementById("prAdminWrap");

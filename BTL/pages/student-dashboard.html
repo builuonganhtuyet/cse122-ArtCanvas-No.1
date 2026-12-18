@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="student-dashboard">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -23,7 +24,7 @@
           <h1 id="sdGreeting">Chào mừng bạn trở lại.</h1>
           <p>Theo dõi tiến độ môn Mỹ thuật, các đề vẽ giảng viên vừa giao, điểm nhận xét tác phẩm và ôn nhanh lý thuyết qua Flashcard &amp; Trắc nghiệm.</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <div class="u-s07">
           <a class="button button-primary" href="student-canvas.html">Mở Studio vẽ →</a>
           <a class="button button-outline" href="student-submission.html">Nộp bài theo đề</a>
         </div>
@@ -31,7 +32,7 @@
 
       <div class="kpi-row" id="sdKpis"></div>
 
-      <div class="two-col-grid" style="margin-bottom:28px">
+      <div class="two-col-grid u-s41">
         <section class="panel-card">
           <div class="panel-card-head">
             <h2>Đề vẽ đang mở</h2>
@@ -56,12 +57,12 @@
             <h2>Ôn nhanh: Flashcard thuật ngữ</h2>
             <span class="status-pill is-blue" id="sdFlashCount">1 / 6</span>
           </div>
-          <div id="sdFlashBox" style="padding:22px;border-radius:16px;background:var(--paper);border:1px solid var(--line);cursor:pointer;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:8px" tabindex="0" role="button" aria-label="Nhấn để lật thẻ thuật ngữ">
-            <span class="mini-label" id="sdFlashSide" style="color:var(--blue)">THUẬT NGỮ (NHẤN ĐỂ LẬT)</span>
-            <h3 id="sdFlashText" style="margin:0;font-size:24px"></h3>
-            <p id="sdFlashHint" style="margin:0;color:var(--muted);font-size:13px"></p>
+          <div class="u-s42" id="sdFlashBox" tabindex="0" role="button" aria-label="Nhấn để lật thẻ thuật ngữ">
+            <span class="mini-label u-s16" id="sdFlashSide">THUẬT NGỮ (NHẤN ĐỂ LẬT)</span>
+            <h3 class="u-s43" id="sdFlashText"></h3>
+            <p class="u-s44" id="sdFlashHint"></p>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+          <div class="u-s45">
             <button class="btn-mini" id="sdFlashPrev" type="button">← Thẻ trước</button>
             <button class="btn-mini is-primary" id="sdFlashFlip" type="button">Lật thẻ ↻</button>
             <button class="btn-mini" id="sdFlashNext" type="button">Thẻ tiếp →</button>
@@ -79,8 +80,8 @@
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     function renderStudentDashboard() {
       const session = readSession();
@@ -122,7 +123,7 @@
               </article>
             `;
           }).join("")
-        : `<p style="color:var(--muted)">Hiện chưa có đề vẽ nào đang mở.</p>`;
+        : `<p class="u-s06">Hiện chưa có đề vẽ nào đang mở.</p>`;
 
       const lessons = ArtDB.getLessons().filter((l) => l.status !== "archived");
       document.getElementById("sdLessons").innerHTML = lessons.map((l) => `
@@ -171,17 +172,17 @@
     function renderMiniQuiz() {
       const box = document.getElementById("sdQuizBox");
       if (qIdx >= sdQuiz.length) {
-        box.innerHTML = `<div style="text-align:center;padding:18px 0"><h3>Hoàn thành ${qScore}/${sdQuiz.length} câu!</h3><p style="color:var(--muted);font-size:13.5px">Bạn đã nắm chắc nguyên tắc bố cục, ánh sáng và phối cảnh.</p><button class="btn-mini is-primary" type="button" id="sdQuizRestart">Làm lại</button></div>`;
+        box.innerHTML = `<div class="u-s46"><h3>Hoàn thành ${qScore}/${sdQuiz.length} câu!</h3><p class="u-s47">Bạn đã nắm chắc nguyên tắc bố cục, ánh sáng và phối cảnh.</p><button class="btn-mini is-primary" type="button" id="sdQuizRestart">Làm lại</button></div>`;
         document.getElementById("sdQuizRestart").addEventListener("click", () => { qIdx = 0; qScore = 0; document.getElementById("sdQuizScore").textContent = `0 / ${sdQuiz.length}`; renderMiniQuiz(); });
         return;
       }
       qLock = false;
       const cur = sdQuiz[qIdx];
       box.innerHTML = `
-        <p style="font-weight:700;margin-bottom:12px">Câu ${qIdx + 1}: ${cur.q}</p>
-        <div class="item-list" style="gap:8px">${cur.opts.map((o, i) => `<button class="list-card" style="width:100%;text-align:left;cursor:pointer;padding:11px 14px" type="button" data-qopt="${i}">${o}</button>`).join("")}</div>
-        <p id="sdQuizExp" style="margin:12px 0 0;font-size:13px;color:var(--muted)"></p>
-        <button id="sdQuizNextBtn" class="btn-mini is-primary" type="button" style="margin-top:12px" hidden>${qIdx === sdQuiz.length - 1 ? "Xem kết quả" : "Câu tiếp theo →"}</button>
+        <p class="u-s48">Câu ${qIdx + 1}: ${cur.q}</p>
+        <div class="item-list u-s49">${cur.opts.map((o, i) => `<button class="list-card u-s50" type="button" data-qopt="${i}">${o}</button>`).join("")}</div>
+        <p class="u-s51" id="sdQuizExp"></p>
+        <button id="sdQuizNextBtn" class="btn-mini is-primary u-s37" type="button" hidden>${qIdx === sdQuiz.length - 1 ? "Xem kết quả" : "Câu tiếp theo →"}</button>
       `;
     }
     document.getElementById("sdQuizBox").addEventListener("click", (e) => {

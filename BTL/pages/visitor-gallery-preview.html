@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="visitor-gallery-preview">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -23,7 +24,7 @@
           <h1>Ngắm nhìn tác phẩm<br>từ cộng đồng sinh viên.</h1>
           <p>Khách ghé thăm có thể tự do xem tranh, phóng lớn tác phẩm và đọc nhận xét mỹ thuật của giảng viên mà không cần đăng nhập.</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <div class="u-s07">
           <a class="button button-primary" href="student-canvas.html">Vẽ thử trong Studio</a>
           <a class="button button-outline" href="visitor-art-feedback.html">Gửi góp ý chủ đề</a>
         </div>
@@ -32,10 +33,10 @@
       <div id="guestGalleryLockBanner" hidden></div>
 
       <div id="guestGalleryContent">
-        <div class="gallery-toolbar" style="margin-bottom:24px">
+        <div class="gallery-toolbar u-s08">
           <div class="filter-list" id="vgFilters"></div>
           <div class="gallery-toolbar-right">
-            <input id="vgSearch" type="search" placeholder="Tìm theo tên tranh, tác giả…" style="padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;min-width:220px">
+            <input class="u-s66" id="vgSearch" type="search" placeholder="Tìm theo tên tranh, tác giả…">
             <span class="museum-count" id="vgCount">0 tác phẩm</span>
           </div>
         </div>
@@ -51,7 +52,7 @@
       <div>
         <h3 id="vgLbTitle"></h3>
         <span id="vgLbMeta"></span>
-        <p id="vgLbReview" style="margin:8px 0 0;font-size:13px;color:#dfe4ff"></p>
+        <p class="u-s67" id="vgLbReview"></p>
       </div>
       <div class="lightbox-actions">
         <a class="button button-small button-outline" href="visitor-art-feedback.html">Góp ý chuyên đề</a>
@@ -60,8 +61,8 @@
     </div>
   </dialog>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     const cfg = ArtDB.getServerConfig();
     const session = readSession();

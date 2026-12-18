@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="teacher-class-analysis">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -28,7 +29,7 @@
 
       <div class="kpi-row" id="caKpis"></div>
 
-      <div class="two-col-grid" style="margin-bottom:24px">
+      <div class="two-col-grid u-s08">
         <section class="panel-card">
           <div class="panel-card-head">
             <h2>Điểm trung bình theo 4 tiêu chí</h2>
@@ -69,8 +70,8 @@
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     const artworks = ArtDB.getArtworks();
     const reviews = ArtDB.getReviews();
@@ -104,7 +105,7 @@
       return `
         <div class="bar-row">
           <div class="bar-row-head"><span>${c.label}</span><strong>${gradedItems.length ? val.toFixed(1) : "—"} / 10</strong></div>
-          <div class="bar-track"><div class="bar-fill ${c.cls}" style="width:${val * 10}%"></div></div>
+          <div class="bar-track"><div class="bar-fill ${c.cls}" data-bar-width="${val * 10}%"></div></div>
         </div>
       `;
     }).join("");
@@ -121,7 +122,7 @@
       return `
         <div class="bar-row">
           <div class="bar-row-head"><span>${b.label}</span><strong>${b.count} bài (${pct}%)</strong></div>
-          <div class="bar-track"><div class="bar-fill ${b.cls}" style="width:${pct}%"></div></div>
+          <div class="bar-track"><div class="bar-fill ${b.cls}" data-bar-width="${pct}%"></div></div>
         </div>
       `;
     }).join("");

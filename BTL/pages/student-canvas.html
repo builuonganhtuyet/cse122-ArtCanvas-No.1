@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="student-canvas">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -144,12 +145,12 @@
                 <p class="side-helper-text">Chọn tranh mẫu hoặc tải ảnh. Nhấn lên ảnh để <strong>hút màu</strong> ngay lập tức.</p>
                 <select class="lesson-preset-select" id="refPresetSelect">
                   <option value="">— Chọn tranh mẫu —</option>
-                  <option value="assets/artworks/starry-night.jpg">Đêm sao · Van Gogh</option>
-                  <option value="assets/artworks/great-wave.jpg">Sóng Kanagawa · Hokusai</option>
-                  <option value="assets/artworks/mona-lisa.jpg">Mona Lisa · Da Vinci</option>
-                  <option value="assets/artworks/pearl-earring.jpg">Thiếu nữ đeo ngọc trai · Vermeer</option>
-                  <option value="assets/artworks/water-lilies.jpg">Hoa súng · Monet</option>
-                  <option value="assets/artworks/apples.jpg">Giỏ táo · Cézanne</option>
+                  <option value="../assets/artworks/starry-night.jpg">Đêm sao · Van Gogh</option>
+                  <option value="../assets/artworks/great-wave.jpg">Sóng Kanagawa · Hokusai</option>
+                  <option value="../assets/artworks/mona-lisa.jpg">Mona Lisa · Da Vinci</option>
+                  <option value="../assets/artworks/pearl-earring.jpg">Thiếu nữ đeo ngọc trai · Vermeer</option>
+                  <option value="../assets/artworks/water-lilies.jpg">Hoa súng · Monet</option>
+                  <option value="../assets/artworks/apples.jpg">Giỏ táo · Cézanne</option>
                 </select>
                 <label class="ref-upload-btn"><input type="file" id="refFileInput" accept="image/*" hidden><span>＋ Tải ảnh mẫu từ máy</span></label>
                 <div class="ref-box" id="refBox" hidden>
@@ -199,41 +200,41 @@
           <section class="panel-card" id="perspectiveDemoCard">
             <div class="panel-card-head">
               <div>
-                <span class="mini-label" style="color:var(--blue)">CÁCH 3 · HOẠT ẢNH PHỐI CẢNH TỪNG BƯỚC</span>
+                <span class="mini-label u-s16">CÁCH 3 · HOẠT ẢNH PHỐI CẢNH TỪNG BƯỚC</span>
                 <h3>Dựng khối phối cảnh 1 điểm tụ</h3>
               </div>
               <span class="status-pill is-blue" id="scPerspBadge">Bước 1 / 4</span>
             </div>
-            <canvas id="scPerspCanvas" width="600" height="340" style="width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin-bottom:14px"></canvas>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+            <canvas class="u-s31" id="scPerspCanvas" width="600" height="340"></canvas>
+            <div class="u-s32">
               <button class="btn-mini" id="scPerspPrev" type="button">← Bước trước</button>
               <button class="btn-mini is-primary" id="scPerspNext" type="button">Bước tiếp →</button>
               <button class="btn-mini" id="scPerspPlay" type="button">▶ Chạy hoạt ảnh</button>
               <button class="btn-mini" id="scPerspApply" type="button">Áp dụng lưới 1 điểm tụ lên giấy vẽ</button>
             </div>
-            <p id="scPerspCaption" style="margin:0;color:var(--muted);font-size:13.5px;line-height:1.65"></p>
+            <p class="u-s33" id="scPerspCaption"></p>
           </section>
 
           <section class="panel-card" id="aiAnalyzerCard">
             <div class="panel-card-head">
               <div>
-                <span class="mini-label" style="color:var(--orange)">MỤC 12 · AI-1 PHÂN TÍCH TÁC PHẨM</span>
+                <span class="mini-label u-s34">MỤC 12 · AI-1 PHÂN TÍCH TÁC PHẨM</span>
                 <h3>AI Đánh giá bố cục &amp; màu sắc</h3>
               </div>
               <span class="status-pill is-warn">Pixel Analyzer</span>
             </div>
-            <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">Hệ thống quét trực tiếp dữ liệu pixel trên giấy vẽ của bạn để đánh giá cân bằng trái–phải, độ bám 4 giao điểm 1/3 và tương phản sáng–tối.</p>
-            <button class="button button-primary" id="runCanvasAi" type="button" style="width:100%">✦ Phân tích bức tranh đang vẽ</button>
-            <p id="canvasAiError" class="auth-error" hidden style="margin-top:12px"></p>
-            <div id="canvasAiLoading" hidden style="padding:18px;text-align:center;color:var(--muted);font-size:13.5px">Đang xử lý pixel trên canvas (Validation → Processing)…</div>
+            <p class="u-s35">Hệ thống quét trực tiếp dữ liệu pixel trên giấy vẽ của bạn để đánh giá cân bằng trái–phải, độ bám 4 giao điểm 1/3 và tương phản sáng–tối.</p>
+            <button class="button button-primary u-s36" id="runCanvasAi" type="button">✦ Phân tích bức tranh đang vẽ</button>
+            <p id="canvasAiError" class="auth-error u-s37" hidden></p>
+            <div class="u-s38" id="canvasAiLoading" hidden>Đang xử lý pixel trên canvas (Validation → Processing)…</div>
             <div id="canvasAiResult" hidden>
               <div class="ai-metrics-row">
                 <div class="ai-metric"><strong id="aiMComp">—</strong><span>Bám lưới 1/3</span></div>
                 <div class="ai-metric"><strong id="aiMVal">—</strong><span>Sáng – Tối</span></div>
                 <div class="ai-metric"><strong id="aiMBal">—</strong><span>Cân bằng</span></div>
               </div>
-              <div id="canvasAiExplain" style="padding:14px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.65;margin-bottom:12px"></div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <div class="u-s39" id="canvasAiExplain"></div>
+              <div class="u-s40">
                 <button class="btn-mini is-primary" id="aiAcceptBtn" type="button">✓ Chấp nhận &amp; áp gợi ý</button>
                 <button class="btn-mini" id="aiRetryBtn" type="button">Phân tích lại</button>
                 <button class="btn-mini" id="aiRejectBtn" type="button">Bỏ qua</button>
@@ -267,10 +268,10 @@
     </div>
   </dialog>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
-  <script src="colors.js"></script>
-  <script src="studio.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
+  <script src="../colors.js"></script>
+  <script src="../studio.js"></script>
   <script>
     /* Đồng bộ cấu hình cọ từ Quản trị viên (admin-catalog-config.html) */
     (function syncAdminBrushConfig() {

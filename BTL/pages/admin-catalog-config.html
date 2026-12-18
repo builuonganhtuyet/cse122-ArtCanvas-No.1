@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="admin-catalog-config">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -33,7 +34,7 @@
           <div class="panel-card-head">
             <h2>Thể loại hội họa (<code>genres</code>)</h2>
           </div>
-          <form id="acAddGenreForm" class="form-stack" style="margin-bottom:18px" novalidate>
+          <form id="acAddGenreForm" class="form-stack u-s04" novalidate>
             <div class="form-row-2">
               <label class="field-group"><span>Tên thể loại mới</span><input id="acGName" type="text" maxlength="40" placeholder="VD: Sơn mài hiện đại" required></label>
               <label class="field-group"><span>Tên tiếng Anh</span><input id="acGEn" type="text" maxlength="30" placeholder="VD: Lacquer Art"></label>
@@ -48,15 +49,15 @@
           <div class="panel-card-head">
             <h2>Cấu hình nét bút Studio (<code>brushPresets</code>)</h2>
           </div>
-          <p style="color:var(--muted);font-size:13.5px;margin-bottom:16px">Tắt bất kỳ công cụ nào tại đây sẽ ẩn công cụ đó trên màn hình <code>student-canvas.html</code> (hữu ích khi tổ chức bài thi giới hạn dụng cụ vẽ).</p>
+          <p class="u-s05">Tắt bất kỳ công cụ nào tại đây sẽ ẩn công cụ đó trên màn hình <code>student-canvas.html</code> (hữu ích khi tổ chức bài thi giới hạn dụng cụ vẽ).</p>
           <div class="item-list" id="acBrushList"></div>
         </section>
       </div>
     </div>
   </main>
 
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
   <script>
     function renderCatalogConfig() {
       const session = readSession();
@@ -75,7 +76,7 @@
       document.getElementById("acGenreList").innerHTML = genres.map((g) => `
         <article class="list-card">
           <div class="list-card-main">
-            <h4>${escapeHtml(g.name)} <small style="color:var(--muted)">(${escapeHtml(g.en || "")})</small></h4>
+            <h4>${escapeHtml(g.name)} <small class="u-s06">(${escapeHtml(g.en || "")})</small></h4>
             <p>${escapeHtml(g.description || "")}</p>
           </div>
           <div class="list-card-actions">

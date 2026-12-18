@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Giáo viên chấm tác phẩm học sinh theo bốn tiêu chí và gửi nhận xét trực tiếp trên triển lãm.">
-  <meta name="theme-color" content="#f7f4ed">
-  <title>Phòng chấm bài — ArtCanvas</title>
+  <meta name="description" content="Phòng chấm điểm và nhận xét tác phẩm Sinh viên theo 4 tiêu chí mỹ thuật kèm công cụ soi lưới 1/3 và Sáng–Tối.">
+  <title>Phòng chấm bài Giảng viên — ArtCanvas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
-<body data-page="giao-vien">
+<body data-page="teacher-grading">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
   <div class="grain" aria-hidden="true"></div>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-  <!-- Header, thanh khách và footer được site.js tạo tự động -->
 
   <main id="main">
     <section class="section teacher-section" id="giao-vien">
@@ -23,14 +22,13 @@
       <div class="container">
         <div class="section-heading split-heading reveal">
           <div>
-            <div class="eyebrow eyebrow-light"><span></span> PHÒNG CHẤM BÀI CỦA GIÁO VIÊN</div>
+            <div class="eyebrow eyebrow-light"><span></span> GIẢNG VIÊN · PHÒNG CHẤM BÀI (R/U)</div>
             <h2>Mỗi nhận xét,<br>một bước tiến.</h2>
           </div>
-          <p>Tác phẩm học sinh đăng tải lên triển lãm sẽ xếp hàng tại đây. Chấm theo bốn tiêu chí, gửi nhận xét, và điểm sẽ hiện ngay trên thẻ tranh trong triển lãm.</p>
+          <p>Tác phẩm sinh viên nộp từ Studio hoặc trang Nộp bài sẽ xếp hàng tại đây. Chấm theo bốn tiêu chí mỹ thuật, bật lưới 1/3 &amp; soi sáng–tối để phản hồi chính xác.</p>
         </div>
 
         <div class="teacher-gate reveal" id="teacherGate"></div>
-
         <div class="teacher-stats reveal" id="teacherStats" aria-label="Thống kê chấm bài"></div>
 
         <div class="teacher-toolbar reveal">
@@ -52,13 +50,12 @@
         <div class="teacher-queue" id="teacherQueue" aria-live="polite"></div>
       </div>
     </section>
-
   </main>
 
   <dialog class="grade-dialog" id="gradeDialog" aria-labelledby="gradeDialogTitle">
     <button class="dialog-close" id="closeGradeDialog" type="button" aria-label="Đóng cửa sổ chấm bài"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <div class="grade-head">
-      <span class="mini-label">PHÒNG CHẤM BÀI</span>
+      <span class="mini-label">PHÒNG CHẤM BÀI GIẢNG VIÊN</span>
       <h2 id="gradeDialogTitle"></h2>
       <p id="gradeDialogMeta"></p>
     </div>
@@ -89,7 +86,7 @@
           <button type="button" data-phrase="Nét vẽ còn run, hãy luyện thêm mỗi ngày.">Luyện nét vẽ</button>
           <button type="button" data-phrase="Cần tăng tương phản sáng – tối để khối rõ hơn.">Tăng tương phản</button>
         </div>
-        <label class="grade-comment-field"><span>Nhận xét gửi học sinh <em id="gradeCommentCount">0/400</em></span>
+        <label class="grade-comment-field"><span>Nhận xét gửi sinh viên <em id="gradeCommentCount">0/400</em></span>
           <textarea id="gradeComment" maxlength="400" rows="4" placeholder="Ví dụ: Em giữ được ánh hoàng hôn rất ấm, lần sau thử đẩy đậm mảng tối phía trước để chiều sâu rõ hơn nhé."></textarea>
         </label>
         <p class="grade-error" id="gradeError" hidden></p>
@@ -97,12 +94,13 @@
     </div>
     <div class="grade-foot">
       <button class="button button-small button-danger-soft" id="deleteGrade" type="button" hidden>Xóa chấm</button>
-      <span>Điểm và nhận xét sẽ hiện trên thẻ tác phẩm trong triển lãm.</span>
+      <span>Điểm và nhận xét sẽ hiện ngay trên Gallery của sinh viên.</span>
       <button class="button button-primary" id="submitGrade" type="button">Lưu điểm &amp; nhận xét</button>
     </div>
   </dialog>
-  <script src="mock-api.js"></script>
-  <script src="site.js"></script>
-  <script src="teacher.js"></script>
+
+  <script src="../mock-api.js"></script>
+  <script src="../site.js"></script>
+  <script src="../teacher.js"></script>
 </body>
 </html>
