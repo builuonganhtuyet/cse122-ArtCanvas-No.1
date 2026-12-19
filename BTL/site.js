@@ -278,13 +278,9 @@ const authDialogMarkup = `  <dialog class="auth-dialog" id="authDialog" aria-lab
             <div class="role-select" id="registerRole" aria-label="Chọn vai trò tài khoản">
               <button class="role-option active" type="button" data-role-value="student" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg> Sinh viên</button>
               <button class="role-option" type="button" data-role-value="teacher" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-4 9 4-9 4-9-4Z"/><path d="M7 11v4c0 1.5 2.2 2.6 5 2.6s5-1.1 5-2.6v-4M21 9v5"/></svg> Giảng viên</button>
-              <button class="role-option role-option-wide" type="button" data-role-value="admin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.3 8.5 8 10 4.7-1.5 8-5 8-10V6l-8-3Z"/><circle cx="12" cy="11" r="3"/><path d="M12 14v4"/></svg> Quản trị hệ thống</button>
             </div>
             <span class="role-hint" id="roleHint">Sinh viên: học mỹ thuật, vẽ Studio, lưu triển lãm và nộp bài cho giảng viên chấm.</span>
           </div>
-          <label class="auth-field" id="adminCodeField" hidden><span>Mã xác thực nội bộ</span>
-            <input id="registerAdminCode" type="password" autocomplete="off" maxlength="40" placeholder="Nhập mã xác thực quản trị">
-          </label>
           <label class="auth-field"><span>Email</span>
             <input id="registerEmail" type="email" autocomplete="email" placeholder="ten.ban@email.com" required>
           </label>
@@ -515,14 +511,9 @@ function setRegisterRole(role) {
     button.setAttribute("aria-pressed", String(active));
   });
   const hints = {
-    teacher: "Giảng viên: quản lý bài giảng, giao đề vẽ, chấm điểm & phân tích thành tích lớp.",
-    admin: "Quản trị hệ thống: quản lý tài khoản, cấu hình thư viện và giám sát hoạt động (yêu cầu mã xác thực nội bộ)."
+    teacher: "Giảng viên: quản lý bài giảng, giao đề vẽ, chấm điểm & phân tích thành tích lớp."
   };
   roleHint.textContent = hints[role] || "Sinh viên: học mỹ thuật, vẽ Studio, lưu triển lãm và nộp bài cho giảng viên chấm.";
-  const adminCodeField = document.getElementById("adminCodeField");
-  const adminCodeInput = document.getElementById("registerAdminCode");
-  if (adminCodeField) adminCodeField.hidden = role !== "admin";
-  if (adminCodeInput && role !== "admin") adminCodeInput.value = "";
 }
 
 registerRole.addEventListener("click", (event) => {
@@ -847,11 +838,8 @@ registerForm.addEventListener("submit", async (event) => {
     showAuthError(error, "Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.");
     return;
   }
-  const role = registerRole.querySelector(".role-option.active").dataset.roleValue;
-  if (role === "admin" && document.getElementById("registerAdminCode").value.trim() !== adminInviteCode) {
-    showAuthError(error, "Mã xác thực quản trị không hợp lệ. Vui lòng kiểm tra lại.");
-    return;
-  }
+  const rawRole = registerRole.querySelector(".role-option.active")?.dataset.roleValue;
+  const role = rawRole === "teacher" ? "teacher" : "student";
   if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Đang tạo tài khoản..."; }
   await new Promise((r) => setTimeout(r, 320));
   const salt = `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
@@ -860,7 +848,7 @@ registerForm.addEventListener("submit", async (event) => {
     name,
     email,
     role,
-    className: role === "student" ? "65CNTT1" : role === "teacher" ? "Khoa Mỹ thuật" : "Quản trị",
+    className: role === "teacher" ? "Khoa Mỹ thuật" : "65CNTT1",
     status: "active",
     salt,
     passwordHash: await hashPassword(password, salt),

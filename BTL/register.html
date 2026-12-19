@@ -60,13 +60,8 @@
               <select id="prRole">
                 <option value="student">Sinh viên — Học mỹ thuật, vẽ Studio, lưu Gallery &amp; nộp bài</option>
                 <option value="teacher">Giảng viên — Quản lý bài giảng, giao đề &amp; chấm điểm</option>
-                <option value="admin">Quản trị hệ thống — Quản lý tài khoản &amp; cấu hình (yêu cầu mã)</option>
               </select>
-            </label>
-
-            <label class="field-group" id="prAdminWrap" hidden>
-              <span>Mã xác thực quản trị nội bộ</span>
-              <input id="prAdminCode" type="password" autocomplete="off" placeholder="Nhập mã xác thực quản trị">
+              <small class="password-hint">Tài khoản Quản trị hệ thống được cấp nội bộ và phân quyền trực tiếp bởi Quản trị viên.</small>
             </label>
 
             <label class="field-group">
@@ -121,7 +116,6 @@
   <script src="site.js"></script>
   <script>
     const prRole = document.getElementById("prRole");
-    const prAdminWrap = document.getElementById("prAdminWrap");
     const prEmail = document.getElementById("prEmail");
     const prEmailErr = document.getElementById("prEmailErr");
     const prPass = document.getElementById("prPass");
@@ -130,10 +124,6 @@
     const prMeter = document.getElementById("prMeter");
     const prPassHint = document.getElementById("prPassHint");
     const prSubmitBtn = document.getElementById("prSubmitBtn");
-
-    prRole.addEventListener("change", () => {
-      prAdminWrap.hidden = prRole.value !== "admin";
-    });
 
     document.querySelectorAll("[data-reg-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -189,8 +179,8 @@
       err.hidden = true;
 
       const name = document.getElementById("prName").value.trim();
-      const className = document.getElementById("prClass").value.trim() || (prRole.value === "teacher" ? "Khoa Mỹ thuật" : prRole.value === "admin" ? "Quản trị" : "65CNTT1");
-      const role = prRole.value;
+      const role = prRole.value === "teacher" ? "teacher" : "student";
+      const className = document.getElementById("prClass").value.trim() || (role === "teacher" ? "Khoa Mỹ thuật" : "65CNTT1");
       const email = prEmail.value.trim().toLowerCase();
       const pass = prPass.value;
       const confirm = prConfirm.value;
@@ -201,11 +191,6 @@
       if (pass.length < 6) { err.textContent = "Mật khẩu cần tối thiểu 6 ký tự."; err.hidden = false; return; }
       if (pass !== confirm) { err.textContent = "Mật khẩu nhập lại không khớp."; err.hidden = false; return; }
       if (!agreed) { err.textContent = "Vui lòng đồng ý với Điều khoản sử dụng và Chính sách bảo mật."; err.hidden = false; return; }
-      if (role === "admin" && document.getElementById("prAdminCode").value.trim() !== adminInviteCode) {
-        err.textContent = "Mã xác thực quản trị không hợp lệ. Vui lòng kiểm tra lại.";
-        err.hidden = false;
-        return;
-      }
 
       const users = ArtDB.getUsers();
       if (users.some((u) => u.email.toLowerCase() === email)) {
@@ -237,7 +222,7 @@
 
       ArtDB.addLog(`${user.name} (${roleLabels[role]})`, "Đăng ký tài khoản mới");
       flash(`Đã tạo tài khoản ${roleLabels[role]} thành công!`);
-      location.href = role === "admin" ? "admin-dashboard.html" : role === "teacher" ? "teacher-dashboard.html" : "student-dashboard.html";
+      location.href = role === "teacher" ? "teacher-dashboard.html" : "student-dashboard.html";
     });
   </script>
 </body>
