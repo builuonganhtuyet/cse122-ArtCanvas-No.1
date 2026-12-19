@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Cổng đăng nhập 4 vai trò ArtCanvas: Khách xem triển lãm, Sinh viên, Giảng viên và Quản trị Server.">
+  <meta name="description" content="Đăng nhập ArtCanvas — không gian học tập và sáng tạo mỹ thuật trực tuyến.">
   <title>Đăng nhập — ArtCanvas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,64 +17,69 @@
 
   <main id="main" class="page-shell">
     <div class="container">
-      <div class="auth-page-card">
-        <div class="auth-page-aside">
-          <div>
-            <span class="mini-label" style="color:#b8c4ff">BTL-34 · HỆ THỐNG MỸ THUẬT</span>
-            <h1>4 vai trò rõ ràng.<br>Một không gian sáng tạo.</h1>
-            <p>Khách ghé xem triển lãm tự do; Sinh viên vẽ &amp; nộp bài; Giảng viên giảng dạy &amp; chấm điểm; Quản trị viên cai quản toàn bộ hệ thống server.</p>
-          </div>
-          <ul class="auth-benefits">
-            <li><strong>Khách:</strong> Xem triển lãm công khai, bảo tàng &amp; góp ý chủ đề</li>
-            <li><strong>Sinh viên:</strong> Studio vẽ thông minh, Gallery &amp; Nộp bài theo đề</li>
-            <li><strong>Giảng viên:</strong> Bài giảng, Giao đề vẽ, Chấm bài &amp; Báo cáo lớp</li>
-            <li><strong>Quản trị:</strong> Giám sát Server, Tài khoản &amp; Cấu hình thư viện</li>
-          </ul>
-          <div style="font-size:12px;color:rgba(247,244,237,0.72)">
-            Tài khoản mẫu trong <code>db.json</code>:<br>
-            • SV: <code>sinhvien@artcanvas.edu.vn</code> / <code>123456</code><br>
-            • GV: <code>giangvien@artcanvas.edu.vn</code> / <code>123456</code><br>
-            • Admin: <code>admin@artcanvas.edu.vn</code> / <code>admin2026</code>
+      <div class="auth-page-card auth-pro-card">
+        <div class="auth-page-aside auth-artwork-aside auth-artwork-login">
+          <div class="auth-artwork-overlay">
+            <span class="mini-label auth-kicker-light">ARTCANVAS STUDIO</span>
+            <h1>Mỗi nét vẽ bắt đầu<br>từ một cảm hứng.</h1>
+            <p>Quay lại xưởng vẽ, bộ sưu tập màu sắc 60–30–10 và không gian lớp học mỹ thuật của riêng bạn.</p>
+            <ul class="auth-benefits">
+              <li>Đồng bộ bảng màu, lớp vẽ và kho tác phẩm cá nhân</li>
+              <li>Phân tích bố cục 1/3, ánh sáng 3D &amp; nộp bài theo đề</li>
+              <li>Nhận đánh giá rubric 4 tiêu chí trực tiếp từ giảng viên</li>
+            </ul>
+            <figure class="auth-art-credit">
+              <img src="assets/artworks/starry-night.jpg" alt="Đêm đầy sao — Vincent van Gogh">
+              <figcaption>
+                <strong>Đêm đầy sao (1889)</strong>
+                <span>Vincent van Gogh · Tư liệu Bảo tàng ArtCanvas</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
 
-        <div class="auth-page-main">
-          <span class="mini-label" style="color:var(--blue)">CỔNG ĐĂNG NHẬP</span>
-          <h2 style="font-size:32px;margin:6px 0 8px">Đăng nhập ArtCanvas</h2>
-          <p style="color:var(--muted);font-size:14px;margin-bottom:18px">Nhập email tài khoản hoặc chọn vào nhanh theo vai trò.</p>
-
-          <div class="guest-entry-banner">
-            <span>Người lạ chỉ muốn xem triển lãm?</span>
-            <button class="guest-entry-btn" id="pageEnterGuest" type="button">Vào xem (Khách) →</button>
-          </div>
+        <div class="auth-page-main auth-pro-main">
+          <span class="mini-label auth-kicker-blue">ĐĂNG NHẬP TÀI KHOẢN</span>
+          <h2 class="auth-heading">Chào mừng trở lại</h2>
+          <p class="auth-lead">Nhập email và mật khẩu đã đăng ký để truy cập không gian làm việc của bạn.</p>
 
           <form id="pageLoginForm" class="form-stack" novalidate>
             <label class="field-group">
               <span>Email</span>
-              <input id="pageLoginEmail" type="email" placeholder="sinhvien@artcanvas.edu.vn" required>
+              <input id="pageLoginEmail" type="email" autocomplete="email" placeholder="ten.ban@email.com" autofocus required>
+              <small class="auth-field-error" id="pageEmailErr" hidden></small>
             </label>
+
             <label class="field-group">
               <span>Mật khẩu</span>
-              <input id="pageLoginPassword" type="password" placeholder="••••••••" required>
+              <span class="auth-password">
+                <input id="pageLoginPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+                <button class="password-toggle" type="button" data-page-toggle="pageLoginPassword" aria-label="Hiện mật khẩu" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                </button>
+              </span>
+              <small class="auth-field-error" id="pagePassErr" hidden></small>
             </label>
+
+            <div class="auth-form-row">
+              <label class="auth-checkbox">
+                <input id="pageLoginRemember" type="checkbox" checked>
+                <span>Ghi nhớ đăng nhập</span>
+              </label>
+              <a class="text-button auth-switch-button" href="forgot-password.html">Quên mật khẩu?</a>
+            </div>
+
             <p class="auth-error" id="pageLoginError" role="alert" hidden></p>
-            <button class="button button-primary" type="submit">Đăng nhập vào hệ thống</button>
+            <button class="button button-primary auth-submit" id="pageLoginSubmit" type="submit">Đăng nhập</button>
           </form>
 
-          <p class="auth-switch" style="margin-top:16px">
-            Chưa có tài khoản? <a class="text-button auth-switch-button" href="register.html">Đăng ký mới</a>
-            · <a class="text-button auth-switch-button" href="forgot-password.html">Quên mật khẩu?</a>
-          </p>
+          <div class="auth-divider"><span>hoặc</span></div>
+          <button class="button button-outline auth-guest-btn" id="pageEnterGuest" type="button">Tiếp tục xem triển lãm (Khách)</button>
 
-          <div class="quick-demo-box">
-            <span>Đăng nhập mẫu 1 chạm theo 4 vai trò</span>
-            <div class="quick-demo-actions quick-demo-4">
-              <button class="quick-demo-btn" type="button" data-page-demo="guest">Khách</button>
-              <button class="quick-demo-btn" type="button" data-page-demo="student">Sinh viên</button>
-              <button class="quick-demo-btn" type="button" data-page-demo="teacher">Giảng viên</button>
-              <button class="quick-demo-btn" type="button" data-page-demo="admin">Quản trị</button>
-            </div>
-          </div>
+          <p class="auth-switch auth-switch-mt">
+            Chưa có tài khoản ArtCanvas? <a class="text-button auth-switch-button" href="register.html">Tạo tài khoản mới</a>
+          </p>
+          <p class="auth-security-note">Phiên đăng nhập được bảo vệ bằng mã hóa SHA-256 và tự động khóa tạm thời sau 5 lần nhập sai.</p>
         </div>
       </div>
     </div>
@@ -90,54 +95,112 @@
       else location.href = "visitor-gallery-preview.html";
     }
 
-    document.getElementById("pageEnterGuest").addEventListener("click", () => {
-      localStorage.removeItem(sessionStorageKey);
-      flash("Đang vào Triển lãm công khai với tư cách Khách tham quan.");
-      location.href = "visitor-gallery-preview.html";
+    const emailInput = document.getElementById("pageLoginEmail");
+    const passInput = document.getElementById("pageLoginPassword");
+    const emailErr = document.getElementById("pageEmailErr");
+    const passErr = document.getElementById("pagePassErr");
+    const formErr = document.getElementById("pageLoginError");
+    const submitBtn = document.getElementById("pageLoginSubmit");
+
+    document.querySelectorAll("[data-page-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.pageToggle);
+        const reveal = input.type === "password";
+        input.type = reveal ? "text" : "password";
+        btn.setAttribute("aria-pressed", String(reveal));
+        btn.setAttribute("aria-label", reveal ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+        btn.classList.toggle("revealed", reveal);
+      });
     });
 
-    document.querySelectorAll("[data-page-demo]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.pageDemo;
-        if (mode === "guest") {
-          localStorage.removeItem(sessionStorageKey);
-          flash("Đang truy cập với tư cách Khách tham quan.");
-          redirectByRole("guest");
-          return;
-        }
-        const users = ArtDB.getUsers();
-        const found = users.find((u) => u.role === mode) || { id: `demo-${mode}`, name: roleLabels[mode], email: `${mode}@artcanvas.edu.vn`, role: mode };
-        localStorage.setItem(sessionStorageKey, JSON.stringify({ id: found.id, name: found.name, email: found.email, role: found.role, className: found.className || "" }));
-        ArtDB.addLog(`${found.name} (${roleLabels[found.role]})`, "Đăng nhập nhanh từ trang login.html");
-        flash(`Xin chào ${found.name} (${roleLabels[found.role]})!`);
-        redirectByRole(found.role);
-      });
+    emailInput.addEventListener("blur", () => {
+      const val = emailInput.value.trim().toLowerCase();
+      if (val && !emailPattern.test(val)) {
+        emailErr.textContent = "Định dạng email chưa hợp lệ.";
+        emailErr.hidden = false;
+      } else {
+        emailErr.hidden = true;
+      }
+    });
+
+    passInput.addEventListener("blur", () => {
+      if (passInput.value && passInput.value.length < 6) {
+        passErr.textContent = "Mật khẩu có ít nhất 6 ký tự.";
+        passErr.hidden = false;
+      } else {
+        passErr.hidden = true;
+      }
+    });
+
+    document.getElementById("pageEnterGuest").addEventListener("click", () => {
+      localStorage.removeItem(sessionStorageKey);
+      sessionStorage.removeItem(sessionStorageKey);
+      flash("Đang vào Triển lãm công khai với tư cách Khách.");
+      location.href = "visitor-gallery-preview.html";
     });
 
     document.getElementById("pageLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const err = document.getElementById("pageLoginError");
-      const email = document.getElementById("pageLoginEmail").value.trim().toLowerCase();
-      const password = document.getElementById("pageLoginPassword").value;
-      if (!emailPattern.test(email) || !password) {
-        err.textContent = "Vui lòng nhập email hợp lệ và mật khẩu.";
-        err.hidden = false;
+      formErr.hidden = true;
+      emailErr.hidden = true;
+      passErr.hidden = true;
+
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passInput.value;
+      const remember = document.getElementById("pageLoginRemember").checked;
+
+      if (!emailPattern.test(email)) {
+        emailErr.textContent = "Vui lòng nhập email hợp lệ (ví dụ: ten.ban@email.com).";
+        emailErr.hidden = false;
+        emailInput.focus();
         return;
       }
+      if (!password) {
+        passErr.textContent = "Vui lòng nhập mật khẩu của bạn.";
+        passErr.hidden = false;
+        passInput.focus();
+        return;
+      }
+
+      const lockedSec = window.artCheckLoginLockout ? window.artCheckLoginLockout(email) : 0;
+      if (lockedSec > 0) {
+        formErr.textContent = `Tài khoản tạm khóa do nhập sai quá nhiều lần. Vui lòng thử lại sau ${lockedSec} giây hoặc đặt lại mật khẩu.`;
+        formErr.hidden = false;
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang xác thực...";
+      await new Promise((r) => setTimeout(r, 340));
+
       const user = ArtDB.getUsers().find((u) => u.email.toLowerCase() === email);
       if (user && user.status === "locked") {
-        err.textContent = "Tài khoản này đã bị Quản trị viên tạm khóa.";
-        err.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Đăng nhập";
+        formErr.textContent = "Tài khoản này đang bị tạm khóa. Vui lòng liên hệ Quản trị viên để được hỗ trợ.";
+        formErr.hidden = false;
         return;
       }
+
       const hash = user && user.passwordHash ? await hashPassword(password, user.salt) : null;
       const ok = user && ((user.passwordHash && hash === user.passwordHash) || (user.passwordPlainDemo && password === user.passwordPlainDemo));
+
       if (!ok) {
-        err.textContent = "Email hoặc mật khẩu chưa đúng. Bạn có thể thử tài khoản mẫu ở cột bên trái.";
-        err.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Đăng nhập";
+        const rec = window.artRecordFailedLogin ? window.artRecordFailedLogin(email) : { count: 1 };
+        const left = Math.max(0, 5 - rec.count);
+        formErr.textContent = left > 0
+          ? `Email hoặc mật khẩu không chính xác. Còn ${left} lần thử trước khi tạm khóa 60 giây.`
+          : "Bạn đã nhập sai 5 lần liên tiếp. Vui lòng thử lại sau 60 giây hoặc chọn Quên mật khẩu.";
+        formErr.hidden = false;
         return;
       }
-      localStorage.setItem(sessionStorageKey, JSON.stringify({ id: user.id, name: user.name, email: user.email, role: user.role, className: user.className || "" }));
+
+      if (window.artClearLoginAttempts) window.artClearLoginAttempts(email);
+      if (window.artSaveUserSession) window.artSaveUserSession(user, remember);
+      else localStorage.setItem(sessionStorageKey, JSON.stringify({ id: user.id, name: user.name, email: user.email, role: user.role, className: user.className || "" }));
+
       ArtDB.addLog(`${user.name} (${roleLabels[user.role]})`, "Đăng nhập thành công");
       flash(`Chào mừng trở lại, ${user.name}!`);
       redirectByRole(user.role);

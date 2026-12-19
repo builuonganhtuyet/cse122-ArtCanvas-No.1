@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tạo tài khoản ArtCanvas để sử dụng Studio vẽ, lưu bảng màu và tham gia lớp học mỹ thuật.">
   <title>Đăng ký tài khoản — ArtCanvas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,60 +17,101 @@
 
   <main id="main" class="page-shell">
     <div class="container">
-      <div class="auth-page-card">
-        <div class="auth-page-aside">
-          <div>
-            <span class="mini-label" style="color:#f6b26b">TẠO TÀI KHOẢN MỚI</span>
+      <div class="auth-page-card auth-pro-card">
+        <div class="auth-page-aside auth-artwork-aside auth-artwork-register">
+          <div class="auth-artwork-overlay">
+            <span class="mini-label auth-kicker-warm">THAM GIA CỘNG ĐỒNG</span>
             <h1>Bắt đầu hành trình<br>mỹ thuật của bạn.</h1>
-            <p>Đăng ký vai trò Sinh viên, Giảng viên hoặc Quản trị viên để sử dụng đầy đủ tính năng lưu trữ, giao đề và quản lý.</p>
+            <p>Tạo tài khoản miễn phí để lưu tác phẩm từ Studio, học phối màu 60–30–10 và tương tác trong lớp học.</p>
+            <ul class="auth-benefits">
+              <li>Mở khóa đầy đủ công cụ Studio Canvas &amp; phối cảnh 1 điểm tụ</li>
+              <li>Lưu trữ gallery cá nhân và so sánh tiến bộ qua từng bức vẽ</li>
+              <li>Kết nối giảng viên để nhận bài tập &amp; đánh giá chi tiết</li>
+            </ul>
+            <figure class="auth-art-credit">
+              <img src="assets/artworks/water-lilies.jpg" alt="Hoa súng — Claude Monet">
+              <figcaption>
+                <strong>Hoa súng (1906)</strong>
+                <span>Claude Monet · Bộ sưu tập Ấn tượng</span>
+              </figcaption>
+            </figure>
           </div>
-          <a class="button button-light" href="visitor-gallery-preview.html">Chỉ xem triển lãm (Khách) →</a>
         </div>
 
-        <div class="auth-page-main">
-          <span class="mini-label" style="color:var(--blue)">ĐĂNG KÝ VAI TRÒ</span>
-          <h2 style="font-size:32px;margin:6px 0 18px">Tạo tài khoản ArtCanvas</h2>
+        <div class="auth-page-main auth-pro-main">
+          <span class="mini-label auth-kicker-blue">ĐĂNG KÝ TÀI KHOẢN</span>
+          <h2 class="auth-heading">Tạo tài khoản ArtCanvas</h2>
+          <p class="auth-lead">Điền thông tin cá nhân để thiết lập không gian sáng tạo của bạn.</p>
+
           <form id="pageRegForm" class="form-stack" novalidate>
             <div class="form-row-2">
               <label class="field-group">
                 <span>Họ và tên</span>
-                <input id="prName" type="text" maxlength="40" placeholder="Nguyễn Minh Anh" required>
+                <input id="prName" type="text" autocomplete="name" maxlength="40" placeholder="Nguyễn Minh Anh" autofocus required>
               </label>
               <label class="field-group">
                 <span>Lớp / Đơn vị</span>
-                <input id="prClass" type="text" maxlength="30" placeholder="VD: 65CNTT1" value="65CNTT1">
+                <input id="prClass" type="text" maxlength="30" placeholder="VD: 65CNTT1">
               </label>
             </div>
+
             <label class="field-group">
-              <span>Vai trò đăng ký</span>
+              <span>Vai trò sử dụng</span>
               <select id="prRole">
-                <option value="student">Sinh viên — Học, vẽ Studio, lưu Gallery &amp; nộp bài</option>
+                <option value="student">Sinh viên — Học mỹ thuật, vẽ Studio, lưu Gallery &amp; nộp bài</option>
                 <option value="teacher">Giảng viên — Quản lý bài giảng, giao đề &amp; chấm điểm</option>
-                <option value="admin">Quản trị viên — Cai quản Server &amp; thư viện (cần mã)</option>
+                <option value="admin">Quản trị hệ thống — Quản lý tài khoản &amp; cấu hình (yêu cầu mã)</option>
               </select>
             </label>
+
             <label class="field-group" id="prAdminWrap" hidden>
-              <span>Mã xác thực quản trị Server</span>
-              <input id="prAdminCode" type="text" placeholder="Nhập mã quản trị (demo: admin2026)">
+              <span>Mã xác thực quản trị nội bộ</span>
+              <input id="prAdminCode" type="password" autocomplete="off" placeholder="Nhập mã xác thực quản trị">
             </label>
+
             <label class="field-group">
               <span>Email</span>
-              <input id="prEmail" type="email" placeholder="ban@artcanvas.edu.vn" required>
+              <input id="prEmail" type="email" autocomplete="email" placeholder="ten.ban@email.com" required>
+              <small class="auth-field-error" id="prEmailErr" hidden></small>
             </label>
+
             <div class="form-row-2">
               <label class="field-group">
-                <span>Mật khẩu (≥ 6 ký tự)</span>
-                <input id="prPass" type="password" placeholder="Tối thiểu 6 ký tự" required>
+                <span>Mật khẩu</span>
+                <span class="auth-password">
+                  <input id="prPass" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required>
+                  <button class="password-toggle" type="button" data-reg-toggle="prPass" aria-label="Hiện mật khẩu" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                  </button>
+                </span>
+                <span class="password-meter" id="prMeter" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="password-hint" id="prPassHint">Tối thiểu 6 ký tự, nên có chữ hoa &amp; số.</span>
               </label>
+
               <label class="field-group">
                 <span>Nhập lại mật khẩu</span>
-                <input id="prConfirm" type="password" placeholder="Nhập lại mật khẩu" required>
+                <span class="auth-password">
+                  <input id="prConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" required>
+                  <button class="password-toggle" type="button" data-reg-toggle="prConfirm" aria-label="Hiện mật khẩu" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                  </button>
+                </span>
+                <small class="auth-field-error" id="prConfirmErr" hidden></small>
               </label>
             </div>
+
+            <label class="auth-checkbox auth-terms">
+              <input id="prTerms" type="checkbox" required>
+              <span>Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật của ArtCanvas.</span>
+            </label>
+
             <p class="auth-error" id="prError" role="alert" hidden></p>
-            <button class="button button-primary" type="submit">Tạo tài khoản</button>
+            <button class="button button-primary auth-submit" id="prSubmitBtn" type="submit">Tạo tài khoản</button>
           </form>
-          <p class="auth-switch" style="margin-top:16px">Đã có tài khoản? <a class="text-button auth-switch-button" href="login.html">Đăng nhập ngay</a></p>
+
+          <p class="auth-switch auth-switch-mt">
+            Đã có tài khoản? <a class="text-button auth-switch-button" href="login.html">Đăng nhập ngay</a>
+          </p>
         </div>
       </div>
     </div>
@@ -80,33 +122,102 @@
   <script>
     const prRole = document.getElementById("prRole");
     const prAdminWrap = document.getElementById("prAdminWrap");
-    prRole.addEventListener("change", () => { prAdminWrap.hidden = prRole.value !== "admin"; });
+    const prEmail = document.getElementById("prEmail");
+    const prEmailErr = document.getElementById("prEmailErr");
+    const prPass = document.getElementById("prPass");
+    const prConfirm = document.getElementById("prConfirm");
+    const prConfirmErr = document.getElementById("prConfirmErr");
+    const prMeter = document.getElementById("prMeter");
+    const prPassHint = document.getElementById("prPassHint");
+    const prSubmitBtn = document.getElementById("prSubmitBtn");
+
+    prRole.addEventListener("change", () => {
+      prAdminWrap.hidden = prRole.value !== "admin";
+    });
+
+    document.querySelectorAll("[data-reg-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.regToggle);
+        const reveal = input.type === "password";
+        input.type = reveal ? "text" : "password";
+        btn.setAttribute("aria-pressed", String(reveal));
+        btn.setAttribute("aria-label", reveal ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+        btn.classList.toggle("revealed", reveal);
+      });
+    });
+
+    prEmail.addEventListener("blur", () => {
+      const val = prEmail.value.trim().toLowerCase();
+      if (!val) { prEmailErr.hidden = true; return; }
+      if (!emailPattern.test(val)) {
+        prEmailErr.textContent = "Định dạng email chưa hợp lệ.";
+        prEmailErr.hidden = false;
+      } else if (ArtDB.getUsers().some((u) => u.email.toLowerCase() === val)) {
+        prEmailErr.textContent = "Email này đã được đăng ký. Vui lòng đăng nhập.";
+        prEmailErr.hidden = false;
+      } else {
+        prEmailErr.hidden = true;
+      }
+    });
+
+    prPass.addEventListener("input", () => {
+      const v = prPass.value;
+      let score = 0;
+      if (v.length >= 6) score += 1;
+      if (v.length >= 10) score += 1;
+      if (/[a-z]/.test(v) && /[A-Z]/.test(v) && /[\d\W]/.test(v)) score += 1;
+      prMeter.dataset.score = String(score);
+      prPassHint.textContent = !v
+        ? "Tối thiểu 6 ký tự, nên có chữ hoa & số."
+        : score <= 1 ? "Độ mạnh: Yếu — nên thêm chữ hoa hoặc chữ số."
+        : score === 2 ? "Độ mạnh: Trung bình — khá an toàn."
+        : "Độ mạnh: Mạnh — rất an toàn.";
+    });
+
+    prConfirm.addEventListener("blur", () => {
+      if (prConfirm.value && prConfirm.value !== prPass.value) {
+        prConfirmErr.textContent = "Mật khẩu nhập lại chưa khớp.";
+        prConfirmErr.hidden = false;
+      } else {
+        prConfirmErr.hidden = true;
+      }
+    });
 
     document.getElementById("pageRegForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const err = document.getElementById("prError");
-      const name = document.getElementById("prName").value.trim();
-      const className = document.getElementById("prClass").value.trim() || "65CNTT1";
-      const role = prRole.value;
-      const email = document.getElementById("prEmail").value.trim().toLowerCase();
-      const pass = document.getElementById("prPass").value;
-      const confirm = document.getElementById("prConfirm").value;
+      err.hidden = true;
 
-      if (name.length < 2) { err.textContent = "Họ tên cần ít nhất 2 ký tự."; err.hidden = false; return; }
-      if (!emailPattern.test(email)) { err.textContent = "Email chưa hợp lệ."; err.hidden = false; return; }
-      if (pass.length < 6) { err.textContent = "Mật khẩu tối thiểu 6 ký tự."; err.hidden = false; return; }
+      const name = document.getElementById("prName").value.trim();
+      const className = document.getElementById("prClass").value.trim() || (prRole.value === "teacher" ? "Khoa Mỹ thuật" : prRole.value === "admin" ? "Quản trị" : "65CNTT1");
+      const role = prRole.value;
+      const email = prEmail.value.trim().toLowerCase();
+      const pass = prPass.value;
+      const confirm = prConfirm.value;
+      const agreed = document.getElementById("prTerms").checked;
+
+      if (name.length < 2) { err.textContent = "Họ và tên cần ít nhất 2 ký tự."; err.hidden = false; return; }
+      if (!emailPattern.test(email)) { err.textContent = "Vui lòng nhập email hợp lệ."; err.hidden = false; return; }
+      if (pass.length < 6) { err.textContent = "Mật khẩu cần tối thiểu 6 ký tự."; err.hidden = false; return; }
       if (pass !== confirm) { err.textContent = "Mật khẩu nhập lại không khớp."; err.hidden = false; return; }
+      if (!agreed) { err.textContent = "Vui lòng đồng ý với Điều khoản sử dụng và Chính sách bảo mật."; err.hidden = false; return; }
       if (role === "admin" && document.getElementById("prAdminCode").value.trim() !== adminInviteCode) {
-        err.textContent = "Mã xác thực quản trị chưa đúng (bản demo dùng: admin2026).";
+        err.textContent = "Mã xác thực quản trị không hợp lệ. Vui lòng kiểm tra lại.";
         err.hidden = false;
         return;
       }
+
       const users = ArtDB.getUsers();
       if (users.some((u) => u.email.toLowerCase() === email)) {
-        err.textContent = "Email này đã tồn tại trên hệ thống. Hãy đăng nhập.";
+        err.textContent = "Email này đã tồn tại trên hệ thống. Vui lòng đăng nhập.";
         err.hidden = false;
         return;
       }
+
+      prSubmitBtn.disabled = true;
+      prSubmitBtn.textContent = "Đang tạo tài khoản...";
+      await new Promise((r) => setTimeout(r, 340));
+
       const salt = `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
       const user = {
         id: `u-${Date.now()}`,
@@ -121,7 +232,9 @@
       };
       users.unshift(user);
       ArtDB.saveUsers(users);
-      localStorage.setItem(sessionStorageKey, JSON.stringify({ id: user.id, name: user.name, email: user.email, role: user.role, className: user.className }));
+      if (window.artSaveUserSession) window.artSaveUserSession(user, true);
+      else localStorage.setItem(sessionStorageKey, JSON.stringify({ id: user.id, name: user.name, email: user.email, role: user.role, className: user.className }));
+
       ArtDB.addLog(`${user.name} (${roleLabels[role]})`, "Đăng ký tài khoản mới");
       flash(`Đã tạo tài khoản ${roleLabels[role]} thành công!`);
       location.href = role === "admin" ? "admin-dashboard.html" : role === "teacher" ? "teacher-dashboard.html" : "student-dashboard.html";
