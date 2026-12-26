@@ -104,6 +104,27 @@ const dailyPrompts = [
     tip: "Dùng cặp màu bổ sung Xanh đậm – Vàng ấm và các nét cọ ngắn rời để tạo cảm giác bầu trời đang chuyển động.",
     guide: "thirds",
     palette: ["#173A73", "#416FAE", "#E7C95B", "#F2E8C8"]
+  },
+  {
+    title: "Cá chép trông trăng cách điệu theo tranh dân gian Đông Hồ",
+    level: "Dân gian · 6 phút",
+    tip: "Đi nét viền đen chắc tay trước, sau đó tô các mảng màu phẳng ấm (đỏ son, vàng nghệ, xanh chàm) trên nền giấy điệp.",
+    guide: "golden",
+    palette: ["#8A2F22", "#E8C457", "#2F5D46", "#F4EAD5"]
+  },
+  {
+    title: "Phác thảo khối cầu & tách trà đơn sắc luyện 5 vùng sáng–tối",
+    level: "Sắc độ · 4 phút",
+    tip: "Chỉ dùng 1 tông màu đậm–nhạt và bật chế độ Soi Sáng–Tối (phím G) để kiểm tra rõ 5 vùng Highlight đến Cast Shadow.",
+    guide: "thirds",
+    palette: ["#1B1E2C", "#4A5168", "#9BA3B8", "#F4F1EA"]
+  },
+  {
+    title: "Góc quán cà phê sáng với bảng màu tương đồng ấm áp",
+    level: "Màu tương đồng · 5 phút",
+    tip: "Chọn 3 sắc độ gần nhau trên vòng màu (nâu đất, cam mật ong, vàng kem) và chừa 10% xanh lam nhạt làm điểm nhấn mát mắt.",
+    guide: "perspective",
+    palette: ["#5C3A21", "#C67D3B", "#F2C97D", "#5B8E9B"]
   }
 ];
 
