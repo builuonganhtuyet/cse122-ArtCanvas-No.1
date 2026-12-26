@@ -9510,3 +9510,100 @@ body {
   .auth-artwork-overlay { padding: 24px; }
   .auth-stepper { grid-template-columns: 1fr; }
 }
+
+/* ===== AI 7-Step Composition Analyzer UI ===== */
+.ai-pipeline {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.ai-pipeline li {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.ai-pipeline li.is-active {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  color: var(--blue-dark);
+}
+.ai-pipeline li.is-done {
+  background: #edf9f2;
+  border-color: #9ed9b6;
+  color: #1f6b43;
+}
+.ai-input-row { margin-bottom: 12px; }
+.ai-run-btn { width: 100%; justify-content: center; }
+.ai-mt-12 { margin-top: 12px; }
+.ai-loading-box {
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.ai-explain-box {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 13px;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+.ai-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ai-edit-wrap { margin-top: 12px; }
+.ai-save-wrap { margin-top: 12px; }
+.ai-saved-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.ai-saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.ai-saved-empty {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ai-saved-item {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.ai-saved-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.ai-saved-note {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.ai-saved-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--muted);
+}
