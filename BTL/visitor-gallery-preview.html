@@ -37,6 +37,11 @@
           <div class="filter-list" id="vgFilters"></div>
           <div class="gallery-toolbar-right">
             <input class="u-s49" id="vgSearch" type="search" placeholder="Tìm theo tên tranh, tác giả…">
+            <select class="u-s13" id="vgSort" aria-label="Sắp xếp tác phẩm">
+              <option value="newest">Mới nhất</option>
+              <option value="score">Điểm cao nhất</option>
+              <option value="title">Tên A–Z</option>
+            </select>
             <span class="museum-count" id="vgCount">0 tác phẩm</span>
           </div>
         </div>
@@ -78,6 +83,7 @@
     let selectedGenre = "all";
     const vgFilters = document.getElementById("vgFilters");
     const vgSearch = document.getElementById("vgSearch");
+    const vgSort = document.getElementById("vgSort");
     const vgGrid = document.getElementById("vgGrid");
     const vgLightbox = document.getElementById("vgLightbox");
 
@@ -95,6 +101,16 @@
         if (selectedGenre !== "all" && (item.genre || "Khác") !== selectedGenre) return false;
         if (q && !(`${item.title} ${item.author || ""} ${item.genre || ""}`).toLowerCase().includes(q)) return false;
         return true;
+      });
+      const sortBy = vgSort ? vgSort.value : "newest";
+      items.sort((a, b) => {
+        if (sortBy === "score") {
+          const sa = reviews[a.id] ? reviews[a.id].avg : -1;
+          const sb = reviews[b.id] ? reviews[b.id].avg : -1;
+          return sb - sa;
+        }
+        if (sortBy === "title") return (a.title || "").localeCompare(b.title || "", "vi");
+        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
       });
       document.getElementById("vgCount").textContent = `${items.length} tác phẩm công khai`;
       if (!items.length) {
@@ -130,6 +146,7 @@
       renderPublicGallery();
     });
     vgSearch.addEventListener("input", renderPublicGallery);
+    if (vgSort) vgSort.addEventListener("change", renderPublicGallery);
 
     vgGrid.addEventListener("click", (e) => {
       const target = e.target.closest("[data-vg-open]");
