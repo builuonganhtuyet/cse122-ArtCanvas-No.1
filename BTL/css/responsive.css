@@ -1139,3 +1139,7 @@
   .auth-artwork-overlay { padding: 24px; }
   .auth-stepper { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 760px) {
+  .studio-onboarding-grid { grid-template-columns: 1fr; }
+}
