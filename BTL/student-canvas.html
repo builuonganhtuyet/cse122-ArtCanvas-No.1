@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body data-page="student-canvas">
   <a class="skip-link" href="#main">Đi đến nội dung chính</a>
@@ -199,19 +200,19 @@
           <section class="panel-card" id="perspectiveDemoCard">
             <div class="panel-card-head">
               <div>
-                <span class="mini-label" style="color:var(--blue)">CÁCH 3 · HOẠT ẢNH PHỐI CẢNH TỪNG BƯỚC</span>
+                <span class="mini-label u-s19">CÁCH 3 · HOẠT ẢNH PHỐI CẢNH TỪNG BƯỚC</span>
                 <h3>Dựng khối phối cảnh 1 điểm tụ</h3>
               </div>
               <span class="status-pill is-blue" id="scPerspBadge">Bước 1 / 4</span>
             </div>
-            <canvas id="scPerspCanvas" width="600" height="340" style="width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin-bottom:14px"></canvas>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+            <canvas class="u-s20" id="scPerspCanvas" width="600" height="340"></canvas>
+            <div class="u-s21">
               <button class="btn-mini" id="scPerspPrev" type="button">← Bước trước</button>
               <button class="btn-mini is-primary" id="scPerspNext" type="button">Bước tiếp →</button>
               <button class="btn-mini" id="scPerspPlay" type="button">▶ Chạy hoạt ảnh</button>
               <button class="btn-mini" id="scPerspApply" type="button">Áp dụng lưới 1 điểm tụ lên giấy vẽ</button>
             </div>
-            <p id="scPerspCaption" style="margin:0;color:var(--muted);font-size:13.5px;line-height:1.65"></p>
+            <p class="u-s22" id="scPerspCaption"></p>
           </section>
 
           <section class="panel-card" id="aiAnalyzerCard">

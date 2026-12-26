@@ -958,3 +958,14 @@ if (pendingFlash) {
   sessionStorage.removeItem(flashKey);
   showToast(pendingFlash);
 }
+
+function applyDynamicAttributes(root = document) {
+  root.querySelectorAll("[data-bar-width]").forEach((el) => {
+    el.style.width = el.dataset.barWidth;
+  });
+  root.querySelectorAll("[data-swatch]").forEach((el) => {
+    el.style.background = el.dataset.swatch;
+  });
+}
+applyDynamicAttributes();
+new MutationObserver(() => applyDynamicAttributes()).observe(document.body, { childList: true, subtree: true });
