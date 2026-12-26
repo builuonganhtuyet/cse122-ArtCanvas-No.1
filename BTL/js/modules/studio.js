@@ -1261,3 +1261,19 @@ updateHistoryButtons();
 setTool("brush");
 checkSavedDraft();
 consumeIncomingContext();
+
+/* Hướng dẫn nhanh 3 bước cho người mới ở Studio */
+(function initStudioOnboarding() {
+  const box = document.getElementById("studioOnboarding");
+  const btn = document.getElementById("dismissStudioOnboarding");
+  if (!box || !btn) return;
+  const key = "artcanvas.studioOnboardingDismissed.v1";
+  if (localStorage.getItem(key) === "1") {
+    box.hidden = true;
+    return;
+  }
+  btn.addEventListener("click", () => {
+    box.hidden = true;
+    localStorage.setItem(key, "1");
+  });
+})();
