@@ -11,7 +11,8 @@
     brushPresets: "artcanvas.brushPresets.v1",
     feedbacks: "artcanvas.feedbacks.v1",
     serverConfig: "artcanvas.serverConfig.v1",
-    logs: "artcanvas.logs.v1"
+    logs: "artcanvas.logs.v1",
+    aiReports: "artcanvas.aiReports.v1"
   };
 
   const DEFAULT_DATA = {
@@ -125,8 +126,89 @@
       brushPresets: safeRead(KEYS.brushPresets, DEFAULT_DATA.brushPresets),
       feedbacks: safeRead(KEYS.feedbacks, DEFAULT_DATA.feedbacks),
       serverConfig: safeRead(KEYS.serverConfig, DEFAULT_DATA.serverConfig),
-      logs: safeRead(KEYS.logs, DEFAULT_DATA.logs)
+      logs: safeRead(KEYS.logs, DEFAULT_DATA.logs),
+      aiReports: safeRead(KEYS.aiReports, [])
     };
+  }
+
+  async function hydrateFromDbJson() {
+    if (!window.fetch || location.protocol === "file:") return false;
+    try {
+      const res = await fetch("db.json", { cache: "no-store" });
+      if (!res.ok) return false;
+      const remote = await res.json();
+      const map = [
+        ["users", KEYS.users],
+        ["genres", KEYS.genres],
+        ["lessons", KEYS.lessons],
+        ["assignments", KEYS.assignments],
+        ["artworks", KEYS.gallery],
+        ["reviews", KEYS.grades],
+        ["brushPresets", KEYS.brushPresets],
+        ["feedbacks", KEYS.feedbacks],
+        ["serverConfig", KEYS.serverConfig],
+        ["logs", KEYS.logs]
+      ];
+      let updated = false;
+      map.forEach(([prop, key]) => {
+        if (remote[prop] !== undefined && localStorage.getItem(key) === null) {
+          safeWrite(key, remote[prop]);
+          updated = true;
+        }
+      });
+      if (updated) {
+        document.dispatchEvent(new CustomEvent("artcanvas:dbhydrated"));
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function getAiReports() {
+    return safeRead(KEYS.aiReports, []);
+  }
+
+  function saveAiReport(report) {
+    const list = getAiReports();
+    const item = {
+      id: report.id || `ai-${Date.now()}`,
+      createdAt: report.createdAt || new Date().toISOString(),
+      ...report
+    };
+    list.unshift(item);
+    safeWrite(KEYS.aiReports, list.slice(0, 50));
+    addLog(item.author || "Sinh viên", `Lưu báo cáo AI (${item.decision === "edited" ? "đã chỉnh sửa" : "chấp nhận"})`);
+    return item;
+  }
+
+  function deleteAiReport(id) {
+    const next = getAiReports().filter((r) => r.id !== id);
+    safeWrite(KEYS.aiReports, next);
+    return next;
+  }
+
+  function searchArtworks(query = "", genre = "all") {
+    const q = query.trim().toLowerCase();
+    return safeRead(KEYS.gallery, DEFAULT_DATA.gallery).filter((item) => {
+      const matchGenre = !genre || genre === "all" || item.genre === genre;
+      const matchQuery = !q ||
+        (item.title || "").toLowerCase().includes(q) ||
+        (item.author || "").toLowerCase().includes(q) ||
+        (item.note || "").toLowerCase().includes(q);
+      return matchGenre && matchQuery;
+    });
+  }
+
+  function filterLessons(category = "all", query = "") {
+    const q = query.trim().toLowerCase();
+    return safeRead(KEYS.lessons, DEFAULT_DATA.lessons).filter((les) => {
+      const matchCat = !category || category === "all" || les.category === category;
+      const matchQuery = !q ||
+        (les.title || "").toLowerCase().includes(q) ||
+        (les.summary || "").toLowerCase().includes(q);
+      return matchCat && matchQuery;
+    });
   }
 
   function resetAllData() {
@@ -152,20 +234,24 @@
   }
 
   seedIfMissing();
+  hydrateFromDbJson();
 
   window.ArtDB = {
     KEYS,
     DEFAULT_DATA,
+    hydrateFromDbJson,
     getUsers: () => safeRead(KEYS.users, DEFAULT_DATA.users),
     saveUsers: (v) => safeWrite(KEYS.users, v),
     getGenres: () => safeRead(KEYS.genres, DEFAULT_DATA.genres),
     saveGenres: (v) => safeWrite(KEYS.genres, v),
     getLessons: () => safeRead(KEYS.lessons, DEFAULT_DATA.lessons),
     saveLessons: (v) => safeWrite(KEYS.lessons, v),
+    filterLessons,
     getAssignments: () => safeRead(KEYS.assignments, DEFAULT_DATA.assignments),
     saveAssignments: (v) => safeWrite(KEYS.assignments, v),
     getArtworks: () => safeRead(KEYS.gallery, DEFAULT_DATA.gallery),
     saveArtworks: (v) => safeWrite(KEYS.gallery, v),
+    searchArtworks,
     getReviews: () => safeRead(KEYS.grades, DEFAULT_DATA.grades),
     saveReviews: (v) => safeWrite(KEYS.grades, v),
     getBrushPresets: () => safeRead(KEYS.brushPresets, DEFAULT_DATA.brushPresets),
@@ -175,6 +261,9 @@
     getServerConfig: () => safeRead(KEYS.serverConfig, DEFAULT_DATA.serverConfig),
     saveServerConfig: (v) => safeWrite(KEYS.serverConfig, v),
     getLogs: () => safeRead(KEYS.logs, DEFAULT_DATA.logs),
+    getAiReports,
+    saveAiReport,
+    deleteAiReport,
     addLog,
     exportAllJson,
     resetAllData,
