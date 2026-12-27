@@ -6,7 +6,8 @@
 
 ## Liên kết nhanh
 - **Web Demo (GitHub Pages):** https://builuonganhtuyet.github.io/cse122-ArtCanvas-No.1/
-- **Figma Design System & Prototype:** https://www.figma.com/design/IhTZdvGnrMdzWWm1LDAcXE
+- **Figma Design System (15 màn hình):** https://www.figma.com/design/IhTZdvGnrMdzWWm1LDAcXE?node-id=4-107
+- **Figma Prototype tương tác (Chạy trực tiếp):** https://www.figma.com/proto/IhTZdvGnrMdzWWm1LDAcXE?node-id=7-2&starting-point-node-id=7%3A2
 - **Tài liệu màn hình:** [docs/screen-list.md](docs/screen-list.md)
 - **Báo cáo sử dụng AI:** [docs/ai-usage-report.md](docs/ai-usage-report.md)
 
