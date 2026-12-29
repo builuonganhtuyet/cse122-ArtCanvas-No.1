@@ -141,7 +141,7 @@ function renderDailyPrompt() {
   levelEl.textContent = prompt.level;
   tipEl.textContent = `Mẹo: ${prompt.tip}`;
   swatchesEl.innerHTML = prompt.palette
-    .map((color) => `<span class="prompt-swatch" style="background:${color}" title="${color}"><em>${color}</em></span>`)
+    .map((color) => `<span class="prompt-swatch" data-swatch="${color}" title="${color}"><em>${color}</em></span>`)
     .join("");
 }
 
