@@ -57,13 +57,16 @@ function renderTeacher() {
     return;
   }
 
+  const assignmentsMap = new Map((window.ArtDB ? ArtDB.getAssignments() : []).map((a) => [a.id, a]));
   teacherQueue.innerHTML = list.map((item) => {
     const grade = grades[item.id];
     const safeId = escapeHtml(item.id);
+    const asg = item.assignmentId ? assignmentsMap.get(item.assignmentId) : null;
+    const extraMeta = [item.genre, asg ? `Đề: ${asg.title}` : ""].filter(Boolean).join(" · ");
     return `
       <article class="teacher-row">
         <div class="teacher-thumb"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy"></div>
-        <div class="teacher-row-main"><h3>${escapeHtml(item.title)}</h3><span>${escapeHtml(item.author || "Ẩn danh")} · Đăng ngày ${formatDay(item.createdAt)}</span></div>
+        <div class="teacher-row-main"><h3>${escapeHtml(item.title)}</h3><span>${escapeHtml(item.author || "Ẩn danh")} · Đăng ngày ${formatDay(item.createdAt)}${extraMeta ? ` · ${escapeHtml(extraMeta)}` : ""}</span></div>
         <span class="teacher-status ${grade ? "graded" : "pending"}">${grade ? "Đã chấm" : "Chờ chấm"}</span>
         <span class="teacher-row-score ${grade ? `tone-${gradeTone(grade.avg)}` : "none"}">${grade ? grade.avg.toFixed(1) : "—"}</span>
         ${teacher ? `<button class="button button-small ${grade ? "button-ghost" : "button-primary"}" type="button" data-grade="${safeId}">${grade ? "Sửa chấm" : "Chấm bài"}</button>` : ""}
@@ -95,7 +98,7 @@ teacherGate.addEventListener("click", (event) => {
 
 teacherQueue.addEventListener("click", (event) => {
   if (event.target.closest("[data-open-upload]")) {
-    location.href = "gallery.html";
+    location.href = "student-submission.html";
     return;
   }
   const button = event.target.closest("[data-grade]");
@@ -150,7 +153,16 @@ function openGradeDialog(id) {
   gradeImage.src = item.image;
   gradeImage.alt = item.title;
   gradeDialogTitle.textContent = item.title;
-  gradeDialogMeta.textContent = `${item.author || "Ẩn danh"} · Đăng ngày ${formatDay(item.createdAt)}`;
+  const asg = item.assignmentId && window.ArtDB
+    ? ArtDB.getAssignments().find((a) => a.id === item.assignmentId)
+    : null;
+  const metaParts = [
+    item.author || "Ẩn danh",
+    `Đăng ngày ${formatDay(item.createdAt)}`,
+    item.genre ? `Thể loại: ${item.genre}` : "",
+    asg ? `Đề vẽ: ${asg.title}` : ""
+  ].filter(Boolean);
+  gradeDialogMeta.textContent = metaParts.join(" · ") + (item.note ? ` — Ghi chú SV: “${item.note}”` : "");
   rubric.forEach((criterion, index) => {
     gradeSliders[index].value = grade ? grade.scores[criterion.key] : 7.5;
   });
@@ -214,9 +226,10 @@ gradeDialog.addEventListener("click", (event) => {
 });
 
 document.getElementById("submitGrade").addEventListener("click", () => {
+  const submitBtn = document.getElementById("submitGrade");
   const comment = gradeComment.value.trim();
   if (comment.length < 5) {
-    gradeError.textContent = "Hãy viết nhận xét ngắn (từ 5 ký tự) để học sinh biết mình làm tốt điều gì và cần sửa gì.";
+    gradeError.textContent = "Hãy viết nhận xét ngắn (từ 5 ký tự) để sinh viên biết mình làm tốt điều gì và cần sửa gì.";
     gradeError.hidden = false;
     return;
   }
@@ -229,29 +242,48 @@ document.getElementById("submitGrade").addEventListener("click", () => {
     scores,
     avg,
     comment,
-    teacher: session ? session.name : "Giáo viên",
+    teacher: session ? session.name : "Giảng viên",
     gradedAt: new Date().toISOString()
   };
-  try {
-    writeGrades(grades);
-  } catch {
-    gradeError.textContent = "Bộ nhớ trình duyệt đã đầy. Hãy xóa bớt tác phẩm cũ rồi thử lại.";
-    gradeError.hidden = false;
-    return;
-  }
-  const title = gradeDialogTitle.textContent;
-  gradeDialog.close();
-  renderTeacher();
-  showToast(existed ? "Đã cập nhật điểm và nhận xét." : `Đã chấm “${title}”: ${avg.toFixed(1)} điểm.`);
+  submitBtn.disabled = true;
+  submitBtn.classList.add("is-loading");
+  submitBtn.textContent = "Đang lưu điểm…";
+  setTimeout(() => {
+    submitBtn.disabled = false;
+    submitBtn.classList.remove("is-loading");
+    submitBtn.textContent = "Lưu điểm & nhận xét";
+    try {
+      writeGrades(grades);
+    } catch {
+      gradeError.textContent = "Bộ nhớ trình duyệt đã đầy. Hãy xóa bớt tác phẩm cũ rồi thử lại.";
+      gradeError.hidden = false;
+      return;
+    }
+    const title = gradeDialogTitle.textContent;
+    if (window.ArtDB) {
+      ArtDB.addLog(
+        `${session ? session.name : "Giảng viên"} (Giảng viên)`,
+        `${existed ? "Cập nhật điểm" : "Chấm điểm"} “${title}” — ${avg.toFixed(1)} điểm`
+      );
+    }
+    gradeDialog.close();
+    renderTeacher();
+    showToast(existed ? "Đã cập nhật điểm và nhận xét." : `Đã chấm “${title}”: ${avg.toFixed(1)} điểm.`);
+  }, 180);
 });
 
 deleteGradeButton.addEventListener("click", () => {
   const grades = readGrades();
+  const title = gradeDialogTitle.textContent;
   delete grades[gradingId];
   try {
     writeGrades(grades);
   } catch {
     return;
+  }
+  if (window.ArtDB) {
+    const session = readSession();
+    ArtDB.addLog(`${session ? session.name : "Giảng viên"} (Giảng viên)`, `Xóa chấm điểm tác phẩm “${title}”`);
   }
   gradeDialog.close();
   renderTeacher();
@@ -260,4 +292,8 @@ deleteGradeButton.addEventListener("click", () => {
 
 
 renderTeacher();
+const requestedArtId = new URLSearchParams(location.search).get("artId");
+if (requestedArtId && isTeacher()) {
+  openGradeDialog(requestedArtId);
+}
 document.addEventListener("artcanvas:sessionchange", renderTeacher);

@@ -63,6 +63,7 @@
               <select id="tmLevel"><option>Cơ bản</option><option>Trung cấp</option><option>Nâng cao</option></select>
             </label>
             <label class="field-group"><span>Nội dung tóm tắt cốt lõi</span><textarea id="tmSummary" rows="4" maxlength="400" placeholder="Mô tả nguyên tắc chính và cách sinh viên ứng dụng trong Studio…" required></textarea></label>
+            <label class="field-group"><span>Mục tiêu học tập (mỗi dòng 1 mục tiêu)</span><textarea id="tmObjectives" rows="3" maxlength="360" placeholder="VD:&#10;Nhận biết 4 điểm mạnh trên lưới 3×3&#10;Ứng dụng trực tiếp vào Studio Canvas"></textarea></label>
             <p class="auth-error" id="tmError" hidden></p>
             <button class="button button-primary" id="tmSubmitBtn" type="submit">Lưu bài giảng</button>
           </form>
@@ -103,6 +104,7 @@
             <h4>${escapeHtml(l.title)}</h4>
             <p><strong>${escapeHtml(l.category)}</strong> · ${escapeHtml(l.level || "Cơ bản")} · ${escapeHtml(l.duration || "15 phút")} · GV: ${escapeHtml(l.author || "Giảng viên")}</p>
             <p class="u-s45">${escapeHtml(l.summary)}</p>
+            ${Array.isArray(l.objectives) && l.objectives.length ? `<ul class="lesson-objectives-list">${l.objectives.map((o) => `<li>${escapeHtml(o)}</li>`).join("")}</ul>` : ""}
           </div>
           <div class="list-card-actions">
             <span class="status-pill ${l.status === "archived" ? "is-closed" : "is-open"}">${l.status === "archived" ? "Lưu trữ" : "Đang mở"}</span>
@@ -137,6 +139,7 @@
         document.getElementById("tmDuration").value = l.duration || "20 phút";
         document.getElementById("tmLevel").value = l.level || "Cơ bản";
         document.getElementById("tmSummary").value = l.summary;
+        document.getElementById("tmObjectives").value = Array.isArray(l.objectives) ? l.objectives.join("\n") : "";
         document.getElementById("tmFormTitle").textContent = "Chỉnh sửa bài giảng";
         document.getElementById("tmSubmitBtn").textContent = "Cập nhật bài giảng";
         document.getElementById("tmResetBtn").hidden = false;
@@ -161,12 +164,20 @@
       if (!canTeach()) { err.textContent = "Vui lòng đăng nhập vai trò Giảng viên."; err.hidden = false; return; }
       const title = document.getElementById("tmTitle").value.trim();
       const summary = document.getElementById("tmSummary").value.trim();
+      const objectives = document.getElementById("tmObjectives").value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 6);
       if (title.length < 5 || summary.length < 10) {
         err.textContent = "Tiêu đề cần ≥ 5 ký tự và nội dung tóm tắt cần ≥ 10 ký tự.";
         err.hidden = false;
         return;
       }
       err.hidden = true;
+      const submitBtn = document.getElementById("tmSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.classList.add("is-loading");
       const list = ArtDB.getLessons();
       const editId = document.getElementById("tmId").value;
       const session = readSession();
@@ -178,10 +189,9 @@
           item.duration = document.getElementById("tmDuration").value.trim() || "20 phút";
           item.level = document.getElementById("tmLevel").value;
           item.summary = summary;
+          item.objectives = objectives;
           item.updatedAt = new Date().toISOString();
         }
-        ArtDB.addLog(session.name, `Cập nhật bài giảng “${title}”`);
-        showToast("Đã cập nhật bài giảng!");
       } else {
         list.unshift({
           id: `les-${Date.now()}`,
@@ -190,16 +200,25 @@
           duration: document.getElementById("tmDuration").value.trim() || "20 phút",
           level: document.getElementById("tmLevel").value,
           summary,
+          objectives,
           author: session.name,
           status: "published",
           updatedAt: new Date().toISOString()
         });
-        ArtDB.addLog(session.name, `Tạo bài giảng mới “${title}”`);
-        showToast("Đã tạo bài giảng lý thuyết mới!");
       }
-      ArtDB.saveLessons(list);
-      resetTmForm();
-      renderLessons();
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("is-loading");
+        if (!ArtDB.saveLessons(list)) {
+          err.textContent = "Không thể lưu bài giảng do bộ nhớ trình duyệt đầy.";
+          err.hidden = false;
+          return;
+        }
+        ArtDB.addLog(session.name, `${editId ? "Cập nhật" : "Tạo"} bài giảng “${title}”`);
+        showToast(editId ? "Đã cập nhật bài giảng!" : "Đã tạo bài giảng lý thuyết mới!");
+        resetTmForm();
+        renderLessons();
+      }, 160);
     });
 
     renderLessons();

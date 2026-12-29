@@ -48,7 +48,7 @@
             <label class="field-group"><span>Tên đề vẽ</span><input id="taTitle" type="text" maxlength="80" placeholder="VD: Ký họa phong cảnh sân trường buổi sáng" required></label>
             <div class="form-row-2">
               <label class="field-group"><span>Thể loại</span><select id="taGenre"></select></label>
-              <label class="field-group"><span>Hạn nộp</span><input id="taDue" type="date" value="2026-12-30" required></label>
+              <label class="field-group"><span>Hạn nộp</span><input id="taDue" type="date" required></label>
             </div>
             <label class="field-group"><span>Tiêu chí chấm &amp; yêu cầu chuyên môn</span><textarea id="taCriteria" rows="4" maxlength="320" placeholder="VD: Áp dụng quy tắc 1/3, tách rõ 3 lớp không gian và sử dụng bảng màu tương đồng…" required></textarea></label>
             <p class="auth-error" id="taError" hidden></p>
@@ -105,8 +105,14 @@
       }).join("");
     }
 
+    function defaultDueDate(days = 7) {
+      const d = new Date(Date.now() + days * 86400000);
+      return d.toISOString().slice(0, 10);
+    }
+
     function resetTaForm() {
       document.getElementById("taForm").reset();
+      document.getElementById("taDue").value = defaultDueDate(7);
       document.getElementById("taId").value = "";
       document.getElementById("taFormHeading").textContent = "Tạo đề vẽ mới";
       document.getElementById("taSubmit").textContent = "+ Giao đề vẽ cho lớp";
@@ -181,12 +187,17 @@
         ArtDB.addLog(session.name, `Giao đề vẽ mới “${title}” (hạn ${dueDate})`);
         showToast("Đã giao đề vẽ mới! Sinh viên đã thấy đề ở mục Nộp bài.");
       }
-      ArtDB.saveAssignments(list);
+      if (!ArtDB.saveAssignments(list)) {
+        err.textContent = "Không thể lưu đề vẽ do bộ nhớ trình duyệt đầy.";
+        err.hidden = false;
+        return;
+      }
       resetTaForm();
       renderAssignments();
     });
 
     fillGenreOptions();
+    document.getElementById("taDue").value = defaultDueDate(7);
     renderAssignments();
     document.addEventListener("artcanvas:sessionchange", renderAssignments);
   </script>

@@ -104,7 +104,7 @@
         ? pending.slice(0, 4).map((p) => `
             <article class="list-card">
               <div class="list-card-main"><h4>${escapeHtml(p.title)}</h4><p>SV: ${escapeHtml(p.author || "Sinh viên")} · Nộp ngày ${formatDay(p.createdAt)}</p></div>
-              <a class="btn-mini is-primary" href="teacher-grading.html">Chấm bài</a>
+              <a class="btn-mini is-primary" href="teacher-grading.html?artId=${encodeURIComponent(p.id)}">Chấm bài</a>
             </article>
           `).join("")
         : `<p class="u-s06">Tuyệt vời! Tất cả tác phẩm hiện tại đều đã được chấm điểm.</p>`;
