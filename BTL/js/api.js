@@ -242,12 +242,15 @@
     const rawClass = typeof raw.className === "string" ? raw.className.trim() : "";
     const className = rawClass && !/^className\s+\d+$/i.test(rawClass) ? rawClass : "65CNTT1";
     const status = raw.status === "locked" ? "locked" : "active";
+    const passwordHash = typeof raw.passwordHash === "string" && raw.passwordHash.trim() ? raw.passwordHash.trim() : "";
     const rawPass = typeof raw.passwordPlainDemo === "string" ? raw.passwordPlainDemo.trim() : "";
-    const passwordPlainDemo = rawPass && !/^passwordPlainDemo\s+\d+$/i.test(rawPass) ? rawPass : "123456";
+    const passwordPlainDemo = rawPass && !/^passwordPlainDemo\s+\d+$/i.test(rawPass)
+      ? rawPass
+      : (passwordHash ? "" : "123456");
     const email = (typeof raw.email === "string" && raw.email.trim())
       ? raw.email.trim().toLowerCase()
       : `user${id}@artcanvas.edu.vn`;
-    return {
+    const normalized = {
       ...raw,
       id,
       name: (typeof raw.name === "string" && raw.name.trim()) ? raw.name.trim() : `Người dùng #${id}`,
@@ -256,10 +259,13 @@
       className,
       status,
       salt: (typeof raw.salt === "string" && raw.salt.trim()) ? raw.salt.trim() : `mock-${id}`,
-      passwordPlainDemo,
       createdAt: raw.createdAt || new Date().toISOString(),
       _source: "mockapi"
     };
+    if (passwordHash) normalized.passwordHash = passwordHash;
+    if (passwordPlainDemo) normalized.passwordPlainDemo = passwordPlainDemo;
+    else delete normalized.passwordPlainDemo;
+    return normalized;
   }
 
   async function syncUsersFromMockApi() {
@@ -270,11 +276,25 @@
       const remote = await res.json();
       if (!Array.isArray(remote)) return { ok: false, error: "Dữ liệu MockAPI không phải mảng JSON." };
 
-      const normalized = remote.map(normalizeMockUser);
+      const existingLocal = safeRead(KEYS.users, []);
+      const localByEmail = new Map(existingLocal.map((u) => [(u.email || "").toLowerCase(), u]));
+
+      const normalized = remote.map((raw) => {
+        const u = normalizeMockUser(raw);
+        const prev = localByEmail.get(u.email.toLowerCase());
+        if (prev && prev.passwordHash && !u.passwordHash) {
+          u.passwordHash = prev.passwordHash;
+          u.salt = prev.salt || u.salt;
+          delete u.passwordPlainDemo;
+        }
+        return u;
+      });
       const emailSet = new Set(normalized.map((u) => u.email.toLowerCase()));
-      // Giữ lại tài khoản demo quản trị/giảng viên/sinh viên mặc định nếu trên MockAPI chưa có
+      // Giữ lại tài khoản tạo cục bộ (khi offline) và tài khoản mặc định nếu trên MockAPI chưa có
+      const localOnly = existingLocal.filter((u) => u.email && !emailSet.has(u.email.toLowerCase()) && u._source !== "mockapi");
+      localOnly.forEach((u) => emailSet.add(u.email.toLowerCase()));
       const fallbackCore = DEFAULT_DATA.users.filter((u) => !emailSet.has(u.email.toLowerCase()));
-      const merged = [...normalized, ...fallbackCore];
+      const merged = [...normalized, ...localOnly, ...fallbackCore];
 
       safeWrite(KEYS.users, merged);
       document.dispatchEvent(new CustomEvent("artcanvas:userssynced", { detail: { count: normalized.length } }));
@@ -295,9 +315,10 @@
         className: user.className || "65CNTT1",
         status: user.status || "active",
         salt: user.salt || `mock-${Date.now()}`,
-        passwordPlainDemo: user.passwordPlainDemo || "123456",
         createdAt: user.createdAt || new Date().toISOString()
       };
+      if (user.passwordHash) payload.passwordHash = user.passwordHash;
+      if (user.passwordPlainDemo) payload.passwordPlainDemo = user.passwordPlainDemo;
       const res = await fetch(MOCKAPI_USERS_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -305,7 +326,11 @@
       });
       if (!res.ok) return null;
       const created = normalizeMockUser(await res.json());
-      if (user.passwordHash) created.passwordHash = user.passwordHash;
+      if (user.passwordHash) {
+        created.passwordHash = user.passwordHash;
+        created.salt = user.salt || created.salt;
+        delete created.passwordPlainDemo;
+      }
       return created;
     } catch {
       return null;

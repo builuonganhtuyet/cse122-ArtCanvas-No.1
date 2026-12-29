@@ -853,7 +853,7 @@ registerForm.addEventListener("submit", async (event) => {
   if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Đang tạo tài khoản..."; }
   await new Promise((r) => setTimeout(r, 320));
   const salt = `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
-  const user = {
+  let user = {
     id: `u-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
     name,
     email,
@@ -864,6 +864,10 @@ registerForm.addEventListener("submit", async (event) => {
     passwordHash: await hashPassword(password, salt),
     createdAt: new Date().toISOString()
   };
+  if (window.ArtDB && typeof window.ArtDB.createUserOnMockApi === "function") {
+    const synced = await window.ArtDB.createUserOnMockApi(user);
+    if (synced) user = synced;
+  }
   users.unshift(user);
   try {
     if (window.ArtDB) window.ArtDB.saveUsers(users);
