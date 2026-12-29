@@ -24,7 +24,7 @@
 ```text
 BTL/
 ├── index.html                  # Trang chủ (4 không gian thông minh, thử thách hằng ngày)
-├── login.html / register.html / forgot-password.html / profile.html / 403.html / 404.html
+├── login.html / forgot-password.html / profile.html / 403.html / 404.html
 ├── visitor-*.html              # Cụm Khách tham quan (3 màn hình)
 ├── student-*.html              # Cụm Sinh viên (4 màn hình: Dashboard, Studio Canvas, Gallery, Nộp bài)
 ├── teacher-*.html              # Cụm Giảng viên (5 màn hình: Dashboard, Bài giảng, Giao đề, Chấm bài, Phân tích lớp)
@@ -64,4 +64,4 @@ BTL/
 - **Quản trị viên:** `admin@artcanvas.edu.vn` / `admin2026`
 - **Giảng viên:** `giangvien@artcanvas.edu.vn` / `123456`
 - **Sinh viên:** `sinhvien@artcanvas.edu.vn` / `123456`
-- *(Người dùng mới có thể tự tạo tài khoản Sinh viên hoặc Giảng viên trực tiếp tại `BTL/register.html`.)*
+- *(Người dùng mới có thể tự tạo tài khoản Sinh viên hoặc Giảng viên trực tiếp qua hộp thoại Đăng ký tích hợp trên mọi trang.)*

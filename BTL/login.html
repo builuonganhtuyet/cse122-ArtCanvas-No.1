@@ -78,7 +78,7 @@
           <button class="button button-outline auth-guest-btn" id="pageEnterGuest" type="button">Tiếp tục xem triển lãm (Khách)</button>
 
           <p class="auth-switch auth-switch-mt">
-            Chưa có tài khoản ArtCanvas? <a class="text-button auth-switch-button" href="register.html">Tạo tài khoản mới</a>
+            Chưa có tài khoản ArtCanvas? <button class="text-button auth-switch-button" id="pageOpenRegister" type="button">Tạo tài khoản mới</button>
           </p>
           <p class="auth-security-note">Phiên đăng nhập được bảo vệ bằng mã hóa SHA-256 và tự động khóa tạm thời sau 5 lần nhập sai.</p>
         </div>
@@ -131,6 +131,10 @@
       } else {
         passErr.hidden = true;
       }
+    });
+
+    document.getElementById("pageOpenRegister").addEventListener("click", () => {
+      if (typeof openAuth === "function") openAuth("register");
     });
 
     document.getElementById("pageEnterGuest").addEventListener("click", () => {

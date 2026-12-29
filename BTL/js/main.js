@@ -281,6 +281,9 @@ const authDialogMarkup = `  <dialog class="auth-dialog" id="authDialog" aria-lab
             </div>
             <span class="role-hint" id="roleHint">Sinh viên: học mỹ thuật, vẽ Studio, lưu triển lãm và nộp bài cho giảng viên chấm.</span>
           </div>
+          <label class="auth-field" id="registerClassField"><span>Lớp sinh viên</span>
+            <input id="registerClass" type="text" maxlength="30" placeholder="VD: 65CNTT1, 65CNTT2…">
+          </label>
           <label class="auth-field"><span>Email</span>
             <input id="registerEmail" type="email" autocomplete="email" placeholder="ten.ban@email.com" required>
           </label>
@@ -514,6 +517,8 @@ function setRegisterRole(role) {
     teacher: "Giảng viên: quản lý bài giảng, giao đề vẽ, chấm điểm & phân tích thành tích lớp."
   };
   roleHint.textContent = hints[role] || "Sinh viên: học mỹ thuật, vẽ Studio, lưu triển lãm và nộp bài cho giảng viên chấm.";
+  const regClassField = document.getElementById("registerClassField");
+  if (regClassField) regClassField.hidden = role !== "student";
 }
 
 registerRole.addEventListener("click", (event) => {
@@ -840,20 +845,29 @@ registerForm.addEventListener("submit", async (event) => {
   }
   const rawRole = registerRole.querySelector(".role-option.active")?.dataset.roleValue;
   const role = rawRole === "teacher" ? "teacher" : "student";
+  const regClassVal = (document.getElementById("registerClass")?.value || "").trim();
+  if (role === "student" && regClassVal.length < 2) {
+    showAuthError(error, "Vui lòng nhập lớp sinh viên của bạn (VD: 65CNTT1).");
+    return;
+  }
   if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Đang tạo tài khoản..."; }
   await new Promise((r) => setTimeout(r, 320));
   const salt = `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
-  const user = {
+  let user = {
     id: `u-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
     name,
     email,
     role,
-    className: role === "teacher" ? "Khoa Mỹ thuật" : "65CNTT1",
+    className: role === "teacher" ? "Khoa Mỹ thuật" : regClassVal,
     status: "active",
     salt,
     passwordHash: await hashPassword(password, salt),
     createdAt: new Date().toISOString()
   };
+  if (window.ArtDB && typeof window.ArtDB.createUserOnMockApi === "function") {
+    const synced = await window.ArtDB.createUserOnMockApi(user);
+    if (synced) user = synced;
+  }
   users.unshift(user);
   try {
     if (window.ArtDB) window.ArtDB.saveUsers(users);

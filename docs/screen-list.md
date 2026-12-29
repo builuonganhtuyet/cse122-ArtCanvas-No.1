@@ -22,7 +22,7 @@
 
 ## 2. Màn hình dùng chung & Mở rộng sáng tạo
 * `BTL/index.html` — Trang chủ tổng quan + Thử thách sáng tạo hôm nay
-* `BTL/login.html`, `BTL/register.html`, `BTL/forgot-password.html`, `BTL/profile.html` — Cổng xác thực 4 vai trò & hồ sơ cá nhân
+* `BTL/login.html` (kèm hộp thoại Đăng ký tích hợp), `BTL/forgot-password.html`, `BTL/profile.html` — Cổng xác thực 4 vai trò & hồ sơ cá nhân
 * `BTL/403.html`, `BTL/404.html` — Trang giới hạn quyền / chế độ bảo trì & trang không tìm thấy
 * `BTL/hoc-tap.html` — Vòng tròn màu tương tác, Trích màu từ ảnh, Phòng thí nghiệm Ánh sáng & Khối cầu 3D
 * `BTL/bao-tang.html` — Bảo tàng mĩ thuật mini có soi Lưới 1/3, Xoắn ốc tỉ lệ vàng, Sáng–Tối và Kính lúp 2×
