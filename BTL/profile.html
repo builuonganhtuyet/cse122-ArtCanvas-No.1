@@ -23,7 +23,7 @@
           <h1>Thông tin tài khoản</h1>
           <p>Cập nhật tên hiển thị, lớp học và theo dõi nhanh hoạt động sáng tạo của bạn trên ArtCanvas.</p>
         </div>
-        <a class="button button-outline" href="login.html">Đổi vai trò / Đăng nhập khác</a>
+        <a class="button button-outline" href="forgot-password.html">Đổi mật khẩu</a>
       </div>
 
       <div id="profileGate"></div>
@@ -72,14 +72,19 @@
       const reviews = ArtDB.getReviews();
       const graded = myArts.filter((a) => reviews[a.id]);
       const avg = graded.length ? (graded.reduce((s, a) => s + reviews[a.id].avg, 0) / graded.length).toFixed(1) : "—";
+      const dashHref = session.role === "admin"
+        ? "admin-dashboard.html"
+        : session.role === "teacher"
+          ? "teacher-dashboard.html"
+          : "student-dashboard.html";
       document.getElementById("pfStats").innerHTML = `
         <div class="list-card"><div class="list-card-main"><h4>Vai trò hiện tại</h4><p>${roleLabels[session.role] || "Sinh viên"}</p></div><span class="status-pill is-good">Đang hoạt động</span></div>
         <div class="list-card"><div class="list-card-main"><h4>Tác phẩm gắn với tên bạn</h4><p>${myArts.length} tác phẩm · ${graded.length} đã có điểm nhận xét</p></div><span class="status-pill is-blue">TB: ${avg}</span></div>
-        <div class="list-card"><div class="list-card-main"><h4>Tiến độ lộ trình học</h4><p>${readLearningProgress().length} / 3 bước hoàn thành</p></div><a class="btn-mini is-primary" href="student-dashboard.html">Mở Dashboard</a></div>
+        <div class="list-card"><div class="list-card-main"><h4>Tiến độ lộ trình học</h4><p>${readLearningProgress().length} / 3 bước hoàn thành</p></div><a class="btn-mini is-primary" href="${dashHref}">Mở Dashboard</a></div>
       `;
     }
 
-    document.getElementById("profileForm").addEventListener("submit", (e) => {
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const session = readSession();
       if (!session) return;
@@ -88,10 +93,19 @@
       if (name.length < 2) { showToast("Tên hiển thị cần ít nhất 2 ký tự."); return; }
       const users = ArtDB.getUsers();
       const u = users.find((x) => x.email === session.email);
-      if (u) { u.name = name; u.className = className; ArtDB.saveUsers(users); }
+      if (u) {
+        u.name = name;
+        u.className = className;
+        ArtDB.saveUsers(users);
+        if (u._source === "mockapi" && typeof ArtDB.updateUserOnMockApi === "function") {
+          await ArtDB.updateUserOnMockApi(u.id, { name, className });
+        }
+      }
       session.name = name;
       session.className = className;
-      localStorage.setItem(sessionStorageKey, JSON.stringify(session));
+      const remembered = Boolean(localStorage.getItem(sessionStorageKey));
+      if (window.artSaveUserSession) window.artSaveUserSession(session, remembered);
+      else localStorage.setItem(sessionStorageKey, JSON.stringify(session));
       renderAccount();
       renderProfile();
       showToast("Đã cập nhật hồ sơ cá nhân!");
