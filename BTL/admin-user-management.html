@@ -225,6 +225,10 @@
         return;
       }
       err.hidden = true;
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.classList.add("is-loading");
+      submitBtn.textContent = "Đang tạo tài khoản…";
       const salt = `adm-${Date.now()}`;
       const draftUser = {
         id: `u-${Date.now()}`,
@@ -240,7 +244,14 @@
       };
       const remoteCreated = await ArtDB.createUserOnMockApi(draftUser);
       users.unshift(remoteCreated || draftUser);
-      ArtDB.saveUsers(users);
+      submitBtn.disabled = false;
+      submitBtn.classList.remove("is-loading");
+      submitBtn.textContent = "+ Tạo tài khoản";
+      if (!ArtDB.saveUsers(users)) {
+        err.textContent = "Không thể lưu tài khoản do bộ nhớ trình duyệt đầy.";
+        err.hidden = false;
+        return;
+      }
       ArtDB.addLog(readSession().name, `Tạo tài khoản mới ${name} (${roleLabels[role]})`);
       document.getElementById("auCreateForm").reset();
       document.getElementById("auPass").value = "123456";

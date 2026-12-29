@@ -565,7 +565,7 @@ overlayCanvas.addEventListener("pointerleave", () => {
 
 function setTool(tool) {
   const button = document.querySelector(`[data-tool="${tool}"]`);
-  if (!button) return;
+  if (!button || button.hidden) return;
   endStroke();
   clearOverlay();
   currentTool = tool;

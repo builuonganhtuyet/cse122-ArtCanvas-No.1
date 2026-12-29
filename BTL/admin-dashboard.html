@@ -47,6 +47,10 @@
                 <input type="checkbox" id="cfgAllowGuest">
               </label>
               <label class="server-toggle-row">
+                <div><strong>Cho phép Khách gửi Góp ý chủ đề</strong><br><small class="u-s06">Tắt đi sẽ tạm đóng biểu mẫu góp ý cho Khách chưa đăng nhập.</small></div>
+                <input type="checkbox" id="cfgAllowFeedback">
+              </label>
+              <label class="server-toggle-row">
                 <div><strong>Bật chế độ bảo trì Server</strong><br><small class="u-s06">Khóa toàn bộ trang thường (chuyển về 403), chỉ Quản trị viên truy cập được.</small></div>
                 <input type="checkbox" id="cfgMaint">
               </label>
@@ -106,6 +110,7 @@
       `;
 
       document.getElementById("cfgAllowGuest").checked = Boolean(cfg.allowGuestGallery);
+      document.getElementById("cfgAllowFeedback").checked = cfg.allowGuestFeedback !== false;
       document.getElementById("cfgMaint").checked = Boolean(cfg.maintenanceMode);
       document.getElementById("cfgAnnouncement").value = cfg.announcement || "";
       const pill = document.getElementById("adServerStatePill");
@@ -121,14 +126,27 @@
     }
 
     document.getElementById("saveServerCfg").addEventListener("click", () => {
+      const btn = document.getElementById("saveServerCfg");
       const cfg = ArtDB.getServerConfig();
       cfg.allowGuestGallery = document.getElementById("cfgAllowGuest").checked;
+      cfg.allowGuestFeedback = document.getElementById("cfgAllowFeedback").checked;
       cfg.maintenanceMode = document.getElementById("cfgMaint").checked;
       cfg.announcement = document.getElementById("cfgAnnouncement").value.trim();
-      ArtDB.saveServerConfig(cfg);
-      ArtDB.addLog(readSession().name, `Cập nhật cấu hình Server (Khách: ${cfg.allowGuestGallery ? "Mở" : "Khóa"}, Bảo trì: ${cfg.maintenanceMode ? "Bật" : "Tắt"})`);
-      renderAdminDashboard();
-      showToast("Đã lưu cấu hình Server!");
+      btn.disabled = true;
+      btn.classList.add("is-loading");
+      btn.textContent = "Đang lưu…";
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.classList.remove("is-loading");
+        btn.textContent = "Lưu cấu hình Server";
+        if (!ArtDB.saveServerConfig(cfg)) {
+          showToast("Không thể lưu cấu hình do bộ nhớ trình duyệt đầy.");
+          return;
+        }
+        ArtDB.addLog(readSession().name, `Cập nhật cấu hình Server (Triển lãm Khách: ${cfg.allowGuestGallery ? "Mở" : "Khóa"}, Góp ý Khách: ${cfg.allowGuestFeedback ? "Mở" : "Khóa"}, Bảo trì: ${cfg.maintenanceMode ? "Bật" : "Tắt"})`);
+        renderAdminDashboard();
+        showToast("Đã lưu cấu hình Server!");
+      }, 180);
     });
 
     document.getElementById("exportDbBtn").addEventListener("click", () => {

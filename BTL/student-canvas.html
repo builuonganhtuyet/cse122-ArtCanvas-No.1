@@ -335,6 +335,11 @@
         const btn = document.querySelector(`[data-tool="${p.tool}"]`);
         if (btn && !p.enabled) btn.hidden = true;
       });
+      const activeBtn = document.querySelector("[data-tool].active");
+      if (activeBtn && activeBtn.hidden) {
+        const firstVisible = Array.from(document.querySelectorAll("[data-tool]")).find((b) => !b.hidden);
+        if (firstVisible) setTool(firstVisible.dataset.tool);
+      }
     })();
 
     /* Cách 3 (Mục 11): Hoạt ảnh phối cảnh 1 điểm tụ từng bước */

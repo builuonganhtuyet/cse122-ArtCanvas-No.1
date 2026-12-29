@@ -42,10 +42,18 @@ try {
       $response.OutputStream.Write($bytes, 0, $bytes.Length)
     } else {
       $response.StatusCode = 404
-      $response.ContentType = "text/plain; charset=utf-8"
-      $message = [System.Text.Encoding]::UTF8.GetBytes("404 - File not found")
-      $response.ContentLength64 = $message.Length
-      $response.OutputStream.Write($message, 0, $message.Length)
+      $notFoundPage = Join-Path $root "404.html"
+      if (Test-Path $notFoundPage -PathType Leaf) {
+        $bytes = [System.IO.File]::ReadAllBytes($notFoundPage)
+        $response.ContentType = "text/html; charset=utf-8"
+        $response.ContentLength64 = $bytes.Length
+        $response.OutputStream.Write($bytes, 0, $bytes.Length)
+      } else {
+        $response.ContentType = "text/plain; charset=utf-8"
+        $message = [System.Text.Encoding]::UTF8.GetBytes("404 - File not found")
+        $response.ContentLength64 = $message.Length
+        $response.OutputStream.Write($message, 0, $message.Length)
+      }
     }
 
     $response.Close()

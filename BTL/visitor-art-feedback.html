@@ -27,6 +27,8 @@
         <a class="button button-outline" href="visitor-gallery-preview.html">← Quay lại Triển lãm công khai</a>
       </div>
 
+      <div id="vfbLockBanner" hidden></div>
+
       <div class="two-col-grid">
         <section class="panel-card">
           <div class="panel-card-head">
@@ -117,11 +119,51 @@
       ArtDB.saveFeedbacks(list);
       ArtDB.addLog(name, `Gửi góp ý chuyên đề “${topic}”`);
       document.getElementById("visitorFeedbackForm").reset();
-      renderFeedbackList();
+      function syncFeedbackAccess() {
+      const cfg = ArtDB.getServerConfig();
+      const session = readSession();
+      const locked = cfg && cfg.allowGuestFeedback === false && !session;
+      const banner = document.getElementById("vfbLockBanner");
+      const form = document.getElementById("visitorFeedbackForm");
+      const pill = form.closest(".panel-card").querySelector(".status-pill");
+      banner.hidden = !locked;
+      if (locked) {
+        banner.innerHTML = `<div class="role-gate-banner is-warn"><span><strong>Quản trị Server đang tạm khóa tính năng Góp ý dành cho Khách.</strong> Vui lòng đăng nhập tài khoản để tiếp tục gửi đề xuất.</span><a class="button button-small button-primary" href="login.html">Đăng nhập ngay</a></div>`;
+        form.hidden = true;
+        if (pill) { pill.textContent = "Đang tạm khóa"; pill.className = "status-pill is-closed"; }
+      } else {
+        form.hidden = false;
+        if (pill) { pill.textContent = "Mở cho Khách"; pill.className = "status-pill is-open"; }
+      }
+    }
+
+    syncFeedbackAccess();
+    renderFeedbackList();
+    document.addEventListener("artcanvas:sessionchange", syncFeedbackAccess);
       showToast("Cảm ơn góp ý của bạn! Đề xuất đã được gửi tới đội ngũ giảng viên.");
     });
 
+    function syncFeedbackAccess() {
+      const cfg = ArtDB.getServerConfig();
+      const session = readSession();
+      const locked = cfg && cfg.allowGuestFeedback === false && !session;
+      const banner = document.getElementById("vfbLockBanner");
+      const form = document.getElementById("visitorFeedbackForm");
+      const pill = form.closest(".panel-card").querySelector(".status-pill");
+      banner.hidden = !locked;
+      if (locked) {
+        banner.innerHTML = `<div class="role-gate-banner is-warn"><span><strong>Quản trị Server đang tạm khóa tính năng Góp ý dành cho Khách.</strong> Vui lòng đăng nhập tài khoản để tiếp tục gửi đề xuất.</span><a class="button button-small button-primary" href="login.html">Đăng nhập ngay</a></div>`;
+        form.hidden = true;
+        if (pill) { pill.textContent = "Đang tạm khóa"; pill.className = "status-pill is-closed"; }
+      } else {
+        form.hidden = false;
+        if (pill) { pill.textContent = "Mở cho Khách"; pill.className = "status-pill is-open"; }
+      }
+    }
+
+    syncFeedbackAccess();
     renderFeedbackList();
+    document.addEventListener("artcanvas:sessionchange", syncFeedbackAccess);
   </script>
 </body>
 </html>
