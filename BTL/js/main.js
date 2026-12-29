@@ -903,7 +903,7 @@ const learningProgressKey = "artcanvas.progress.v1";
 const learningSteps = [
   { id: "mau-sac", title: "Cảm nhận màu sắc", href: "#mau-sac" },
   { id: "bao-tang", title: "Nhìn tác phẩm", href: "bao-tang.html" },
-  { id: "studio", title: "Thực hành sáng tạo", href: "studio.html" }
+  { id: "studio", title: "Thực hành sáng tạo", href: "student-canvas.html" }
 ];
 
 function readLearningProgress() {
@@ -927,7 +927,7 @@ function renderLearningProgress() {
     card.classList.toggle("is-done", done.includes(card.dataset.step));
   });
   const next = learningSteps.find((step) => !done.includes(step.id));
-  cta.href = next ? next.href : "studio.html";
+  cta.href = next ? next.href : "student-canvas.html";
   cta.textContent = next ? `Tiếp tục: ${next.title}` : "Hoàn thành — mở Studio vẽ";
 }
 

@@ -882,7 +882,7 @@ document.getElementById("applyPaletteToStudio").addEventListener("click", () => 
     return;
   }
   flash("Đã đưa bảng màu vào Studio. Chọn ô màu trên thanh bảng màu để đổi cọ.");
-  location.href = "studio.html";
+  location.href = "student-canvas.html";
 });
 
 
@@ -1021,18 +1021,29 @@ function renderLightingLab() {
 }
 
 if (lightingCanvas) {
-  lightAngleInput.addEventListener("input", renderLightingLab);
-  lightContrastInput.addEventListener("input", renderLightingLab);
+  const presetBtns = Array.from(document.querySelectorAll("[data-light-preset]"));
+  const syncLightPresetActive = () => {
+    const cur = `${lightAngleInput.value},${lightContrastInput.value}`;
+    presetBtns.forEach((btn) => {
+      const active = btn.dataset.lightPreset === cur;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  };
+  lightAngleInput.addEventListener("input", () => { renderLightingLab(); syncLightPresetActive(); });
+  lightContrastInput.addEventListener("input", () => { renderLightingLab(); syncLightPresetActive(); });
   lightLabelsToggle.addEventListener("change", renderLightingLab);
-  document.querySelectorAll("[data-light-preset]").forEach((btn) => {
+  presetBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const [a, c] = btn.dataset.lightPreset.split(",");
       lightAngleInput.value = a;
       lightContrastInput.value = c;
       renderLightingLab();
+      syncLightPresetActive();
     });
   });
   renderLightingLab();
+  syncLightPresetActive();
 }
 
 renderFlashcard();
