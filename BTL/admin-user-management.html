@@ -34,6 +34,7 @@
           <div class="panel-card-head">
             <h2>Danh sách tài khoản</h2>
             <div class="u-s09">
+              <button class="button button-small button-outline" id="auSyncBtn" type="button">↻ Đồng bộ MockAPI</button>
               <select class="u-s10" id="auRoleFilter">
                 <option value="all">Mọi vai trò</option>
                 <option value="student">Sinh viên</option>
@@ -119,7 +120,7 @@
                     <option value="admin" ${u.role === "admin" ? "selected" : ""}>Quản trị</option>
                   </select>
                 </td>
-                <td><input data-u-class="${escapeHtml(u.id)} u-s12" type="text" value="${escapeHtml(u.className || "65CNTT1")}"></td>
+                <td><input class="u-s12" data-u-class="${escapeHtml(u.id)}" type="text" value="${escapeHtml(u.className || "65CNTT1")}"></td>
                 <td><span class="status-pill ${locked ? "is-danger" : "is-open"}">${locked ? "Đã khóa" : "Hoạt động"}</span></td>
                 <td>
                   <div class="u-s13">
@@ -135,6 +136,20 @@
 
     document.getElementById("auRoleFilter").addEventListener("change", renderUserMgmt);
     document.getElementById("auSearch").addEventListener("input", renderUserMgmt);
+    document.getElementById("auSyncBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("auSyncBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang tải…";
+      const res = await ArtDB.syncUsersFromMockApi();
+      btn.disabled = false;
+      btn.textContent = "↻ Đồng bộ MockAPI";
+      renderUserMgmt();
+      if (res.ok) {
+        showToast(`Đã đồng bộ ${res.count} tài khoản từ MockAPI!`);
+      } else {
+        showToast(`Không tải được từ MockAPI (${res.error}). Đang dùng dữ liệu cục bộ.`);
+      }
+    });
 
     document.getElementById("auTableBody").addEventListener("change", (e) => {
       const roleSel = e.target.closest("[data-u-role]");
@@ -144,6 +159,7 @@
         if (u) {
           u.role = roleSel.value;
           ArtDB.saveUsers(list);
+          ArtDB.updateUserOnMockApi(u.id, { role: u.role });
           ArtDB.addLog(readSession().name, `Đổi vai trò của ${u.name} thành ${roleLabels[u.role]}`);
           showToast(`Đã đổi vai trò của ${u.name} thành ${roleLabels[u.role]}.`);
         }
@@ -156,6 +172,7 @@
         if (u) {
           u.className = clsInp.value.trim();
           ArtDB.saveUsers(list);
+          ArtDB.updateUserOnMockApi(u.id, { className: u.className });
           showToast(`Đã cập nhật lớp cho ${u.name}.`);
         }
       }
@@ -169,6 +186,7 @@
         if (!u) return;
         u.status = u.status === "locked" ? "active" : "locked";
         ArtDB.saveUsers(list);
+        ArtDB.updateUserOnMockApi(u.id, { status: u.status });
         ArtDB.addLog(readSession().name, `${u.status === "locked" ? "Khóa" : "Mở khóa"} tài khoản ${u.email}`);
         renderUserMgmt();
         showToast(u.status === "locked" ? `Đã tạm khóa tài khoản ${u.name}.` : `Đã mở khóa tài khoản ${u.name}.`);
@@ -180,6 +198,7 @@
         const list = ArtDB.getUsers();
         const u = list.find((x) => x.id === delBtn.dataset.uDel);
         ArtDB.saveUsers(list.filter((x) => x.id !== delBtn.dataset.uDel));
+        ArtDB.deleteUserOnMockApi(delBtn.dataset.uDel);
         if (u) ArtDB.addLog(readSession().name, `Xóa tài khoản ${u.email}`);
         renderUserMgmt();
         showToast("Đã xóa tài khoản.");
@@ -207,7 +226,7 @@
       }
       err.hidden = true;
       const salt = `adm-${Date.now()}`;
-      users.unshift({
+      const draftUser = {
         id: `u-${Date.now()}`,
         name,
         email,
@@ -215,19 +234,25 @@
         className,
         status: "active",
         salt,
+        passwordPlainDemo: pass,
         passwordHash: await hashPassword(pass, salt),
         createdAt: new Date().toISOString()
-      });
+      };
+      const remoteCreated = await ArtDB.createUserOnMockApi(draftUser);
+      users.unshift(remoteCreated || draftUser);
       ArtDB.saveUsers(users);
       ArtDB.addLog(readSession().name, `Tạo tài khoản mới ${name} (${roleLabels[role]})`);
       document.getElementById("auCreateForm").reset();
       document.getElementById("auPass").value = "123456";
       renderUserMgmt();
-      showToast(`Đã tạo tài khoản ${name} (${roleLabels[role]})!`);
+      showToast(remoteCreated
+        ? `Đã tạo tài khoản ${name} và đồng bộ lên MockAPI!`
+        : `Đã tạo tài khoản ${name} (cục bộ)!`);
     });
 
     renderUserMgmt();
     document.addEventListener("artcanvas:sessionchange", renderUserMgmt);
+    document.addEventListener("artcanvas:userssynced", renderUserMgmt);
   </script>
 </body>
 </html>

@@ -163,3 +163,4 @@ adminArtworks.addEventListener("click", (event) => {
 
 renderAdmin();
 document.addEventListener("artcanvas:sessionchange", renderAdmin);
+document.addEventListener("artcanvas:userssynced", renderAdmin);
