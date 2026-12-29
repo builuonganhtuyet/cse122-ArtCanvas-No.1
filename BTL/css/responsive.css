@@ -810,7 +810,9 @@
   }
 
   .doodle-star {
+    top: 2.5%;
     left: 2%;
+    opacity: 0.45;
   }
 
   .doodle-splat {

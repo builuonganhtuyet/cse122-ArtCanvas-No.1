@@ -3313,6 +3313,7 @@ h3 {
 }
 
 .auth-password input {
+  width: 100%;
   padding-right: 46px;
 }
 
@@ -3562,12 +3563,12 @@ h3 {
 }
 
 .doodle-star {
-  top: 16%;
-  left: 4.5%;
-  width: 34px;
-  height: 34px;
+  top: 6%;
+  left: 1.8%;
+  width: 30px;
+  height: 30px;
   color: var(--orange);
-  opacity: 0.8;
+  opacity: 0.72;
 }
 
 .doodle-splat {
@@ -7795,6 +7796,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
+  align-items: start;
 }
 
 .field-group {

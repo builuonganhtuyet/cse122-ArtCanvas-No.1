@@ -85,7 +85,7 @@
           if (x < canvas.width / 2) leftInk += 1; else rightInk += 1;
           const nearThird = (Math.abs(x - 400) < 90 || Math.abs(x - 800) < 90) && (Math.abs(y - 266) < 75 || Math.abs(y - 533) < 75);
           if (nearThird) thirdsInk += 1;
-          const lum = 0.2126 * imgData[idx] + 0.7152 * imgData[idx + 1] + 0.7152 * 0 + 0.0722 * imgData[idx + 2];
+          const lum = 0.2126 * imgData[idx] + 0.7152 * imgData[idx + 1] + 0.0722 * imgData[idx + 2];
           if (lum < minLum) minLum = lum;
           if (lum > maxLum) maxLum = lum;
         }
