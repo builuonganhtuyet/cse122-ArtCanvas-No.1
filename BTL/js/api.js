@@ -1,6 +1,8 @@
-/* ArtCanvas Mock API Layer (tương thích db.json + LocalStorage) */
+/* ArtCanvas Mock API Layer (tương thích MockAPI.io + db.json + LocalStorage) */
 
 (function initArtDB() {
+  const MOCKAPI_USERS_URL = "https://6b32fe50bd82a1468495de67.mockapi.io/api/v1/user";
+
   const KEYS = {
     users: "artcanvas.users.v1",
     gallery: "artcanvas.gallery.v1",
@@ -233,13 +235,122 @@
     return Math.round(bytes / 1024);
   }
 
+  function normalizeMockUser(raw) {
+    const id = String(raw.id || `mock-${Date.now()}`);
+    const validRoles = ["student", "teacher", "admin"];
+    const role = validRoles.includes(raw.role) ? raw.role : "student";
+    const rawClass = typeof raw.className === "string" ? raw.className.trim() : "";
+    const className = rawClass && !/^className\s+\d+$/i.test(rawClass) ? rawClass : "65CNTT1";
+    const status = raw.status === "locked" ? "locked" : "active";
+    const rawPass = typeof raw.passwordPlainDemo === "string" ? raw.passwordPlainDemo.trim() : "";
+    const passwordPlainDemo = rawPass && !/^passwordPlainDemo\s+\d+$/i.test(rawPass) ? rawPass : "123456";
+    const email = (typeof raw.email === "string" && raw.email.trim())
+      ? raw.email.trim().toLowerCase()
+      : `user${id}@artcanvas.edu.vn`;
+    return {
+      ...raw,
+      id,
+      name: (typeof raw.name === "string" && raw.name.trim()) ? raw.name.trim() : `Người dùng #${id}`,
+      email,
+      role,
+      className,
+      status,
+      salt: (typeof raw.salt === "string" && raw.salt.trim()) ? raw.salt.trim() : `mock-${id}`,
+      passwordPlainDemo,
+      createdAt: raw.createdAt || new Date().toISOString(),
+      _source: "mockapi"
+    };
+  }
+
+  async function syncUsersFromMockApi() {
+    if (!window.fetch) return { ok: false, error: "Trình duyệt không hỗ trợ fetch." };
+    try {
+      const res = await fetch(MOCKAPI_USERS_URL, { cache: "no-store" });
+      if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
+      const remote = await res.json();
+      if (!Array.isArray(remote)) return { ok: false, error: "Dữ liệu MockAPI không phải mảng JSON." };
+
+      const normalized = remote.map(normalizeMockUser);
+      const emailSet = new Set(normalized.map((u) => u.email.toLowerCase()));
+      // Giữ lại tài khoản demo quản trị/giảng viên/sinh viên mặc định nếu trên MockAPI chưa có
+      const fallbackCore = DEFAULT_DATA.users.filter((u) => !emailSet.has(u.email.toLowerCase()));
+      const merged = [...normalized, ...fallbackCore];
+
+      safeWrite(KEYS.users, merged);
+      document.dispatchEvent(new CustomEvent("artcanvas:userssynced", { detail: { count: normalized.length } }));
+      document.dispatchEvent(new CustomEvent("artcanvas:dbhydrated"));
+      return { ok: true, count: normalized.length, users: merged };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : "Không kết nối được MockAPI." };
+    }
+  }
+
+  async function createUserOnMockApi(user) {
+    if (!window.fetch) return null;
+    try {
+      const payload = {
+        name: user.name,
+        email: user.email,
+        role: user.role || "student",
+        className: user.className || "65CNTT1",
+        status: user.status || "active",
+        salt: user.salt || `mock-${Date.now()}`,
+        passwordPlainDemo: user.passwordPlainDemo || "123456",
+        createdAt: user.createdAt || new Date().toISOString()
+      };
+      const res = await fetch(MOCKAPI_USERS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) return null;
+      const created = normalizeMockUser(await res.json());
+      if (user.passwordHash) created.passwordHash = user.passwordHash;
+      return created;
+    } catch {
+      return null;
+    }
+  }
+
+  async function updateUserOnMockApi(id, patch) {
+    if (!window.fetch || !id) return false;
+    try {
+      const res = await fetch(`${MOCKAPI_USERS_URL}/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function deleteUserOnMockApi(id) {
+    if (!window.fetch || !id) return false;
+    try {
+      const res = await fetch(`${MOCKAPI_USERS_URL}/${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
   seedIfMissing();
   hydrateFromDbJson();
+  syncUsersFromMockApi();
 
   window.ArtDB = {
+    MOCKAPI_USERS_URL,
     KEYS,
     DEFAULT_DATA,
     hydrateFromDbJson,
+    syncUsersFromMockApi,
+    createUserOnMockApi,
+    updateUserOnMockApi,
+    deleteUserOnMockApi,
     getUsers: () => safeRead(KEYS.users, DEFAULT_DATA.users),
     saveUsers: (v) => safeWrite(KEYS.users, v),
     getGenres: () => safeRead(KEYS.genres, DEFAULT_DATA.genres),
