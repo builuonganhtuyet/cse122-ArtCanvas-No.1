@@ -128,7 +128,9 @@ const dailyPrompts = [
   }
 ];
 
-let currentPromptIndex = new Date().getDate() % dailyPrompts.length;
+const today = new Date();
+const localDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000;
+let currentPromptIndex = localDay % dailyPrompts.length;
 
 function renderDailyPrompt() {
   const prompt = dailyPrompts[currentPromptIndex];

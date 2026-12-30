@@ -102,8 +102,8 @@ function renderMuseum(filter = "all") {
 museumGrid.addEventListener("click", (event) => {
   const card = event.target.closest("[data-artwork]");
   if (!card) return;
-  activeArtwork = artworks.find((artwork) => artwork.id === card.dataset.artwork);
-  openArtwork(activeArtwork);
+  const artwork = artworks.find((item) => item.id === card.dataset.artwork);
+  if (artwork) openArtwork(artwork);
 });
 
 museumFilters.addEventListener("click", (event) => {
@@ -175,14 +175,22 @@ if (dialogImageWrap && artLoupe) {
     const rect = dialogImageWrap.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    const px = (x / rect.width) * 100;
-    const py = (y / rect.height) * 100;
+    if (!dialogImage.naturalWidth) {
+      artLoupe.hidden = true;
+      return;
+    }
+    const scale = Math.max(rect.width / dialogImage.naturalWidth, rect.height / dialogImage.naturalHeight);
+    const imageWidth = dialogImage.naturalWidth * scale;
+    const imageHeight = dialogImage.naturalHeight * scale;
+    const imageX = x + (imageWidth - rect.width) / 2;
+    const imageY = y + (imageHeight - rect.height) / 2;
     artLoupe.hidden = false;
     artLoupe.style.left = `${x}px`;
     artLoupe.style.top = `${y}px`;
     artLoupe.style.backgroundImage = `url("${activeArtwork.image}")`;
-    artLoupe.style.backgroundSize = `${rect.width * 2.2}px ${rect.height * 2.2}px`;
-    artLoupe.style.backgroundPosition = `${px}% ${py}%`;
+    artLoupe.style.backgroundSize = `${imageWidth * 2}px ${imageHeight * 2}px`;
+    const lensCenter = artLoupe.clientWidth / 2;
+    artLoupe.style.backgroundPosition = `${lensCenter - imageX * 2}px ${lensCenter - imageY * 2}px`;
   });
   dialogImageWrap.addEventListener("pointerleave", () => {
     artLoupe.hidden = true;
@@ -190,6 +198,7 @@ if (dialogImageWrap && artLoupe) {
 }
 
 function openArtwork(artwork) {
+  activeArtwork = artwork;
   dialogImage.src = artwork.image;
   dialogImage.alt = `${artwork.originalTitle} của ${artwork.artist}`;
   document.getElementById("dialogMovement").textContent = artwork.movement;
