@@ -22,7 +22,7 @@
         <div>
           <div class="eyebrow eyebrow-blue"><span></span> KHÁCH THAM QUAN · GÓP Ý CHỦ ĐỀ (C/R)</div>
           <h1>Bạn muốn học thêm<br>chuyên đề nào?</h1>
-          <p>Không cần tài khoản — khách tham quan có thể đề xuất chủ đề mỹ thuật, thể loại vẽ hoặc bài hướng dẫn mong muốn để giảng viên bổ sung vào khóa học.</p>
+          <p>Bạn có thể đề xuất chủ đề mỹ thuật, thể loại vẽ hoặc bài hướng dẫn mà không cần tài khoản. Bản demo lưu góp ý trên trình duyệt này.</p>
         </div>
         <a class="button button-outline" href="visitor-gallery-preview.html">← Quay lại Triển lãm công khai</a>
       </div>
@@ -53,17 +53,18 @@
             </div>
             <label class="field-group">
               <span>Nội dung góp ý (tối thiểu 10 ký tự)</span>
-              <textarea id="vfbContent" rows="4" maxlength="400" placeholder="Ví dụ: Mong thầy cô thêm bài hướng dẫn vẽ phối cảnh 2 điểm tụ và cách phối màu bầu trời chiều mưa…" required></textarea>
+              <textarea id="vfbContent" aria-describedby="vfbError" rows="4" maxlength="400" placeholder="Ví dụ: Mong thầy cô thêm bài hướng dẫn vẽ phối cảnh 2 điểm tụ và cách phối màu bầu trời chiều mưa…" required></textarea>
             </label>
             <p class="auth-error" id="vfbError" role="alert" hidden></p>
-            <button class="button button-primary" type="submit">Gửi góp ý chuyên đề</button>
+            <button class="button button-primary" type="submit">Lưu góp ý chuyên đề</button>
+            <p id="vfbSuccess" role="status"></p>
           </form>
         </section>
 
         <section class="panel-card">
           <div class="panel-card-head">
-            <h2>Góp ý từ cộng đồng</h2>
-            <span class="status-pill is-blue" id="vfbCount">0 góp ý</span>
+            <h2>Góp ý đã lưu</h2>
+            <span class="status-pill is-blue" id="vfbCount" aria-live="polite">0 góp ý</span>
           </div>
           <div class="item-list" id="vfbList"></div>
         </section>
@@ -96,13 +97,19 @@
     document.getElementById("visitorFeedbackForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const err = document.getElementById("vfbError");
-      const content = document.getElementById("vfbContent").value.trim();
+      const success = document.getElementById("vfbSuccess");
+      success.textContent = "";
+      const field = document.getElementById("vfbContent");
+      const content = field.value.trim();
       if (content.length < 10) {
         err.textContent = "Nội dung góp ý cần ít nhất 10 ký tự để giảng viên hiểu rõ mong muốn của bạn.";
         err.hidden = false;
+        field.setAttribute("aria-invalid", "true");
+        field.focus();
         return;
       }
       err.hidden = true;
+      field.removeAttribute("aria-invalid");
       const session = readSession();
       const name = document.getElementById("vfbName").value.trim() || (session ? session.name : "Khách tham quan");
       const topic = document.getElementById("vfbTopic").value;
@@ -114,11 +121,15 @@
         content,
         createdAt: new Date().toISOString()
       });
-      ArtDB.saveFeedbacks(list);
+      if (!ArtDB.saveFeedbacks(list)) {
+        err.textContent = "Không lưu được góp ý trên trình duyệt này. Hãy kiểm tra quyền lưu trữ hoặc dung lượng rồi thử lại.";
+        err.hidden = false;
+        return;
+      }
       ArtDB.addLog(name, `Gửi góp ý chuyên đề “${topic}”`);
       document.getElementById("visitorFeedbackForm").reset();
       renderFeedbackList();
-      showToast("Cảm ơn góp ý của bạn! Đề xuất đã được gửi tới đội ngũ giảng viên.");
+      success.textContent = "Cảm ơn bạn! Góp ý đã được lưu trên trình duyệt này.";
     });
 
     renderFeedbackList();
