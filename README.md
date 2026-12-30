@@ -65,3 +65,9 @@ BTL/
 - **Giảng viên:** `giangvien@artcanvas.edu.vn` / `123456`
 - **Sinh viên:** `sinhvien@artcanvas.edu.vn` / `123456`
 - *(Người dùng mới có thể tự tạo tài khoản Sinh viên hoặc Giảng viên trực tiếp qua hộp thoại Đăng ký tích hợp trên mọi trang.)*
+
+## Kiểm thử và phát hành
+
+- Dùng nhánh dev để tích hợp và chạy thử với Live Server từ thư mục gốc.
+- Dùng nhánh main cho bản phát hành. Trang vào của demo là index.html ở thư mục gốc, chuyển tiếp tới BTL/.
+- Kiểm tra bản chạy cục bộ trên dev và bản GitHub Pages theo từng nhánh trước khi nộp.
